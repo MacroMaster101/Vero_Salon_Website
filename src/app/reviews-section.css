@@ -1,0 +1,215 @@
+/* ── Home: guest reviews (components/home/guest-reviews.tsx) ──
+   Left: the score, star bars and "Rate your visit". Right: a wall of review
+   cards in two columns drifting in opposite directions (rows on phones).
+   The rate popup (.vrate) sits inside the shared .pm dialog. */
+
+.home .vrev {
+  display: grid; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 84px); align-items: center;
+}
+
+/* score side */
+.home .vrev__score { text-align: left; }
+.home .vrev__title { text-align: left; margin: 0; }
+.home .vrev__lead { margin: 10px 0 0; color: var(--fg-2); font-size: 15.5px; line-height: 1.55; max-width: 34ch; }
+.home .vrev__big { display: flex; align-items: center; gap: 18px; margin: 26px 0 0; }
+.home .vrev__big > strong {
+  font-family: var(--font-display); font-weight: 600; font-size: clamp(68px, 7vw, 96px);
+  letter-spacing: -.05em; line-height: .86; color: var(--fg);
+}
+.home .vrev__big > div { display: grid; gap: 6px; }
+.home .vrev__big > div > span:last-child { font-size: 13px; color: var(--fg-2); }
+
+.vrev-stars { position: relative; display: inline-block; line-height: 1; letter-spacing: .08em; color: color-mix(in srgb, var(--fg) 16%, transparent); white-space: nowrap; }
+.vrev-stars__on { position: absolute; inset: 0 auto 0 0; width: var(--fill, 100%); overflow: hidden; color: #f5a524; }
+
+.home .vrev__bars { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 7px; max-width: 340px; }
+.home .vrev__bars li { display: grid; grid-template-columns: 26px 1fr 26px; align-items: center; gap: 10px; font-size: 12.5px; color: var(--fg-2); font-variant-numeric: tabular-nums; }
+.home .vrev__bars li > span:last-child { text-align: right; }
+.home .vrev__bars i { display: block; height: 7px; border-radius: 99px; background: var(--bg-2); overflow: hidden; }
+.home .vrev__bars b {
+  display: block; height: 100%; width: 0; border-radius: inherit;
+  background: linear-gradient(90deg, #f5a524, #f97316);
+  transition: width .9s cubic-bezier(.2, .8, .2, 1) var(--d, 0ms);
+}
+.home .vrev.is-in .vrev__bars b { width: var(--w, 0%); }
+
+/* the button spans the bars' width, so it sits centred under them; the
+   salons' Google cards sit side by side below it */
+.home .vrev__actions { display: grid; gap: 14px; max-width: 340px; margin-top: 28px; }
+.home .vrev__actions > .home-btn { width: 100%; justify-content: center; }
+.home .vrev__glinks { display: grid; gap: 10px; }
+.home .vrev__glinks.is-two { grid-template-columns: 1fr 1fr; }
+.home .vgcard {
+  position: relative; display: grid; gap: 4px; padding: 12px 14px; border-radius: 16px; text-decoration: none; color: var(--fg);
+  background: var(--surface, var(--bg)); border: 1px solid var(--line); overflow: hidden;
+  transition: border-color .2s, transform .25s cubic-bezier(.2, .8, .2, 1), box-shadow .25s;
+}
+/* a soft amber glow in the corner, brighter on hover */
+.home .vgcard::before {
+  content: ""; position: absolute; inset: auto -30% -60% auto; width: 120px; height: 120px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(245, 165, 36, .22), transparent 70%); opacity: .6; transition: opacity .25s; pointer-events: none;
+}
+.home .vgcard:hover { transform: translateY(-2px); border-color: color-mix(in srgb, #f5a524 55%, var(--line)); box-shadow: 0 14px 30px -20px rgba(245, 165, 36, .6); }
+.home .vgcard:hover::before { opacity: 1; }
+.home .vgcard:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.home .vgcard__top { display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 650; }
+.home .vgcard__top > svg:first-child { color: var(--accent); }
+.home .vgcard__go { margin-left: auto; color: var(--fg-2); transition: transform .2s, color .2s; }
+.home .vgcard:hover .vgcard__go { color: var(--fg); transform: translate(2px, -2px); }
+.home .vgcard__rate { display: flex; align-items: center; gap: 7px; }
+.home .vgcard__rate b { font-family: var(--font-display); font-size: 22px; font-weight: 600; letter-spacing: -.03em; line-height: 1; }
+.home .vgcard__rate.is-none { font-size: 13px; font-weight: 600; color: var(--fg-2); min-height: 22px; }
+.home .vgcard small { font-size: 11.5px; color: var(--fg-2); }
+
+.home .vrev__all { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; color: var(--accent-text); font-size: 15px; font-weight: 650; }
+
+/* salon switch: both / Pasyala / Kaleliya */
+.home .vrev__switch { display: inline-flex; gap: 4px; margin-top: 20px; padding: 4px; border-radius: 999px; background: var(--bg-2); border: 1px solid var(--line); }
+.home .vrev__tab {
+  display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 0; border-radius: 999px; cursor: pointer;
+  font: inherit; font-size: 13px; font-weight: 600; color: var(--fg-2); background: transparent; white-space: nowrap; transition: background .2s, color .2s;
+}
+.home .vrev__tab > span { min-width: 20px; padding: 1px 6px; border-radius: 999px; font-size: 11px; background: color-mix(in srgb, var(--fg) 8%, transparent); }
+.home .vrev__tab:hover { color: var(--fg); }
+.home .vrev__tab.is-on { background: var(--accent); color: #fff; }
+.home .vrev__tab.is-on > span { background: rgba(255, 255, 255, .22); }
+.home .vrev__tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* review wall */
+.home .vrev__wall { position: relative; min-width: 0; }
+.home .vrev__wall.is-moving {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 18px; height: 560px; overflow: hidden;
+  -webkit-mask-image: linear-gradient(transparent, #000 13%, #000 87%, transparent);
+          mask-image: linear-gradient(transparent, #000 13%, #000 87%, transparent);
+}
+.home .vrev__col { min-width: 0; }
+.home .vrev__col--1 { padding-top: 70px; }
+.home .vrev__track { display: flex; flex-direction: column; }
+/* cards are spaced by margin (not gap) so the doubled set is exactly twice one set */
+.home .vrev__wall.is-moving .vrev__track { animation: vrev-up var(--dur, 40s) linear infinite; }
+.home .vrev__wall.is-moving .vrev__col--1 .vrev__track { animation-direction: reverse; }
+.home .vrev__wall.is-moving:hover .vrev__track,
+.home .vrev__wall.is-moving:focus-within .vrev__track { animation-play-state: paused; }
+@keyframes vrev-up { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+@keyframes vrev-left { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* one to three reviews: they simply sit side by side */
+.home .vrev__wall:not(.is-moving):not(.is-empty) .vrev__track { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+.home .vrev__wall:not(.is-moving) .vrev-card { margin: 0; }
+
+.vrev-card {
+  position: relative; margin: 0 0 18px; padding: 22px 22px 18px; border-radius: 22px;
+  background: var(--surface, var(--bg)); border: 1px solid var(--line);
+  box-shadow: 0 18px 40px -30px rgba(0, 0, 0, .35);
+}
+.vrev__col--0 .vrev-card:nth-child(3n + 2),
+.vrev__col--1 .vrev-card:nth-child(3n) { background: color-mix(in srgb, var(--accent) 6%, var(--surface, var(--bg))); border-color: color-mix(in srgb, var(--accent) 18%, var(--line)); }
+.vrev-card__mark {
+  position: absolute; top: 6px; right: 18px; font-family: var(--font-display); font-size: 76px; line-height: 1;
+  color: var(--accent); opacity: .16; pointer-events: none;
+}
+.vrev-card blockquote { margin: 12px 0 18px; font-size: 15px; line-height: 1.6; color: var(--fg); }
+.vrev-card figcaption { display: flex; align-items: center; gap: 10px; }
+.vrev-card__face { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: #fff; font-size: 12px; font-weight: 700; flex: none; }
+.vrev-card__who { display: grid; min-width: 0; }
+.vrev-card__who b { font-size: 14px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vrev-card__who small { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--fg-2); white-space: nowrap; }
+.vrev-card__at { display: inline-flex; align-items: center; gap: 3px; color: var(--accent-text); font-weight: 600; }
+.vrev-card time { margin-left: auto; font-size: 11.5px; color: var(--fg-2); white-space: nowrap; }
+
+/* no reviews on the site yet */
+.home .vrev__first {
+  position: relative; display: grid; justify-items: start; gap: 10px; padding: clamp(28px, 4vw, 48px);
+  border: 1.5px dashed color-mix(in srgb, var(--accent) 35%, var(--line)); border-radius: 26px;
+  background: color-mix(in srgb, var(--accent) 4%, transparent);
+}
+.home .vrev__first > span { font-family: var(--font-display); font-size: 96px; line-height: .6; color: var(--accent); opacity: .3; }
+.home .vrev__first h3 { margin: 0; font-size: clamp(22px, 2.4vw, 30px); letter-spacing: -.02em; }
+.home .vrev__first p { margin: 0 0 8px; color: var(--fg-2); max-width: 42ch; line-height: 1.55; }
+
+/* ── rate popup ── */
+.vrate { display: grid; gap: 14px; }
+.vrate__salons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.vrate__salon {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 11px 12px; border-radius: 14px; cursor: pointer;
+  font: inherit; font-size: 14px; font-weight: 650; color: var(--fg-2); background: var(--bg-2); border: 1.5px solid transparent; transition: border-color .15s, color .15s, background .15s;
+}
+.vrate__salon:hover { color: var(--fg); }
+.vrate__salon.is-on { color: var(--accent-text); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--bg-2)); }
+.vrate__salon:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.vrate__stars { display: flex; justify-content: center; gap: 4px; margin-top: -4px; }
+.vrate__star {
+  font-size: 46px; line-height: 1; padding: 2px 3px; background: none; border: 0; border-radius: 10px; cursor: pointer;
+  color: color-mix(in srgb, var(--fg) 18%, transparent); transition: transform .18s cubic-bezier(.3, 1.6, .5, 1), color .15s;
+}
+.vrate__star.is-on { color: #f5a524; }
+.vrate__star:hover { transform: scale(1.16) rotate(-6deg); }
+.vrate__star:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.vrate__star.is-picked { animation: vrate-pop .42s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes vrate-pop { 0% { transform: scale(.7); } 60% { transform: scale(1.3) rotate(8deg); } 100% { transform: scale(1); } }
+.home.home--studio main .vrate p.vrate__word, .pm .vrate__word { margin: -6px 0 4px; text-align: center; font-weight: 700; font-size: 14px; color: var(--accent-text); min-height: 1.4em; }
+.vrate__field { position: relative; display: grid; gap: 6px; }
+.vrate__field > span { font-size: 12.5px; font-weight: 700; color: var(--fg-2); }
+.vrate__field > span i { font-style: normal; font-weight: 500; opacity: .8; }
+.vrate__field input, .vrate__field textarea {
+  width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; color: var(--fg); background: var(--bg-2);
+  border: 1.5px solid transparent; border-radius: 14px; padding: 12px 14px; resize: vertical; transition: border-color .15s, background .15s;
+}
+.vrate__field input:focus, .vrate__field textarea:focus { outline: none; border-color: var(--accent); background: var(--surface, var(--bg)); }
+.vrate__count { justify-self: end; font-size: 11px; color: var(--fg-2); }
+.vrate__trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.home.home--studio main .vrate p.vrate__error, .vrate__error { margin: 0; font-size: 13px; color: var(--error, #dc2626); }
+.vrate__send { width: 100%; }
+.home.home--studio main .vrate p.vrate__note, .pm .vrate__note { margin: -4px 0 0; text-align: center; font-size: 12px; color: var(--fg-2); }
+.vrate__done { display: grid; justify-items: center; gap: 14px; text-align: center; padding: 6px 0 4px; }
+.home.home--studio main .vrate__done p, .pm .vrate__done p { margin: 0; color: var(--fg-2); line-height: 1.55; max-width: 32ch; }
+.vrate__tick { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--accent); color: #fff; animation: vrate-pop .5s cubic-bezier(.3, 1.6, .5, 1); }
+
+/* ── phones and portrait tablets ── */
+@media (max-width: 899px) {
+  .home .vrev { grid-template-columns: 1fr; gap: 16px; }
+  .home .vrev__lead { display: none; }
+  .home .vrev__switch { margin-top: 14px; }
+  .home .vrev__tab { padding: 7px 11px; font-size: 12.5px; }
+  .home .vrev__big { margin-top: 12px; }
+  .home .vrev__big > strong { font-size: 54px; }
+  .home .vrev__bars { margin-top: 10px; gap: 2px; max-width: none; }
+  .home .vrev__bars li { font-size: 11.5px; }
+  .home .vrev__actions { margin-top: 14px; max-width: none; gap: 10px; }
+  /* Google cards: one line each on phones */
+  .home .vgcard { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 14px; }
+  .home .vgcard__top { flex: 1; min-width: 0; }
+  .home .vgcard small, .home .vgcard__rate .vrev-stars, .home .vgcard__rate.is-none { display: none; }
+  /* a rated salon shows its number; one with no rating yet shows the link icon */
+  /* the icon component sets display inline, so this needs !important */
+  .home .vgcard:has(.vgcard__rate b) .vgcard__go { display: none !important; }
+  .home .vgcard__rate b { font-size: 17px; }
+  .home .vgcard__rate b::after { content: "★"; margin-left: 2px; font-size: 12px; color: #f5a524; }
+  .home .vgcard__rate.is-none { min-height: 0; font-size: 11.5px; }
+  .home .vrev-card { padding: 14px 16px 12px; }
+  /* the wall turns into two full-width rows sliding opposite ways */
+  .home .vrev__wall.is-moving {
+    grid-template-columns: 1fr; gap: 10px; height: auto; margin-inline: calc(50% - 50vw);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  .home .vrev__col--1 { padding-top: 0; }
+  .home .vrev__wall.is-moving .vrev__track { flex-direction: row; width: max-content; animation-name: vrev-left; }
+  .home .vrev__wall.is-moving .vrev-card { width: min(78vw, 290px); margin: 0 14px 0 0; flex: none; }
+  .home .vrev__wall .vrev-card blockquote { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin: 8px 0 12px; font-size: 14px; line-height: 1.5; }
+  /* a few reviews: one swipeable row instead of a tall stack */
+  .home .vrev__wall:not(.is-moving):not(.is-empty) { margin-inline: calc(50% - 50vw); }
+  .home .vrev__wall:not(.is-moving):not(.is-empty) .vrev__track {
+    display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+    padding-inline: max(16px, calc(50vw - 50%)); scroll-padding-inline: 16px;
+  }
+  .home .vrev__wall:not(.is-moving):not(.is-empty) .vrev-card { flex: none; width: min(80vw, 300px); scroll-snap-align: start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home .vrev__wall.is-moving .vrev__track { animation: none; }
+  .home .vrev__wall.is-moving { overflow: auto; }
+  .home .vrev__bars b { transition: none; }
+  .vrate__star, .vrate__star.is-picked, .vrate__tick { animation: none; transition: none; }
+}

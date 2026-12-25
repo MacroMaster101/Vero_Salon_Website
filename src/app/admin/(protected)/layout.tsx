@@ -9,6 +9,8 @@ import { getAvatarInfo } from '@/lib/avatar';
 import { signOut } from '../actions';
 import { Icon } from '@/components/ui/icon';
 import { NavLinks, type NavGroup } from './nav-links';
+import { withBadge } from './nav-badge';
+import { countWaitingSalonReviews } from './reviews/salon-reviews';
 import { AdminFrame } from './admin-frame';
 import { AccountModalsProvider } from '@/components/account/account-modals';
 import { ProfileCardButton } from '@/components/account/profile-card-button';
@@ -79,9 +81,11 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
 export default async function ProtectedAdminLayout({ children }: { children: React.ReactNode }) {
   const profile = await requireRole(['receptionist'], '/admin');
   const isDesk = profile.role === 'receptionist';
-  const groups = isDesk ? DESK_GROUPS : ADMIN_GROUPS;
+  // reviews waiting for approval (the desk has no Reviews page, so it never counts)
+  const waiting = isDesk ? 0 : await countWaitingSalonReviews();
+  const groups = (isDesk ? DESK_GROUPS : ADMIN_GROUPS).map((g) => ({ ...g, items: withBadge(g.items, '/admin/reviews', waiting) }));
   const btmPrimary = isDesk ? DESK_PRIMARY : ADMIN_PRIMARY;
-  const btmOverflow = isDesk ? [] : ADMIN_OVERFLOW;
+  const btmOverflow = isDesk ? [] : withBadge(ADMIN_OVERFLOW, '/admin/reviews', waiting);
   // Same avatar resolution as the site header and staff desk: uploaded photo →
   // Google/email photo → DiceBear fallback (never just an initial).
   const sb = await createClient();

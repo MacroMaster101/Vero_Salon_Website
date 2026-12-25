@@ -21,7 +21,7 @@ export function CardImg({ src, fallbackSrc, className, alt = '' }: {
         // graceful fallback: a broken photo degrades to the provided fallback,
         // then stops retrying (same pattern as the home service cards).
         const el = e.currentTarget;
-        const fb = el.dataset.fb || '/images/services/hair.png';
+        const fb = el.dataset.fb || '/images/pages/svc-hair.webp';
         if (!el.dataset.fallback && el.src !== fb) { el.dataset.fallback = '1'; el.src = fb; }
       }}
     />

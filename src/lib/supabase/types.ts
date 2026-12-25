@@ -85,6 +85,8 @@ export interface Database {
           rating_count: number;
           sort_order: number;
           is_active: boolean;
+          /* migration 0022: may be missing until it is applied */
+          location?: StylistLocation;
         };
         Insert: {
           id?: string;
@@ -97,6 +99,7 @@ export interface Database {
           rating_count?: number;
           sort_order?: number;
           is_active?: boolean;
+          location?: StylistLocation;
         };
         Update: Partial<Database['public']['Tables']['stylists']['Insert']>;
         Relationships: [];
@@ -127,17 +130,53 @@ export interface Database {
         Update: Partial<Database['public']['Tables']['stylist_reviews']['Insert']>;
         Relationships: [];
       };
+      salon_reviews: {
+        Row: {
+          id: string;
+          name: string;
+          rating: number;
+          comment: string;
+          location: 'pasyala' | 'kaleliya';
+          status: 'pending' | 'approved' | 'hidden';
+          ip_hash: string;
+          created_at: string;
+          approved_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          name: string;
+          rating: number;
+          comment?: string;
+          location?: 'pasyala' | 'kaleliya';
+          status?: 'pending' | 'approved' | 'hidden';
+          ip_hash?: string;
+          created_at?: string;
+          approved_at?: string | null;
+        };
+        Update: Partial<Database['public']['Tables']['salon_reviews']['Insert']>;
+        Relationships: [];
+      };
+      salon_review_blocks: {
+        Row: { ip_hash: string; name: string; created_at: string };
+        Insert: { ip_hash: string; name?: string; created_at?: string };
+        Update: Partial<Database['public']['Tables']['salon_review_blocks']['Insert']>;
+        Relationships: [];
+      };
       business_hours: {
         Row: {
           day_of_week: number;
           open_minute: number;
           close_minute: number;
+          break_start_minute: number | null;
+          break_end_minute: number | null;
           is_closed: boolean;
         };
         Insert: {
           day_of_week: number;
           open_minute: number;
           close_minute: number;
+          break_start_minute?: number | null;
+          break_end_minute?: number | null;
           is_closed?: boolean;
         };
         Update: Partial<Database['public']['Tables']['business_hours']['Insert']>;
@@ -226,6 +265,9 @@ export interface Database {
           image_url: string;
           sort_order: number;
           is_active: boolean;
+          /* migration 0021: may be missing until it is applied */
+          video_url?: string;
+          created_at?: string;
         };
         Insert: {
           id?: string;
@@ -235,6 +277,7 @@ export interface Database {
           image_url: string;
           sort_order?: number;
           is_active?: boolean;
+          video_url?: string;
         };
         Update: Partial<Database['public']['Tables']['gallery']['Insert']>;
         Relationships: [];
@@ -317,6 +360,7 @@ export interface Database {
 export type Service = Database['public']['Tables']['services']['Row'];
 export type ServiceCategoryRow = Database['public']['Tables']['service_categories']['Row'];
 export type SiteContentRow = Database['public']['Tables']['site_content']['Row'];
+export type StylistLocation = 'pasyala' | 'kaleliya' | 'both';
 export type Stylist = Database['public']['Tables']['stylists']['Row'];
 export type BusinessHour = Database['public']['Tables']['business_hours']['Row'];
 export type BlockedSlot = Database['public']['Tables']['blocked_slots']['Row'];

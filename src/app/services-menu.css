@@ -1,0 +1,71 @@
+/* ── Home: "Services & pricing" teaser (ServicePreview in services-tabs.tsx) ──
+   One card per main category: photo, name, one line, starting price. The full
+   list is on /services. Own class names (svm-) so the older salon-service-*
+   rules don't apply. Theme colours only, so light and dark both work. */
+
+/* the whole card is the link */
+.home .svm-card {
+  display: flex; -webkit-user-drag: none; user-select: none; flex-direction: column; min-width: 0; color: inherit; text-decoration: none;
+  border: 1px solid var(--line); border-radius: 22px; overflow: hidden;
+  background: color-mix(in srgb, var(--fg) 2.5%, var(--bg));
+  transition: border-color .25s ease;
+}
+.home .svm-card:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.home .svm-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.home .svm-card__photo { display: block; aspect-ratio: 3 / 2; overflow: hidden; background: var(--bg-2); }
+.home .svm-card__photo img { object-fit: cover; object-position: var(--focus, 50% 50%); transition: transform .6s cubic-bezier(.16,1,.3,1); }
+.home .svm-card:hover .svm-card__photo img { transform: scale(1.03); }
+.home .svm-card__body { display: flex; flex-direction: column; flex: 1; gap: 6px; padding: clamp(18px, 1.8vw, 24px); }
+.home .svm-card__name { font-size: clamp(19px, 1.6vw, 22px); font-weight: 650; line-height: 1.2; letter-spacing: -.02em; }
+.home .svm-card__note { color: var(--fg-2); font-size: 14.5px; line-height: 1.5; }
+/* pinned to the bottom so prices line up when a note wraps */
+.home .svm-card__from { margin-top: auto; padding-top: 8px; font-size: 15px; font-weight: 700; color: var(--accent-text); font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  .home .svm-card__photo img { transition: none; }
+  .home .svm-card:hover .svm-card__photo img { transform: none; }
+}
+
+/* ── the turning ring (service-ring.tsx) ──
+   --W card width, --R ring radius, --drop how much lower the far cards sit,
+   --tilt how far the side cards lean. JS sets --s (sin) and --k (1 front, 0 back)
+   on each card; everything else is here. */
+.home .svr { --W: min(420px, 30vw); --R: calc(var(--W) * 1.02); --drop: 34px; --tilt: 7deg; }
+.home .svr-stage {
+  position: relative; display: grid; justify-items: center; align-items: start;
+  padding-bottom: 22px; /* room for the floor shadow */
+  margin-inline: calc(var(--home-edge) * -1); overflow: hidden; overflow: clip;
+  touch-action: pan-y; cursor: grab;
+}
+.home .svr-stage.is-dragging { cursor: grabbing; }
+.home .svr-card {
+  grid-area: 1 / 1; width: var(--W);
+  transform:
+    translate(calc(var(--R) * var(--s, 0)), calc(var(--drop) * (1 - var(--k, 1))))
+    scale(calc(.72 + .28 * var(--k, 1)))
+    rotate(calc(var(--tilt) * var(--s, 0)));
+  transform-origin: 50% 60%;
+  will-change: transform;
+  /* far cards sink back a little */
+  filter: brightness(calc(.78 + .22 * var(--k, 1)));
+  box-shadow: 0 30px 50px -34px rgba(0,0,0,.45);
+}
+.home .svr-card:hover { border-color: var(--line); }
+.home .svr-card.is-front:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.home .svr-card:not(.is-front) .svm-card__photo img { transform: none; }
+/* no native image drag inside the ring (it would show a faded copy and stop ours) */
+.home .svr-card img { -webkit-user-drag: none; pointer-events: none; }
+:root:not([data-theme="dark"]) .home .svr-card { box-shadow: 0 30px 46px -34px rgba(60,30,20,.28); filter: brightness(calc(.9 + .1 * var(--k, 1))); }
+/* soft floor shadow under the front card */
+.home .svr-floor {
+  grid-area: 1 / 1; align-self: end; width: calc(var(--W) * 1.3); height: 30px; margin-bottom: -20px;
+  border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--fg) 16%, transparent), color-mix(in srgb, var(--fg) 6%, transparent) 55%, transparent);
+  filter: blur(3px);
+}
+@media (max-width: 1023px) { .home .svr { --W: min(360px, 42vw); --drop: 28px; } }
+@media (max-width: 767px)  { .home .svr { --W: min(320px, 68vw); --R: calc(var(--W) * 1.02); --drop: 22px; --tilt: 6deg; } }
+
+/* the floor shadow already adds space under the ring, so the button sits a
+   step closer to keep the gap above and below the cards even */
+.home .salon-home-services .sec-foot { margin-top: calc(var(--sec-gap) - 18px); }

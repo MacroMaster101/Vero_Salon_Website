@@ -1,0 +1,149 @@
+/* ── Home visit section (components/site/location-preview.tsx) ──
+   Heading row: title + lead on the left; the shared live status and the link
+   to /visit on the right. Then one card per salon with its own map, hours and
+   buttons. Phones: cards stacked.
+   Paragraph rules use `.home.home--studio main .vvisit-section p…` to beat
+   the home-wide `main p` size. */
+
+
+/* heading row */
+.home .vvisit__top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 32px; flex-wrap: wrap; margin-bottom: 24px; }
+.home .vvisit__top .home-h { margin: 0; }
+.home.home--studio main .vvisit-section p.vvisit__lead { margin: 10px 0 0; font-size: 15.5px; line-height: 1.5; color: var(--fg-2); }
+.home .vvisit__lead b { font-weight: 700; color: var(--fg); white-space: nowrap; }
+.home .vvisit__aside { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.home.home--studio main .vvisit-section p.vvisit__status {
+  display: inline-flex; align-items: center; gap: 7px; margin: 0; padding: 0 14px; min-height: 40px; border-radius: 999px;
+  font-size: 13px; font-weight: 700; line-height: 1.3; white-space: nowrap; color: var(--fg-2); background: color-mix(in srgb, var(--fg) 6%, transparent);
+}
+.home .vvisit__status i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.home.home--studio main .vvisit-section p.vvisit__status.is-open { color: #1f9d62; background: color-mix(in srgb, #22c55e 14%, transparent); }
+[data-theme="dark"] .home.home--studio main .vvisit-section p.vvisit__status.is-open { color: #4ade80; }
+.home .vvisit__status.is-open i { animation: vvisit-pulse 1.8s infinite; }
+@keyframes vvisit-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, #22c55e 55%, transparent); } 100% { box-shadow: 0 0 0 6px transparent; } }
+.home.home--studio main .vvisit-section p.vvisit__status.is-closed { color: var(--accent-text); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+
+.home .vvisit__more {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px 0 16px; border-radius: 999px;
+  border: 1px solid var(--line); font-size: 13.5px; font-weight: 700; color: var(--fg); text-decoration: none; white-space: nowrap;
+  transition: border-color .2s, color .2s;
+}
+.home .vvisit__more svg { color: var(--accent-text); transition: transform .2s; }
+.home .vvisit__more:hover { border-color: var(--accent); color: var(--accent-text); }
+.home .vvisit__more:hover svg { transform: translateX(2px); }
+.home .vvisit__more--end { display: none; }
+
+/* salon cards */
+.home .vvisit { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.home .vsalon {
+  display: flex; flex-direction: column; border-radius: 24px; overflow: hidden;
+  border: 1px solid var(--line); background: var(--surface, var(--bg)); transition: border-color .25s;
+}
+.home .vsalon:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+
+.home .vsalon__map { position: relative; height: 150px; background: var(--bg-2, var(--bg)); border-bottom: 1px solid var(--line); }
+.home .vsalon__map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+/* Google's embed can't be themed, so in dark mode it is inverted and
+   hue-shifted back (roads go dark, the red pin stays red) */
+[data-theme="dark"] .home .vsalon__map iframe { filter: invert(.92) hue-rotate(180deg) saturate(.85) brightness(.95); }
+
+.home .vsalon__body { container: vsalon / inline-size; display: flex; flex-direction: column; gap: 12px; flex: 1; padding: 16px 18px 18px; }
+.home .vsalon__title { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.home .vsalon__title h3 { margin: 0; font-family: var(--font-display); font-size: clamp(28px, 2.2vw, 34px); font-weight: 600; letter-spacing: -.035em; line-height: 1; }
+.home.home--studio main .vvisit-section p.vsalon__addr { margin: 6px 0 0; font-size: 14px; line-height: 1.45; color: var(--fg-2); }
+.home .vsalon__tags { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.home .vsalon__tag {
+  display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 6px 10px; min-height: 30px; border-radius: 999px; border: 0;
+  font: inherit; font-size: 12px; font-weight: 700; color: var(--fg-2); background: color-mix(in srgb, var(--fg) 6%, transparent);
+}
+.home .vsalon__tag.is-book { cursor: pointer; color: var(--accent-text); background: color-mix(in srgb, var(--accent) 12%, transparent); transition: background .2s; }
+.home .vsalon__tag.is-book:hover { background: color-mix(in srgb, var(--accent) 20%, transparent); }
+.home .vsalon__tag.is-book:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* phone numbers, one line */
+.home.home--studio main .vvisit-section p.vsalon__call { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 14px; margin: 0; font-size: 14.5px; line-height: 1.4; }
+.home .vsalon__call svg { color: var(--accent-text); margin-right: -6px; }
+.home .vsalon__call a { color: var(--fg); font-weight: 700; text-decoration: none; }
+.home .vsalon__call a:hover { color: var(--accent-text); }
+
+/* hours: a strip of the next 7 days over the picked day's timeline */
+.home .vday { display: grid; grid-template-rows: auto 1fr; flex: 1; gap: 12px; padding: 10px; border-radius: 16px; background: color-mix(in srgb, var(--fg) 4%, transparent); }
+.home .vday__strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.home .vday__day {
+  position: relative; display: grid; justify-items: center; gap: 2px; min-height: 48px; align-content: center; padding: 5px 0 8px; border: 0; border-radius: 11px;
+  background: none; cursor: pointer; font: inherit; color: var(--fg); transition: background .2s, color .2s;
+}
+.home .vday__day span { font-size: 11px; line-height: 1.3; color: var(--fg-2); white-space: nowrap; transition: color .2s; }
+.home .vday__day b { font-size: 16px; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; }
+.home .vday__day:hover { background: color-mix(in srgb, var(--fg) 7%, transparent); }
+.home .vday__day:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.home .vday__day.is-today::after { content: ""; position: absolute; bottom: 3px; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
+.home .vday__day.is-closed b { color: var(--accent-text); text-decoration: line-through; text-decoration-thickness: 2px; }
+.home .vday__day[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.home .vday__day[aria-pressed="true"] :is(span, b) { color: #fff; }
+.home .vday__day[aria-pressed="true"]::after { background: #fff; }
+
+.home .vday__info { display: grid; align-content: space-between; gap: 10px; padding: 0 4px 2px; }
+.home.home--studio main .vvisit-section p.vday__title { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0; font-size: 14.5px; line-height: 1.35; }
+.home .vday__title span { font-size: 13px; font-weight: 600; color: var(--accent-text); text-align: right; }
+.home .vday__lane { --lane: #22a861; display: grid; gap: 6px; }
+.home .vday__lane.is-book { --lane: var(--accent); }
+.home.home--studio main .vvisit-section p.vday__text { display: flex; align-items: baseline; justify-content: space-between; gap: 2px 12px; flex-wrap: wrap; margin: 0; font-size: 13px; line-height: 1.35; color: var(--fg-2); }
+.home .vday__text b { display: inline-flex; flex-wrap: wrap; gap: 0 12px; margin-left: auto; font-weight: 700; color: var(--fg); font-variant-numeric: tabular-nums; }
+.home .vday__text b span { white-space: nowrap; }
+.home .vday__lane.is-off .vday__text b { color: var(--accent-text); }
+.home .vday__bar { position: relative; height: 10px; border-radius: 999px; background: color-mix(in srgb, var(--fg) 9%, transparent); }
+.home .vday__bar i { position: absolute; inset-block: 0; border-radius: 999px; background: var(--lane); transform-origin: left; animation: vday-grow .45s cubic-bezier(.2, .8, .2, 1) both; }
+.home .vday__bar i + i { animation-delay: .08s; }
+@keyframes vday-grow { from { transform: scaleX(0); } }
+/* where the salon's clock is now */
+.home .vday__bar em { position: absolute; top: -4px; bottom: -4px; width: 4px; margin-left: -2px; border-radius: 4px; background: var(--fg); box-shadow: 0 0 0 2px var(--surface, var(--bg)); }
+.home .vday__lane.is-off .vday__bar { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--accent) 34%, transparent) 0 5px, transparent 5px 10px); }
+.home .vday__axis { display: flex; justify-content: space-between; margin-top: -4px; font-size: 11px; line-height: 1.3; color: var(--fg-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* walk-in salon: fills the booking bar's place beside Pasyala's card (not needed when stacked) */
+.home.home--studio main .vvisit-section p.vday__note { display: flex; align-items: center; gap: 8px; margin: 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.35; color: var(--fg-2); }
+.home .vday__note svg { flex: none; color: var(--accent-text); }
+
+/* this section has a WhatsApp button per salon: hide the floating one over it */
+.visit-in-view .wa-fab { opacity: 0; transform: scale(.8); pointer-events: none; }
+
+.home .vsalon__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; }
+.home .vsalon__actions .home-btn { min-width: 0; min-height: 46px; padding: 10px 12px; gap: 7px; justify-content: center; font-size: 14px; }
+.home .vsalon__actions .vsalon__wa {
+  border: 1px solid color-mix(in srgb, #25d366 45%, transparent); background: color-mix(in srgb, #25d366 10%, transparent); color: #128c4a;
+}
+[data-theme="dark"] .home .vsalon__actions .vsalon__wa { color: #4ade80; }
+.home .vsalon__actions .vsalon__wa:hover { background: #25d366; border-color: #25d366; color: #fff; }
+
+/* narrow cards (phones, tablets), by the card's own width: the tags get their own line */
+@container vsalon (max-width: 560px) {
+  .home .vsalon__title { display: grid; gap: 10px; }
+  .home .vsalon__tags { justify-content: flex-start; }
+}
+
+/* tablet: cards stay side by side, smaller maps */
+@media (max-width: 899px) {
+  .home .vvisit__top { margin-bottom: 16px; }
+  .home .vsalon__body { padding: 16px; gap: 12px; }
+}
+/* phone: the two cards stacked, the locations link under them */
+@media (max-width: 639px) {
+  .home .vvisit__top { display: grid; gap: 12px; margin-bottom: 18px; }
+  .home .vvisit__aside .vvisit__more { display: none; }
+  .home.home--studio main .vvisit-section p.vvisit__status { min-height: 34px; font-size: 12.5px; justify-self: start; }
+  .home .vvisit__more--end { display: flex; justify-content: center; margin-top: 14px; min-height: 46px; border-style: dashed; border-radius: 14px; }
+  .home .vvisit { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .home .vsalon { border-radius: 20px; }
+  .home .vsalon__map { height: 140px; }
+  .home.home--studio main .vvisit-section p.vday__note { display: none; }
+  .home .vsalon__title h3 { font-size: 26px; }
+  .home.home--studio main .vvisit-section p.vsalon__addr { font-size: 13.5px; margin-top: 4px; }
+  .home .vsalon__actions .home-btn { min-height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home .vsalon, .home .vvisit__status.is-open i, .home .vvisit__more svg, .home .vday__bar i { transition: none; animation: none; }
+}
+

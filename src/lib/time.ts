@@ -24,3 +24,13 @@ export function minutesOfDayInTz(iso: string, tz: string): number {
   const parts: Record<string, string> = Object.fromEntries(dtf.formatToParts(new Date(iso)).map((p) => [p.type, p.value]));
   return (+parts.hour! % 24) * 60 + +parts.minute!;
 }
+
+// [startIso, endIso) as minutes of one salon day [dayStartIso, dayEndIso).
+// Anything starting before the day begins at 0 and anything ending after it
+// runs to 1440, so a block spanning several days covers the whole middle day
+// (minutes-of-day alone would give an inverted interval and miss it).
+export function clampToDay(startIso: string, endIso: string, dayStartIso: string, dayEndIso: string, tz: string): { startMin: number; endMin: number } {
+  const startMin = Date.parse(startIso) <= Date.parse(dayStartIso) ? 0 : minutesOfDayInTz(startIso, tz);
+  const endMin = Date.parse(endIso) >= Date.parse(dayEndIso) ? 1440 : minutesOfDayInTz(endIso, tz);
+  return { startMin, endMin };
+}

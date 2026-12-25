@@ -14,6 +14,7 @@ export const stylistInputSchema = z
       .refine((v) => v === '' || isSafeImageUrl(v), { message: 'Use an uploaded photo or a /images/… path' }),
     sort_order: z.coerce.number().int().default(0),
     is_active: z.coerce.boolean().default(true),
+    location: z.enum(['pasyala', 'kaleliya', 'both']).default('pasyala'),
   })
   .transform((v) => ({
     name: v.name,
@@ -23,4 +24,5 @@ export const stylistInputSchema = z
     avatar_url: v.avatar_url === '' ? null : v.avatar_url,
     sort_order: v.sort_order,
     is_active: v.is_active,
+    location: v.location,
   }));

@@ -8,6 +8,8 @@ type BookingCtx = {
   open: boolean;
   enabled: boolean;
   openBooking: () => void;
+  /** open the booking with these services already picked (the price list on /services) */
+  openBookingWith: (serviceIds: string[]) => void;
   closeBooking: () => void;
   locale: string;
 };
@@ -41,22 +43,26 @@ export function BookingProvider({
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const [picked, setPicked] = useState<string[]>([]);
 
   const openBooking = useCallback(() => {
-    if (enabled) setOpen(true);
+    if (enabled) { setPicked([]); setOpen(true); }
+  }, [enabled]);
+  const openBookingWith = useCallback((serviceIds: string[]) => {
+    if (enabled) { setPicked(serviceIds); setOpen(true); }
   }, [enabled]);
   const closeBooking = useCallback(() => setOpen(false), []);
 
   const value = useMemo(
-    () => ({ open, enabled, openBooking, closeBooking, locale }),
-    [open, enabled, openBooking, closeBooking, locale],
+    () => ({ open, enabled, openBooking, openBookingWith, closeBooking, locale }),
+    [open, enabled, openBooking, openBookingWith, closeBooking, locale],
   );
 
   return (
     <Ctx.Provider value={value}>
       {children}
       {enabled && (
-        <BookingModal open={open} onClose={closeBooking} services={services} stylists={stylists} prefill={prefill} locale={locale} closedMessage={closedMessage} />
+        <BookingModal open={open} initialServiceIds={picked} onClose={closeBooking} services={services} stylists={stylists} prefill={prefill} locale={locale} closedMessage={closedMessage} />
       )}
     </Ctx.Provider>
   );

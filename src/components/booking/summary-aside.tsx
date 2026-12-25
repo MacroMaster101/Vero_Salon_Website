@@ -69,7 +69,7 @@ export function SummaryAside({
   return (
     <aside className="book__aside">
       <span className="eyebrow gold summary__eyebrow">{t('Your appointment', locale)}</span>
-      <div className="summary__title">Vero Salon</div>
+      <div className="summary__title">Vero Salon, {t('Pasyala', locale)}</div>
       <div className="sum-row">
         <span className="k">{chips.length > 1 ? t('Services', locale) : t('Service', locale)}</span>
         <span className={`v${service ? '' : ' empty'}`} id="sm-service">

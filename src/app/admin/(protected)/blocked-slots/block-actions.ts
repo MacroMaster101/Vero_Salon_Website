@@ -17,7 +17,7 @@ export async function createBlock(formData: FormData): Promise<{ error: string }
   const reason = String(formData.get('reason') ?? '');
 
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { error: 'Pick a valid date.' };
-  if (!Number.isFinite(startMin) || !Number.isFinite(endMin) || endMin <= startMin) {
+  if (!Number.isInteger(startMin) || !Number.isInteger(endMin) || startMin < 0 || endMin > 1440 || endMin <= startMin) {
     return { error: 'End time must be after start time.' };
   }
   const { error } = await sb.from('blocked_slots').insert({

@@ -1,0 +1,51 @@
+/* ── Hero portrait fade ──
+   The portrait melts into the page at the bottom (and at the top on stacked
+   phone/tablet layouts). The old fades were a few straight-line steps, and on
+   dark clothing each sudden change of slope showed as a line across the photo
+   with a grey band under it. This is one eased curve (13 small steps that
+   start and end gently), the same in both themes and at every size, so any
+   new hero photo added in Admin gets it with no extra work.
+   Tune with two numbers: --hero-fade (height of the bottom fade) and
+   --hero-fade-top (stacked layouts only). Loaded after layout-width.css and
+   section-polish.css, using the same selectors so it replaces their masks. */
+.home .home-hero {
+  --hero-fade: clamp(150px, 30%, 280px);
+  --hero-fade-top: 14%;
+  --hero-fade-bottom: linear-gradient(to bottom, rgba(0,0,0,1.000) calc(100% - var(--hero-fade) * 1.000), rgba(0,0,0,0.983) calc(100% - var(--hero-fade) * 0.917), rgba(0,0,0,0.933) calc(100% - var(--hero-fade) * 0.833), rgba(0,0,0,0.854) calc(100% - var(--hero-fade) * 0.750), rgba(0,0,0,0.750) calc(100% - var(--hero-fade) * 0.667), rgba(0,0,0,0.629) calc(100% - var(--hero-fade) * 0.583), rgba(0,0,0,0.500) calc(100% - var(--hero-fade) * 0.500), rgba(0,0,0,0.371) calc(100% - var(--hero-fade) * 0.417), rgba(0,0,0,0.250) calc(100% - var(--hero-fade) * 0.333), rgba(0,0,0,0.146) calc(100% - var(--hero-fade) * 0.250), rgba(0,0,0,0.067) calc(100% - var(--hero-fade) * 0.167), rgba(0,0,0,0.017) calc(100% - var(--hero-fade) * 0.083), rgba(0,0,0,0.000) calc(100% - var(--hero-fade) * 0.000));
+}
+@media (min-width: 1024px) {
+  .home.home--studio > main > .home-hero .salon-hero-rotation,
+  :root:not([data-theme="dark"]) .home.home--studio > main > .home-hero .salon-hero-rotation {
+    -webkit-mask-image: var(--hero-fade-bottom), var(--side-fade);
+            mask-image: var(--hero-fade-bottom), var(--side-fade);
+  }
+}
+@media (max-width: 1023px) {
+  .home .home-hero { --hero-fade: clamp(90px, 24%, 180px); }
+  .home .home-hero .studio-hero-visual {
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.000) calc(var(--hero-fade-top) * 0.000), rgba(0,0,0,0.067) calc(var(--hero-fade-top) * 0.167), rgba(0,0,0,0.250) calc(var(--hero-fade-top) * 0.333), rgba(0,0,0,0.500) calc(var(--hero-fade-top) * 0.500), rgba(0,0,0,0.750) calc(var(--hero-fade-top) * 0.667), rgba(0,0,0,0.933) calc(var(--hero-fade-top) * 0.833), rgba(0,0,0,1.000) calc(var(--hero-fade-top) * 1.000), #000 calc(100% - var(--hero-fade))), var(--hero-fade-bottom);
+            mask-image: linear-gradient(to bottom, rgba(0,0,0,0.000) calc(var(--hero-fade-top) * 0.000), rgba(0,0,0,0.067) calc(var(--hero-fade-top) * 0.167), rgba(0,0,0,0.250) calc(var(--hero-fade-top) * 0.333), rgba(0,0,0,0.500) calc(var(--hero-fade-top) * 0.500), rgba(0,0,0,0.750) calc(var(--hero-fade-top) * 0.667), rgba(0,0,0,0.933) calc(var(--hero-fade-top) * 0.833), rgba(0,0,0,1.000) calc(var(--hero-fade-top) * 1.000), #000 calc(100% - var(--hero-fade))), var(--hero-fade-bottom);
+    -webkit-mask-composite: source-in; mask-composite: intersect;
+  }
+}
+
+/* ── Light theme: same full photo and round backdrop as dark ──
+   Only the circle's colour changes: a soft pink tint on the white page. */
+:root:not([data-theme="dark"]) .home .home-hero .studio-hero-shape {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 8%, var(--bg)) 0%, color-mix(in srgb, var(--accent) 4%, var(--bg-2)) 100%);
+}
+/* On white, a long fade turns a dark outfit grey on its way out, so the light
+   theme's fade is short: the photo keeps its full height and just softens at
+   the very bottom. (Dark keeps the long fade, which melts into the black page.) */
+:root:not([data-theme="dark"]) .home .home-hero { --hero-fade: clamp(28px, 5%, 48px); }
+@media (max-width: 1023px) {
+  :root:not([data-theme="dark"]) .home .home-hero { --hero-fade: clamp(20px, 5%, 32px); }
+}
+/* Light theme, side-by-side hero: no fade on the left and right edges (on white
+   they showed as grey vertical strips); only the short bottom fade. */
+@media (min-width: 1024px) {
+  :root:not([data-theme="dark"]) .home.home--studio > main > .home-hero .salon-hero-rotation {
+    -webkit-mask-image: var(--hero-fade-bottom); mask-image: var(--hero-fade-bottom);
+    -webkit-mask-composite: source-over; mask-composite: add;
+  }
+}

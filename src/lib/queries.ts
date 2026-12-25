@@ -1,7 +1,9 @@
 // Public, read-only data fetchers for the marketing site (services, stylists,
 // gallery, reviews, business hours). Run with the anon client under RLS.
 import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 import type { Service, ServiceCategoryRow, Stylist, GalleryItem, BusinessHour } from '@/lib/supabase/types';
+import { summariseRatings, type RatingSummary, type ReviewSalon } from '@/lib/salon-reviews';
 
 // A single review row as shown on the homepage testimonials.
 export type Review = {
@@ -30,30 +32,37 @@ const FALLBACK_SERVICES: Service[] = [
 ];
 
 const FALLBACK_STYLISTS: Stylist[] = [
-  { id: '2bc8040d-b4b0-449e-b197-d86c757c9632', slug: 'ruwan', name: 'Ruwan', role: 'Gents Stylist', tags: ['Cuts', 'Colour'], avatar_url: '/images/stylists/ruwan.png', rating: null, rating_count: 0, sort_order: 1, is_active: true },
-  { id: '737ef753-4ff7-44c1-90a6-d24249a46452', slug: 'sanduni', name: 'Sanduni', role: 'Ladies Stylist', tags: ['Cut & style', 'Blow-dry'], avatar_url: '/images/stylists/sanduni.png', rating: null, rating_count: 0, sort_order: 2, is_active: true },
-  { id: 'e90899f5-ccfa-496a-932d-949479b4a49c', slug: 'tharindu', name: 'Tharindu', role: 'Barber', tags: ['Beard', 'Fades'], avatar_url: '/images/stylists/tharindu.png', rating: null, rating_count: 0, sort_order: 3, is_active: true },
-  { id: 'c234a749-e314-4eb7-a720-bdc71ebf1074', slug: 'nadeesha', name: 'Nadeesha', role: 'Beauty Therapist', tags: ['Facials', 'Bridal'], avatar_url: '/images/stylists/nadeesha.png', rating: null, rating_count: 0, sort_order: 4, is_active: true }
+  { id: '2bc8040d-b4b0-449e-b197-d86c757c9632', slug: 'ruwan', name: 'Ruwan', role: 'Gents Stylist', tags: ['Cuts', 'Colour'], avatar_url: '/images/stylists/ruwan-v2.webp', rating: null, rating_count: 0, sort_order: 1, is_active: true },
+  { id: '737ef753-4ff7-44c1-90a6-d24249a46452', slug: 'sanduni', name: 'Sanduni', role: 'Ladies Stylist', tags: ['Cut & style', 'Blow-dry'], avatar_url: '/images/stylists/sanduni-v2.webp', rating: null, rating_count: 0, sort_order: 2, is_active: true },
+  { id: 'e90899f5-ccfa-496a-932d-949479b4a49c', slug: 'tharindu', name: 'Tharindu', role: 'Barber', tags: ['Beard', 'Fades'], avatar_url: '/images/stylists/tharindu-v2.webp', rating: null, rating_count: 0, sort_order: 3, is_active: true },
+  { id: 'c234a749-e314-4eb7-a720-bdc71ebf1074', slug: 'nadeesha', name: 'Nadeesha', role: 'Beauty Therapist', tags: ['Facials', 'Bridal'], avatar_url: '/images/stylists/nadeesha-v2.webp', rating: null, rating_count: 0, sort_order: 4, is_active: true }
 ];
 
 const FALLBACK_GALLERY: GalleryItem[] = [
-  { id: '7e8d2e8b-b8c7-43cf-bc01-e2be67d26456', title: 'Ladies Colour', tag: 'Colour', category: 'Balayage, roots & full shades', image_url: '/images/lookbook/ladies-colour.png', sort_order: 1, is_active: true },
-  { id: '4cfa0d7a-7bd8-498c-8f3b-fa1516e81404', title: 'Gents Fade', tag: 'Gents', category: 'Sharp, blended & clean', image_url: '/images/lookbook/gents-fade.png', sort_order: 2, is_active: true },
-  { id: '2d8f99e3-36c1-4b1f-aa35-649033333333', title: 'Bridal Look', tag: 'Bridal', category: 'Hair, make-up & dressing', image_url: '/images/lookbook/bridal-look.png', sort_order: 3, is_active: true },
-  { id: '8ba9321e-c0fa-4d1a-a1db-043e7bb0e9b9', title: 'Hair Treatment', tag: 'Hair Spa', category: 'Repair, smooth & shine', image_url: '/images/lookbook/hair-spa.png', sort_order: 4, is_active: true },
-  { id: 'f0cf0b61-419b-4cd3-8947-0e6fb1bf679e', title: 'Beard Grooming', tag: 'Beard', category: 'Shaped, lined & oiled', image_url: '/images/lookbook/beard-grooming.png', sort_order: 5, is_active: true },
-  { id: 'f8adcf91-1fa1-41c3-bb52-f67ebf1d248b', title: 'Facial & Glow', tag: 'Beauty', category: 'Clean-ups & facials', image_url: '/images/lookbook/facial-glow.png', sort_order: 6, is_active: true }
+  { id: '7e8d2e8b-b8c7-43cf-bc01-e2be67d26456', title: 'Ladies Colour', tag: 'Colour', category: 'Balayage, roots & full shades', image_url: '/images/pages/look-colour.webp', sort_order: 1, is_active: true },
+  { id: '4cfa0d7a-7bd8-498c-8f3b-fa1516e81404', title: 'Gents Fade', tag: 'Gents', category: 'Sharp, blended & clean', image_url: '/images/pages/look-fade.webp', sort_order: 2, is_active: true },
+  { id: '2d8f99e3-36c1-4b1f-aa35-649033333333', title: 'Bridal Look', tag: 'Bridal', category: 'Hair, make-up & dressing', image_url: '/images/pages/look-bridal.webp', sort_order: 3, is_active: true },
+  { id: '8ba9321e-c0fa-4d1a-a1db-043e7bb0e9b9', title: 'Hair Treatment', tag: 'Hair Spa', category: 'Repair, smooth & shine', image_url: '/images/pages/look-treatment.webp', sort_order: 4, is_active: true },
+  { id: 'f0cf0b61-419b-4cd3-8947-0e6fb1bf679e', title: 'Beard Grooming', tag: 'Beard', category: 'Shaped, lined & oiled', image_url: '/images/pages/look-beard.webp', sort_order: 5, is_active: true },
+  { id: 'f8adcf91-1fa1-41c3-bb52-f67ebf1d248b', title: 'Facial & Glow', tag: 'Beauty', category: 'Clean-ups & facials', image_url: '/images/pages/look-glow.webp', sort_order: 6, is_active: true }
 ];
 
 const FALLBACK_HOURS: BusinessHour[] = [
-  { day_of_week: 0, open_minute: 600, close_minute: 1440, is_closed: false },
-  { day_of_week: 1, open_minute: 600, close_minute: 1440, is_closed: false },
-  { day_of_week: 2, open_minute: 600, close_minute: 1440, is_closed: false },
-  { day_of_week: 3, open_minute: 600, close_minute: 1440, is_closed: false },
-  { day_of_week: 4, open_minute: 600, close_minute: 1440, is_closed: false },
-  { day_of_week: 5, open_minute: 600, close_minute: 1440, is_closed: false },
-  { day_of_week: 6, open_minute: 600, close_minute: 1440, is_closed: false }
+  { day_of_week: 0, open_minute: 360, close_minute: 1440, break_start_minute: 840, break_end_minute: 1080, is_closed: false },
+  { day_of_week: 1, open_minute: 360, close_minute: 1440, break_start_minute: 840, break_end_minute: 1080, is_closed: false },
+  { day_of_week: 2, open_minute: 360, close_minute: 1440, break_start_minute: 840, break_end_minute: 1080, is_closed: false },
+  { day_of_week: 3, open_minute: 360, close_minute: 1440, break_start_minute: 840, break_end_minute: 1080, is_closed: false },
+  { day_of_week: 4, open_minute: 360, close_minute: 1440, break_start_minute: 840, break_end_minute: 1080, is_closed: false },
+  { day_of_week: 5, open_minute: 360, close_minute: 1440, break_start_minute: 840, break_end_minute: 1080, is_closed: false },
+  { day_of_week: 6, open_minute: 360, close_minute: 1440, break_start_minute: 840, break_end_minute: 1080, is_closed: false }
 ];
+
+/** Id and name of every service, hidden ones too, so an older booking still says
+    what it is for. For staff pages, after requireRole. */
+export async function getServiceNames(): Promise<{ id: string; name: string }[]> {
+  const { data } = await createAdminClient().from('services').select('id,name');
+  return data ?? [];
+}
 
 export async function getServices() {
   const sb = await createClient();
@@ -63,9 +72,9 @@ export async function getServices() {
 
 /** shown when the service_categories table is missing (before migration 0014) or empty */
 export const FALLBACK_CATEGORIES: ServiceCategoryRow[] = [
-  { slug: 'hair', name: 'Hair & styling', note: 'A fresh look for every age.', image_url: '/images/services/hair.png', icon: 'scissors', sort_order: 1, is_active: true, created_at: '' },
-  { slug: 'grooming', name: 'Beard & grooming', note: 'Sharp fades and tidy beards.', image_url: '/images/services/beard.png', icon: 'user', sort_order: 2, is_active: true, created_at: '' },
-  { slug: 'beauty', name: 'Beauty & bridal', note: 'Everyday care to your big day.', image_url: '/images/services/bridal.png', icon: 'star', sort_order: 3, is_active: true, created_at: '' },
+  { slug: 'hair', name: 'Hair & styling', note: 'A fresh look for every age.', image_url: '/images/pages/svc-hair.webp', icon: 'scissors', sort_order: 1, is_active: true, created_at: '' },
+  { slug: 'grooming', name: 'Beard & grooming', note: 'Sharp fades and tidy beards.', image_url: '/images/pages/svc-beard.webp', icon: 'user', sort_order: 2, is_active: true, created_at: '' },
+  { slug: 'beauty', name: 'Beauty & bridal', note: 'Everyday care to your big day.', image_url: '/images/pages/svc-beauty.webp', icon: 'star', sort_order: 3, is_active: true, created_at: '' },
 ];
 
 /** every category, in order (admins also see hidden ones) */
@@ -154,4 +163,39 @@ export async function getRecentReviews(limit = 12): Promise<ReviewWithStylist[]>
       stylist_name,
     } as ReviewWithStylist;
   });
+}
+
+export type GuestReview = { id: string; name: string; rating: number; comment: string; created_at: string; stylist_name: string; location: ReviewSalon };
+export type GuestSummaries = Record<'all' | ReviewSalon, RatingSummary>;
+
+// Everything the home page's guest-reviews section shows: approved public
+// salon reviews and customers' stylist reviews that have words, newest first,
+// plus star summaries across every rating on the site (with or without words),
+// for both salons together and each one. Stylist reviews come from online
+// bookings, which are Pasyala only, so they count as Pasyala.
+export async function getGuestReviews(limit = 40): Promise<{ items: GuestReview[]; summaries: GuestSummaries }> {
+  const sb = await createClient();
+  const [salon, stylist, salonStars, stylistStars] = await Promise.all([
+    sb.from('salon_reviews').select('id, name, rating, comment, location, created_at')
+      .eq('status', 'approved').neq('comment', '').order('created_at', { ascending: false }).limit(limit),
+    getRecentReviews(limit),
+    sb.from('salon_reviews').select('rating, location').eq('status', 'approved').limit(5000),
+    sb.from('stylist_reviews').select('rating').limit(5000),
+  ]);
+  const items: GuestReview[] = [
+    ...(salon.data ?? []).map((r) => ({ id: `s-${r.id}`, name: r.name, rating: r.rating, comment: r.comment, created_at: r.created_at, stylist_name: '', location: r.location })),
+    ...stylist.map((r) => ({ id: `t-${r.id}`, name: r.customer_name, rating: r.rating, comment: r.comment, created_at: r.created_at, stylist_name: r.stylist_name, location: 'pasyala' as const })),
+  ].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, limit);
+  const stars = [
+    ...(salonStars.data ?? []),
+    ...(stylistStars.data ?? []).map((r) => ({ rating: r.rating, location: 'pasyala' as const })),
+  ];
+  return {
+    items,
+    summaries: {
+      all: summariseRatings(stars.map((r) => r.rating)),
+      pasyala: summariseRatings(stars.filter((r) => r.location === 'pasyala').map((r) => r.rating)),
+      kaleliya: summariseRatings(stars.filter((r) => r.location === 'kaleliya').map((r) => r.rating)),
+    },
+  };
 }

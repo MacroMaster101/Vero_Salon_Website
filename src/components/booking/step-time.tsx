@@ -15,6 +15,8 @@ export function StepTime({
   dateLabel,
   slots,
   loading,
+  failed = false,
+  onRetry,
   selectedTime,
   onPickTime,
   locale = 'en',
@@ -23,6 +25,9 @@ export function StepTime({
   dateLabel: string | null;
   slots: string[];
   loading: boolean;
+  /** The times could not be fetched (no internet), as opposed to a full day. */
+  failed?: boolean;
+  onRetry?: () => void;
   selectedTime: string | null;
   onPickTime: (time: string) => void;
   locale?: string;
@@ -31,14 +36,16 @@ export function StepTime({
     <div className="step active" data-step="3">
       <h3 className="step__title">{t('Pick a time', locale)}</h3>
       <p className="step__hint">
-        {dateLabel 
-          ? `${t('Openings for', locale)} ${dateLabel} — `
-          : ''
-        }{t("times shown are this stylist's openings.", locale)}
+        {dateLabel ? `${t('Openings for', locale)} ${dateLabel}` : ''}
       </p>
       <div className="slots" id="slotList">
         {loading ? (
           <p className="step__hint" style={{ gridColumn: '1 / -1', margin: 0 }}>{t('Loading times…', locale)}</p>
+        ) : failed ? (
+          <div className="slots__failed" role="alert">
+            <p className="step__hint">{t("We couldn't load the times. Check your internet.", locale)}</p>
+            <button type="button" className="slot" onClick={onRetry}>{t('Try again', locale)}</button>
+          </div>
         ) : slots.length === 0 ? (
           <p className="step__hint" style={{ gridColumn: '1 / -1', margin: 0 }}>
             {t('No open times on this day — go back and try another date.', locale)}

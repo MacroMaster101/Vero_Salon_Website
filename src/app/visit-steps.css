@@ -1,0 +1,196 @@
+/* ── Home: "Your visit, made easy" (#how, HowSteps) ──
+   Heading centred (like every section), the Book ahead / Walk in switch and
+   its note centred under it. PC: the steps as a timeline with "The full
+   visit guide" link under them on the left, beside the photo on the right.
+   Phones: swipe cards, dots, then the link, centred. Base styles and the
+   phone swipe cards: section-polish.css §21. */
+#how .how-steps { display: block; margin-top: 0; }
+#how .how-steps__top { display: flex; flex-direction: column; align-items: center; text-align: center; }
+#how .how-steps__top .how__switch { align-self: center; }
+#how .how-steps__top .how__note { margin: 14px auto 0; max-width: 52ch; }
+#how .how-steps__foot { display: flex; justify-content: center; margin-top: var(--sec-gap, 32px); }
+#how .how-steps__foot .salon-section-link { margin: 0; }
+
+@media (min-width: 900px) {
+  /* steps + link on the left, centred beside the photo on the right */
+  #how .how-steps__top { margin-bottom: var(--sec-gap, 40px); }
+  #how .how-steps__grid {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(36px, 5vw, 88px); align-items: center;
+  }
+  #how .how-steps__foot { justify-content: flex-start; margin-top: clamp(28px, 2.6vw, 40px); }
+  #how .how-steps__dots { display: none; }
+
+  /* the photo: a moderate size, from the screen height, so the section fits one screen */
+  #how .how-steps__stage {
+    aspect-ratio: auto; min-height: 0; align-self: center; width: 100%;
+    height: clamp(300px, calc(100svh - 400px), 440px);
+  }
+
+  /* timeline: a numbered dot per step, joined by a line; the line under the
+     playing step fills down to the next dot */
+  #how .how-steps__list { gap: 0; justify-content: center; }
+  #how .how-step { background: none; border-radius: 0; --dot: 40px; }
+  #how .how-step.is-active { background: none; }
+  #how .how-step__btn { grid-template-columns: var(--dot) 1fr; gap: 18px; padding: 0 0 clamp(22px, 2.2vw, 32px); align-items: start; }
+  #how .how-step:last-child .how-step__btn { padding-bottom: 0; }
+  #how .how-step__num {
+    display: grid; place-items: center; width: var(--dot); height: var(--dot); border-radius: 50%;
+    font-family: var(--font-sans); font-size: 14px; font-weight: 700; letter-spacing: 0;
+    color: var(--fg-2); opacity: 1; background: var(--bg); border: 1.5px solid color-mix(in srgb, var(--fg) 22%, transparent);
+    transition: background-color .4s ease, color .4s ease, border-color .4s ease, box-shadow .4s ease;
+    position: relative; z-index: 1;
+  }
+  #how .how-step.is-active .how-step__num {
+    transform: none; color: #fff; background: var(--accent); border-color: var(--accent);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 16%, transparent);
+  }
+  #how .how-step__body { padding-top: 8px; }
+  #how .how-step__title { font-size: clamp(18px, 1.4vw, 22px); }
+  /* the connecting line (and its fill) runs from this dot down to the next */
+  #how .how-step::before,
+  #how .how-step__bar {
+    content: ""; position: absolute; left: calc(var(--dot) / 2 - 1px); right: auto;
+    top: var(--dot); bottom: 0; width: 2px; height: auto; border-radius: 2px;
+  }
+  #how .how-step::before { background: color-mix(in srgb, var(--fg) 14%, transparent); }
+  #how .how-step:last-child::before, #how .how-step:last-child .how-step__bar { display: none; }
+  #how .how-step__bar { background: transparent; opacity: 1; z-index: 0; }
+  #how .how-step__bar > span { width: 100%; height: 100%; transform-origin: top; transform: scaleY(0); }
+  #how .how-step.is-active .how-step__bar > span { transform: scaleY(1); }
+  #how .how-steps.is-playing .how-step.is-active .how-step__bar > span { animation: how-fill-down var(--how-ms, 5s) linear both; }
+  #how .how-step:hover:not(.is-active) .how-step__num { border-color: var(--accent); color: var(--accent-text, var(--accent)); }
+}
+@keyframes how-fill-down { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+@media (max-width: 899px) {
+  #how .how-steps__grid { margin-top: 24px; }
+  #how .how-steps__col { display: flex; flex-direction: column; }
+}
+
+/* the consultation photo: keep the stylist's hair inside the wide frame */
+#how .how-stage__slide img[src*="consultation"],
+#how .how-step__media img[src*="consultation"] { object-position: 50% 22%; }
+
+/* big + small photo: the step's main photo, with a second (a woman / a man)
+   overlapping its lower-right corner; both cross-fade with the steps */
+#how .how-steps__stage {
+  overflow: visible; border-radius: 0; background: none; isolation: isolate;
+  padding: 0 clamp(28px, 3.6vw, 52px) clamp(28px, 3.6vw, 52px) 0;
+}
+#how .how-steps__stage::after { content: none; }
+#how .how-stage__main {
+  position: relative; height: 100%; overflow: hidden; isolation: isolate;
+  border-radius: clamp(20px, 2vw, 28px); background: var(--bg-2);
+}
+#how .how-stage__main::after {
+  content: ""; position: absolute; inset: auto 0 0 0; height: 45%; z-index: 2; pointer-events: none;
+  background: linear-gradient(to top, rgba(0,0,0,.55), transparent);
+}
+#how .how-stage__inset {
+  position: absolute; right: 0; bottom: 0; z-index: 4; width: 32%; aspect-ratio: 1;
+  overflow: hidden; border-radius: 20px; background: var(--bg-2);
+  border: 6px solid var(--bg); box-shadow: 0 18px 40px -18px rgba(0,0,0,.45);
+}
+#how .how-stage__inset .how-stage__slide img { object-fit: cover; }
+
+/* ── phones: the deck (how-steps.tsx) ──
+   --d is a card's place in the deck (0 front); cards behind sit lower,
+   smaller and fanned (--fan). A finished step is thrown off to the left and
+   tucks in at the back; a swipe right brings the last one back in.
+   --dx/--dr follow the finger while the front card is dragged. */
+#how .how-deck { display: none; }
+#how .how-deck__nav { position: relative; z-index: 2; display: flex; justify-content: center; gap: 10px; margin-top: 44px; }
+#how .how-deck__nav:not(:focus-within) { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+#how .how-deck__nav button { padding: 10px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: inherit; font: inherit; font-size: 14px; font-weight: 600; }
+@media (min-width: 900px) { #how .how-deck__nav { display: none; } }
+/* set at every size: next/image warns when a `fill` photo's frame is static, even while the deck is hidden */
+#how :is(.how-card__media, .how-card__inset) { position: absolute; }
+@media (max-width: 899px) {
+  #how .how-steps__list, #how .how-steps__dots { display: none; }
+  #how .how-deck {
+    --cw: min(100% - 56px, clamp(210px, calc((100svh - 500px) * .82), 290px));
+    position: relative; display: grid; justify-items: center;
+    width: var(--cw); margin: 0 auto; padding-bottom: 0;
+    touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab;
+  }
+  #how .how-deck.is-dragging { cursor: grabbing; }
+  #how .how-card {
+    grid-area: 1 / 1; position: relative; width: 100%; aspect-ratio: 4 / 5;
+    border-radius: 22px; overflow: hidden; background: #1a1a1a; color: #fff;
+    transform-origin: 50% 100%;
+    transform: translateY(calc(var(--d) * 11px)) scale(calc(1 - var(--d) * .055)) rotate(var(--fan));
+    filter: brightness(calc(1 - var(--d) * .12));
+    box-shadow: 0 26px 44px -26px rgba(0,0,0,.55);
+    transition: transform .7s cubic-bezier(.2,.8,.2,1), filter .7s ease;
+  }
+  #how .how-card:not(.is-front) { pointer-events: none; }
+  #how .how-card.is-front { transform: translateX(var(--dx, 0px)) rotate(var(--dr, 0deg)); }
+  #how .how-deck.is-dragging .how-card.is-front { transition: none; }
+  /* a finished card flies off to the left, then settles at the back */
+  #how .how-card.is-thrown { animation: how-deck-throw .9s cubic-bezier(.3,.7,.2,1) both; }
+  @keyframes how-deck-throw {
+    0%   { transform: translateX(var(--from-x)) rotate(var(--from-r)); z-index: 20; opacity: 1; filter: none; }
+    42%  { transform: translateX(-118%) translateY(-4%) rotate(-16deg); z-index: 20; opacity: 1; }
+    52%  { transform: translateX(-118%) translateY(-4%) rotate(-16deg); z-index: 0; opacity: 0; }
+    53%  { transform: translateY(calc(var(--d) * 11px)) scale(calc(1 - var(--d) * .055)) rotate(var(--fan)); z-index: 0; opacity: 0; }
+    100% { transform: translateY(calc(var(--d) * 11px)) scale(calc(1 - var(--d) * .055)) rotate(var(--fan)); z-index: 0; opacity: 1; }
+  }
+  /* a swipe right: the last card comes back in from the right */
+  #how .how-card.is-back { animation: how-deck-back .7s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes how-deck-back {
+    from { transform: translateX(112%) rotate(14deg); opacity: 0; }
+    to   { transform: none; opacity: 1; }
+  }
+
+  #how .how-card__media { position: absolute; inset: 0; }
+  #how .how-card__media img { object-fit: cover; -webkit-user-drag: none; }
+  #how .how-card.is-front .how-card__media img { animation: how-zoom calc(var(--how-ms, 5s) + 1s) ease-out both; }
+  /* shade for the bars on top and the words at the bottom */
+  #how .how-card::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background:
+      linear-gradient(to bottom, rgba(0,0,0,.42), transparent 22%),
+      linear-gradient(to top, rgba(0,0,0,.82), rgba(0,0,0,.35) 38%, transparent 62%);
+  }
+  #how .how-card__inset {
+    position: absolute; top: 30px; right: 12px; z-index: 1; width: 32%; aspect-ratio: 1;
+    overflow: hidden; border-radius: 18px; border: 3px solid rgba(255,255,255,.92);
+    box-shadow: 0 14px 28px -12px rgba(0,0,0,.6); rotate: 4deg;
+  }
+  #how .how-card__inset img { object-fit: cover; -webkit-user-drag: none; }
+  /* only the front card shows its words and small photo */
+  #how .how-card:not(.is-front) :is(.how-card__body, .how-card__inset) { opacity: 0; }
+  #how .how-card__body, #how .how-card__inset { transition: opacity .35s ease; }
+  #how .how-card__body {
+    position: absolute; inset: auto 0 0 0; z-index: 2; display: grid; gap: 6px;
+    padding: 0 16px 18px; text-align: left;
+  }
+  #how .how-card__num {
+    justify-self: start; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 600;
+    background: var(--accent); color: #fff;
+  }
+  #how .how-card__title { font-family: var(--font-display); font-size: 21px; font-weight: 600; line-height: 1.2; color: #fff; }
+  .home.home--studio #how .how-card__text { font-size: 13px; line-height: 1.5; color: rgba(255,255,255,.86); }
+
+  /* story-style bars across the top of the front card */
+  #how .how-deck__bars {
+    grid-area: 1 / 1; align-self: start; z-index: 30; display: flex; gap: 5px;
+    width: 100%; padding: 14px 16px 0; pointer-events: none;
+  }
+  #how .how-deck__bars span { position: relative; flex: 1; height: 3px; border-radius: 3px; overflow: hidden; background: rgba(255,255,255,.35); }
+  #how .how-deck__bars i { position: absolute; inset: 0; background: #fff; transform-origin: left; transform: scaleX(0); }
+  #how .how-deck__bars .is-done i { transform: scaleX(1); }
+  #how .how-deck__bars .is-active i { transform: scaleX(1); }
+  #how .how-steps.is-playing .how-deck__bars .is-active i { animation: how-fill var(--how-ms, 5s) linear both; }
+  /* clear of the cards peeking below the deck (3 x 11px, plus the fan) */
+  #how .how-steps__foot { margin-top: 58px; }
+}
+@media (max-width: 899px) and (prefers-reduced-motion: reduce) {
+  #how .how-card, #how .how-card.is-thrown, #how .how-card.is-back { animation: none; transition: none; }
+  #how .how-card.is-front .how-card__media img { animation: none; }
+}
+/* dark: a faint edge so the cards behind stay visible on the black page */
+@media (max-width: 899px) {
+  [data-theme="dark"] #how .how-card { box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 26px 44px -26px rgba(0,0,0,.8); }
+}

@@ -2,9 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import { t } from '@/lib/i18n/translations';
-import type { BusinessHour } from '@/lib/supabase/types';
+import { isOpenAt } from '@/lib/availability';
+import { OPENING_HOURS } from '@/lib/salon-content';
 
-export function LiveStatus({ hours, locale = 'en' }: { hours: BusinessHour[]; locale?: string }) {
+// "Open now" follows the walk-in opening hours, not the online-booking hours.
+export function LiveStatus({ locale = 'en', closedDates = [] }: { locale?: string; closedDates?: string[] }) {
+  const closed = closedDates.join();
   const [status, setStatus] = useState<'open' | 'closed' | 'loading'>('loading');
 
   useEffect(() => {
@@ -16,16 +19,11 @@ export function LiveStatus({ hours, locale = 'en' }: { hours: BusinessHour[]; lo
       // Sri Lanka time is UTC + 5.5 hours
       const lkTime = new Date(utc + 3600000 * 5.5);
       
-      const day = lkTime.getDay(); // 0-6 (Sun-Sat)
       const minutes = lkTime.getHours() * 60 + lkTime.getMinutes();
 
-      const dayHour = hours.find((h) => h.day_of_week === day);
-      if (!dayHour || dayHour.is_closed) {
-        setStatus('closed');
-        return;
-      }
-
-      if (minutes >= dayHour.open_minute && minutes < dayHour.close_minute) {
+      const today = new Date(now.getTime() + 3600000 * 5.5).toISOString().slice(0, 10);
+      // a closed day in admin wins over the usual hours
+      if (isOpenAt(OPENING_HOURS, minutes) && !closed.split(',').includes(today)) {
         setStatus('open');
       } else {
         setStatus('closed');
@@ -35,7 +33,7 @@ export function LiveStatus({ hours, locale = 'en' }: { hours: BusinessHour[]; lo
     checkOpen();
     const interval = setInterval(checkOpen, 60000); // Check every minute
     return () => clearInterval(interval);
-  }, [hours]);
+  }, [closed]);
 
   if (status === 'loading') {
     return (

@@ -3,6 +3,7 @@ import { useActionState } from 'react';
 import Link from 'next/link';
 import { requestPasswordReset } from './actions';
 import { AuthShell } from '@/components/auth/auth-shell';
+import { FormError } from '@/components/auth/form-error';
 import { SubmitButton } from '@/components/auth/submit-button';
 import { t } from '@/lib/i18n/translations';
 
@@ -28,11 +29,11 @@ export function ForgotForm({ expiredNotice, locale = 'en' }: { expiredNotice?: s
         <h1 className="h-section auth__title">{t('Forgot your', locale)} <em>{t('password?', locale)}</em></h1>
         <p className="auth__lead">{t("It happens. We'll email you a link to set a new one.", locale)}</p>
 
-        {expiredNotice && <p style={{ color: 'var(--error)', marginBottom: 16 }}>{expiredNotice}</p>}
+        {expiredNotice && <FormError>{t(expiredNotice, locale)}</FormError>}
 
         <form action={action}>
           <div className="field"><label htmlFor="fp-email">{t('Email', locale)}</label><input id="fp-email" name="email" type="email" placeholder="you@example.com" autoComplete="email" required /></div>
-          {state?.error && <p style={{ color: 'var(--error)', margin: '0 0 12px' }}>{state.error}</p>}
+          {state?.error && <FormError>{t(state.error, locale)}</FormError>}
           <SubmitButton className="btn btn--primary btn--lg" pendingLabel={t('Sending…', locale)}>{t('Email me a reset link', locale)}</SubmitButton>
         </form>
 

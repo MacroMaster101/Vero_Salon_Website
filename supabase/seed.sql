@@ -1,10 +1,13 @@
--- Business hours: every day 10:00 (600) to midnight (1440)
-insert into business_hours (day_of_week, open_minute, close_minute, is_closed) values
-  (0, 600, 1440, false), (1, 600, 1440, false), (2, 600, 1440, false),
-  (3, 600, 1440, false), (4, 600, 1440, false), (5, 600, 1440, false),
-  (6, 600, 1440, false)
+-- Business hours: every day 6 AM – 2 PM and 6 PM – midnight
+-- (open 360, close 1440, break 840 – 1080; see migration 0019)
+insert into business_hours (day_of_week, open_minute, close_minute, break_start_minute, break_end_minute, is_closed) values
+  (0, 360, 1440, 840, 1080, false), (1, 360, 1440, 840, 1080, false), (2, 360, 1440, 840, 1080, false),
+  (3, 360, 1440, 840, 1080, false), (4, 360, 1440, 840, 1080, false), (5, 360, 1440, 840, 1080, false),
+  (6, 360, 1440, 840, 1080, false)
 on conflict (day_of_week) do update
-  set open_minute = excluded.open_minute, close_minute = excluded.close_minute, is_closed = excluded.is_closed;
+  set open_minute = excluded.open_minute, close_minute = excluded.close_minute,
+      break_start_minute = excluded.break_start_minute, break_end_minute = excluded.break_end_minute,
+      is_closed = excluded.is_closed;
 
 -- Services — Hair (from the reference menu)
 insert into services (slug, name, description, category, price_lkr, duration_min, icon, bookable, sort_order) values
@@ -25,18 +28,22 @@ on conflict (slug) do nothing;
 
 -- Stylists
 insert into stylists (slug, name, role, tags, avatar_url, sort_order) values
-  ('ruwan',    'Ruwan',    'Gents Stylist',    array['Cuts','Colour'],          '/images/stylists/ruwan.png', 1),
-  ('sanduni',  'Sanduni',  'Ladies Stylist',   array['Cut & style','Blow-dry'], '/images/stylists/sanduni.png', 2),
-  ('tharindu', 'Tharindu', 'Barber',           array['Beard','Fades'],          '/images/stylists/tharindu.png', 3),
-  ('nadeesha', 'Nadeesha', 'Beauty Therapist', array['Facials','Bridal'],       '/images/stylists/nadeesha.png', 4)
+  ('ruwan',    'Ruwan',    'Gents Stylist',    array['Cuts','Colour'],          '/images/stylists/ruwan-v2.webp', 1),
+  ('sanduni',  'Sanduni',  'Ladies Stylist',   array['Cut & style','Blow-dry'], '/images/stylists/sanduni-v2.webp', 2),
+  ('tharindu', 'Tharindu', 'Barber',           array['Beard','Fades'],          '/images/stylists/tharindu-v2.webp', 3),
+  ('nadeesha', 'Nadeesha', 'Beauty Therapist', array['Facials','Bridal'],       '/images/stylists/nadeesha-v2.webp', 4)
 on conflict (slug) do nothing;
 
 -- Gallery (lookbook) — image_url filled by admin uploads later; placeholders for now
 insert into gallery (title, tag, category, image_url, sort_order) values
-  ('Ladies Colour',  'Colour',   'Balayage, roots & full shades', '/images/lookbook/ladies-colour.png', 1),
-  ('Gents Fade',     'Gents',    'Sharp, blended & clean',        '/images/lookbook/gents-fade.png', 2),
-  ('Bridal Look',    'Bridal',   'Hair, make-up & dressing',      '/images/lookbook/bridal-look.png', 3),
-  ('Hair Treatment', 'Hair Spa', 'Repair, smooth & shine',        '/images/lookbook/hair-spa.png', 4),
-  ('Beard Grooming', 'Beard',    'Shaped, lined & oiled',         '/images/lookbook/beard-grooming.png', 5),
-  ('Facial & Glow',  'Beauty',   'Clean-ups & facials',           '/images/lookbook/facial-glow.png', 6)
+  ('Ladies Colour',  'Colour',   'Balayage, roots & full shades', '/images/pages/look-colour.webp', 1),
+  ('Gents Fade',     'Gents',    'Sharp, blended & clean',        '/images/pages/look-fade.webp', 2),
+  ('Bridal Look',    'Bridal',   'Hair, make-up & dressing',      '/images/pages/look-bridal.webp', 3),
+  ('Hair Treatment', 'Hair Spa', 'Repair, smooth & shine',        '/images/pages/look-treatment.webp', 4),
+  ('Beard Grooming', 'Beard',    'Shaped, lined & oiled',         '/images/pages/look-beard.webp', 5),
+  ('Facial & Glow',  'Beauty',   'Clean-ups & facials',           '/images/pages/look-glow.webp', 6)
 on conflict do nothing;
+
+-- Keep the local database in step with migration 0020: these three were
+-- replaced by the price-list services (hair-cut, beard-cut, cleanup).
+update services set is_active = false where slug in ('gents-cut', 'beard', 'facial');

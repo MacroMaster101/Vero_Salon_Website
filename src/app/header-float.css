@@ -1,0 +1,64 @@
+/* ── Floating header ──
+   At the top of a page the bar is flat and flush, part of the page.
+   Once content scrolls under it, the bar itself goes clear and a small glass
+   pill forms inside it (drawn by ::before, so the header's height never
+   changes and the page never jumps). Scrolling down tucks the whole header
+   away; any scroll up pops it back (see motion-effects.tsx). It never hides
+   while the keyboard is inside it or one of its menus is open. */
+.home .home-header {
+  --pill-x: max(16px, calc((100% - 1320px) / 2));
+  --pill-y: 9px;
+  transition: transform .55s cubic-bezier(.16,1,.3,1), box-shadow .3s ease;
+}
+.home .home-header .home-header__inner { isolation: isolate; }
+.home .home-header .home-header__inner::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  border-radius: 0; border: 1px solid transparent; background: transparent;
+  transition: inset .55s cubic-bezier(.16,1,.3,1), border-radius .55s cubic-bezier(.16,1,.3,1),
+    background-color .35s ease, border-color .35s ease, box-shadow .35s ease;
+}
+/* raised: the bar goes clear, the pill takes over */
+.home .home-header.is-raised,
+.home .home-header.is-raised .home-header__inner {
+  background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+.home .home-header.is-raised .home-header__inner {
+  padding-inline: calc(var(--pill-x) + 22px);
+  transition: padding .55s cubic-bezier(.16,1,.3,1);
+}
+.home .home-header.is-raised .home-header__inner::before {
+  inset: var(--pill-y) var(--pill-x); border-radius: 999px;
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  -webkit-backdrop-filter: saturate(1.6) blur(18px); backdrop-filter: saturate(1.6) blur(18px);
+  border-color: color-mix(in srgb, var(--fg) 10%, transparent);
+  box-shadow: 0 18px 44px -20px rgba(0,0,0,.38), inset 0 1px 0 color-mix(in srgb, #fff 9%, transparent);
+}
+/* light page: the dark-mode shadow read as a heavy grey smudge under the
+   pill; a lighter, tighter one keeps it floating without the smudge */
+:root:not([data-theme="dark"]) .home .home-header.is-raised .home-header__inner::before {
+  box-shadow: 0 10px 30px -14px rgba(20,20,20,.18), 0 1px 2px rgba(20,20,20,.06);
+}
+/* everything inside steps down a size so it reads as a compact bar */
+.home .home-header.is-raised .home-brand__mark { width: 34px; height: 34px; border-radius: 11px; }
+.home .home-header.is-raised .home-brand__name small { opacity: 0; max-height: 0; margin-top: 0; }
+.home .home-header .home-brand__mark,
+.home .home-header .home-brand__name small { transition: width .4s ease, height .4s ease, border-radius .4s ease, opacity .25s ease, max-height .3s ease, margin .3s ease; }
+.home .home-header.is-raised .home-header__book.home-btn--primary { height: 36px; padding-inline: 18px; border-radius: 999px; }
+.home .home-header.is-raised .nav-profile__avatar { width: 34px; height: 34px; }
+
+/* tucked away while reading down the page */
+.home .home-header.is-hidden:not(:focus-within):not(:has([aria-expanded="true"])) {
+  /* far enough up that the pill's soft shadow (reaches ~40px below it)
+     doesn't leave a grey strip along the top of the screen */
+  transform: translateY(calc(-100% - 48px));
+}
+
+@media (max-width: 1023px) {
+  .home .home-header { --pill-x: 10px; --pill-y: 8px; }
+  .home .home-header.is-raised .home-header__inner { padding-inline: calc(var(--pill-x) + 14px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home .home-header,
+  .home .home-header .home-header__inner,
+  .home .home-header .home-header__inner::before { transition: none; }
+}

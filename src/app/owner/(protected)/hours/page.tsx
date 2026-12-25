@@ -11,8 +11,8 @@ export default async function OwnerHoursPage() {
   return (
     <div className="apage">
       <Link href="/owner" className="oback"><Icon name="arrowLeft" className="ic" /> Home</Link>
-      <div className="ahead"><AdminTitle icon="sun" eyebrow="Schedule" title="Opening hours" /></div>
-      <p className="lead apage__lead">When the shop is open. Customers can only book inside these times.</p>
+      <div className="ahead"><AdminTitle icon="sun" eyebrow="Schedule" title="Booking hours" /></div>
+      <p className="lead apage__lead">When customers can book online (Pasyala only). Walk-in opening hours on the website stay 10 AM – midnight.</p>
       <div className="acontent-grid"><HoursForm hours={hours} /></div>
     </div>
   );

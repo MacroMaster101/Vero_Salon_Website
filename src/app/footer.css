@@ -1,0 +1,96 @@
+/* ── Site footer (components/site/site-footer.tsx) ──
+   Its own rounded panel after the last section. A giant "VERO" stands on the
+   bottom edge behind the content, as wide as the content itself. */
+.home .home-foot {
+  --foot-ink: var(--fg);
+  position: relative; isolation: isolate; overflow: clip; container-type: inline-size;
+  margin-top: calc(var(--sec-gap, 96px) / 2);
+  background: var(--bg-2);
+  border-radius: clamp(24px, 3vw, 40px) clamp(24px, 3vw, 40px) 0 0;
+}
+.home .vfoot { position: relative; padding-top: clamp(48px, 5vw, 80px); font-size: var(--text-small); line-height: 1.6; color: var(--fg-2); }
+.home .vfoot__grid { display: grid; grid-template-columns: 1.35fr 1.25fr 1fr 1fr 1fr; gap: 40px clamp(24px, 3vw, 56px); }
+.home .vfoot h3 { margin: 0 0 16px; font-size: var(--text-small); font-weight: 600; line-height: 1.6; letter-spacing: 0; color: var(--fg); }
+.home .vfoot ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.home .vfoot :is(li, li a) { font-size: var(--text-small); line-height: 1.6; color: var(--fg-2); }
+.home .vfoot__pages ul { display: block; columns: 2; column-gap: 24px; }
+.home .vfoot__pages li { break-inside: avoid; margin-bottom: 10px; }
+.home .vfoot :is(li a, .vfoot__legal a) { transition: color .2s var(--ease); }
+.home .vfoot :is(li a, .vfoot__legal a):hover { color: var(--accent-text); }
+.home .vfoot__go { display: inline-flex; align-items: center; gap: 6px; }
+.home .vfoot li .vfoot__go { color: var(--fg); font-weight: 600; }
+.home .vfoot__go svg { flex: none; color: var(--accent-text); }
+
+.home .vfoot__brand p { max-width: 30ch; margin: 18px 0 0; font-size: var(--text-small); line-height: 1.7; color: var(--fg-2); }
+.home .vfoot__social {
+  display: grid; place-items: center; width: 44px; height: 44px; margin-top: 22px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--bg-2); color: var(--fg); transition: background .2s, border-color .2s, color .2s;
+}
+.home .vfoot__social:hover { background: #1877f2; border-color: #1877f2; color: #fff; }
+
+.home .home-foot__bottom {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px;
+  margin-top: clamp(96px, 13cqw, 220px); padding-block: 20px 24px; border-top: 1px solid var(--line);
+  font-size: var(--text-small); line-height: 1.6; color: var(--fg-2);
+}
+.home .vfoot__legal { display: inline-flex; gap: 20px; }
+.home .vfoot__legal a { color: var(--fg-2); }
+
+/* the word: sized from the footer's width so the four letters always fill the
+   content column; it fades out towards the top, where the links are */
+.home .vfoot__word {
+  position: absolute; z-index: -1; inset: auto 0 0; pointer-events: none; user-select: none;
+  -webkit-mask-image: linear-gradient(to top, #000 45%, transparent 96%);
+          mask-image: linear-gradient(to top, #000 45%, transparent 96%);
+}
+.home .vfoot__word > span {
+  --word: min(100cqw - 2 * var(--home-edge), var(--page-max));  /* the content column's width */
+  display: flex; justify-content: space-between; width: calc(var(--word) * 1.01); margin: 0 auto;
+  font: 800 calc(var(--word) / 2.72) / .8 var(--font-manrope), sans-serif;  /* the logo's font in both languages */
+}
+.home .vfoot__word i { font-style: normal; color: color-mix(in srgb, var(--foot-ink) 9%, transparent); }
+
+/* under 1200px: brand and pages on top, hours and the two salons below */
+@media (max-width: 1199px) {
+  .home .vfoot__grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 36px 24px; }
+  .home :is(.vfoot__brand, .vfoot__pages) { grid-column: span 3; }
+  .home :is(.vfoot__hours, .vfoot__salon) { grid-column: span 2; }
+}
+@media (max-width: 1023px) {
+  .home .home-foot__bottom { margin-top: clamp(40px, 9cqw, 96px); padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+}
+/* phones: centred, pages in two columns, then one line of hours and the salons side by side */
+@media (max-width: 767px) {
+  .home .vfoot { padding-top: 44px; }
+  .home .vfoot__grid { grid-template-columns: 1fr 1fr; gap: 26px 16px; text-align: center; }
+  .home :is(.vfoot__brand, .vfoot__pages, .vfoot__hours) { grid-column: 1 / -1; }
+  .home .vfoot__salon { grid-column: auto; }
+  .home .vfoot__brand { display: flex; flex-direction: column; align-items: center; }
+  .home .vfoot__brand p { max-width: 34ch; margin-top: 14px; }
+  .home .vfoot__social { margin-top: 16px; }
+  .home .vfoot h3 { margin-bottom: 10px; }
+  .home .vfoot ul { gap: 8px; justify-items: center; }
+  .home .vfoot__pages { padding-block: 24px 16px; border-block: 1px solid var(--line); }
+  .home .vfoot__pages h3 { margin-bottom: 14px; }
+  .home .vfoot__hours ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; }
+  .home .home-foot__bottom { flex-direction: column; align-items: center; margin-top: 28px; padding-top: 18px; text-align: center; }
+}
+
+@media (max-width: 599px) {
+  /* two lines of two letters, so the word is tall enough to stand behind the details */
+  .home .vfoot__word > span { display: grid; grid-template-columns: auto auto; row-gap: .06em; font-size: calc(var(--word) / 1.42); }
+  .home .vfoot__word i:nth-child(even) { justify-self: end; }
+  .home .vfoot__word { -webkit-mask-image: linear-gradient(to top, #000 70%, transparent); mask-image: linear-gradient(to top, #000 70%, transparent); }
+}
+
+/* each letter rises into place as the footer scrolls in */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .home .home-foot { view-timeline: --foot block; }
+    .home .vfoot__word i {
+      animation: vfoot-rise linear both; animation-timeline: --foot;
+      animation-range: entry calc(20% + var(--i) * 7%) entry calc(65% + var(--i) * 7%);
+    }
+    @keyframes vfoot-rise { from { transform: translateY(85%); } to { transform: none; } }
+  }
+}

@@ -27,6 +27,7 @@ export function BookingWizard({
   stylists,
   prefill,
   onBackChange,
+  initialServiceIds = [],
   locale = 'en',
 }: {
   services: Service[];
@@ -35,6 +36,8 @@ export function BookingWizard({
   prefill?: BookingPrefill | null;
   /** Reports the header "Back" handler (null when Back isn't available). */
   onBackChange?: (back: (() => void) | null) => void;
+  /** Services already picked on the page the booking was opened from. */
+  initialServiceIds?: string[];
   locale?: string;
 }) {
   // Bookable date range for the calendar: today → today + horizon (salon-local).
@@ -46,7 +49,7 @@ export function BookingWizard({
   }, []);
 
   const [step, setStep] = useState(0);
-  const [serviceIds, setServiceIds] = useState<string[]>([]);
+  const [serviceIds, setServiceIds] = useState<string[]>(initialServiceIds);
   const [stylistId, setStylistId] = useState<string | null>(null);
   const [stylistTouched, setStylistTouched] = useState(false);
   const [date, setDate] = useState<string | null>(null);
@@ -60,6 +63,7 @@ export function BookingWizard({
 
   const [submitting, startSubmit] = useTransition();
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [slotsFailed, setSlotsFailed] = useState(false); // the lookup itself failed (no internet)
   const [result, setResult] = useState<Extract<CreateResult, { ok: true }> | null>(null);
   const [customerName, setCustomerName] = useState('');
   const [guestRefresh, setGuestRefresh] = useState(0);
@@ -126,9 +130,15 @@ export function BookingWizard({
       setSlots([]);
       return;
     }
+    setSlotsFailed(false);
     startSlots(async () => {
-      const res = await getAvailability({ serviceIds, stylistId, date: d });
-      setSlots(res.slots);
+      try {
+        const res = await getAvailability({ serviceIds, stylistId, date: d });
+        setSlots(res.slots);
+      } catch {
+        setSlots([]);
+        setSlotsFailed(true);
+      }
     });
   };
 
@@ -246,6 +256,7 @@ export function BookingWizard({
     const values = await detailsRef.current?.validate();
     if (!values || serviceIds.length === 0 || !date || !time) return;
     setCustomerName(values.name);
+    setSubmitError(null);
     startSubmit(async () => {
       const res = await createBooking({
         ...values,
@@ -253,7 +264,12 @@ export function BookingWizard({
         stylistId,
         date,
         time,
-      });
+      }).catch(() => null);
+      if (!res) {
+        // No answer: keep everything they filled in so they can send it again.
+        setSubmitError(t("We couldn't reach the salon. Check your internet and try again, or call us.", locale));
+        return;
+      }
       if (res.ok) {
         // Persist guest bookings to this browser so a returning guest can see
         // them; logged-in users already have a server-backed history.
@@ -279,11 +295,11 @@ export function BookingWizard({
       if (res.error === 'slot_taken' || res.error === 'closed') {
         setTime(null);
         setStep(3); // Time step
-        setSubmitError(res.message);
+        setSubmitError(t(res.message, locale));
         refetch(date);
         return;
       }
-      setSubmitError(res.message);
+      setSubmitError(t(res.message, locale));
     });
   }
 
@@ -361,6 +377,8 @@ export function BookingWizard({
             dateLabel={dateLabel}
             slots={slots}
             loading={loadingSlots}
+            failed={slotsFailed}
+            onRetry={() => refetch(date)}
             selectedTime={time}
             onPickTime={handlePickTime}
             locale={locale}

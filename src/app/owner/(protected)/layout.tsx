@@ -10,6 +10,8 @@ import { signOut } from '@/app/admin/actions';
 import { Icon } from '@/components/ui/icon';
 import { LogoIcon } from '@/components/ui/logo-icon';
 import { NavLinks, type NavGroup } from '@/app/admin/(protected)/nav-links';
+import { withBadge } from '@/app/admin/(protected)/nav-badge';
+import { countWaitingSalonReviews } from '@/app/admin/(protected)/reviews/salon-reviews';
 import { AdminFrame } from '@/app/admin/(protected)/admin-frame';
 import { AccountModalsProvider } from '@/components/account/account-modals';
 import { ProfileCardButton } from '@/components/account/profile-card-button';
@@ -34,7 +36,7 @@ const OWNER_GROUPS: NavGroup[] = [
   ] },
   { label: 'Schedule', items: [
     { href: '/owner/time-off', label: 'Days off & blocks', icon: 'ban' },
-    { href: '/owner/hours', label: 'Opening hours', icon: 'sun' },
+    { href: '/owner/hours', label: 'Booking hours', icon: 'sun' },
   ] },
 ];
 const OWNER_PRIMARY: AdminNavItem[] = [
@@ -48,7 +50,7 @@ const OWNER_OVERFLOW: AdminNavItem[] = [
   { href: '/owner/photos', label: 'Photos', icon: 'image' },
   { href: '/owner/reviews', label: 'Reviews', icon: 'star' },
   { href: '/owner/time-off', label: 'Days off & blocks', icon: 'ban' },
-  { href: '/owner/hours', label: 'Opening hours', icon: 'sun' },
+  { href: '/owner/hours', label: 'Booking hours', icon: 'sun' },
 ];
 
 const ROLE_LABEL: Record<string, string> = { owner: 'Owner', webdev: 'Web dev' };
@@ -57,7 +59,9 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default async function OwnerLayout({ children }: { children: React.ReactNode }) {
   const profile = await requireRole(['owner'], '/owner'); // webdev always passes
-  const locale = await getLocale();
+  const [locale, waiting] = await Promise.all([getLocale(), countWaitingSalonReviews()]);
+  const groups = OWNER_GROUPS.map((g) => ({ ...g, items: withBadge(g.items, '/owner/reviews', waiting) }));
+  const overflow = withBadge(OWNER_OVERFLOW, '/owner/reviews', waiting);
   // Same avatar resolution as the site header and staff desk: uploaded photo →
   // Google/email photo → DiceBear fallback (never just an initial).
   const sb = await createClient();
@@ -74,7 +78,7 @@ export default async function OwnerLayout({ children }: { children: React.ReactN
     <LocaleProvider locale={locale}>
     <AccountModalsProvider profile={profile} userMetadata={user?.user_metadata ?? null} hasPassword={hasPassword} locale={locale}>
     <AdminFrame
-      bottomNav={<AdminBottomNav primary={OWNER_PRIMARY} overflow={OWNER_OVERFLOW} root="/owner" showTheme={false}
+      bottomNav={<AdminBottomNav primary={OWNER_PRIMARY} overflow={overflow} root="/owner" showTheme={false}
         extra={<LangToggle currentLocale={locale} />}
         account={<ProfileCardButton readOnly className="more-sheet__me" avatar={avatar} name={name} sub={sub} badge={roleLabel} badgeDev={isDev} />} />}
       side={<>
@@ -88,7 +92,7 @@ export default async function OwnerLayout({ children }: { children: React.ReactN
         </div>
         {/* phones only: theme in the app bar; language, you and sign out live in the More sheet */}
         <span className="side__theme"><ThemeToggle /></span>
-        <NavLinks groups={OWNER_GROUPS} root="/owner" />
+        <NavLinks groups={groups} root="/owner" />
         <div className="side__foot">
           <ProfileCardButton readOnly className="side__id side__me" avatar={avatar} name={name} sub={sub} badge={roleLabel} badgeDev={isDev} />
           <LangToggle currentLocale={locale} className="side__lang" />

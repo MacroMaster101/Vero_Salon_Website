@@ -13,7 +13,7 @@ const sections: LegalSection[] = [
     body: (
       <ul>
         <li><strong>When you book:</strong> your name, mobile number, email (optional), and any notes you add.</li>
-        <li><strong>When you create an account:</strong> your name and email — either by signing in with Google, or by registering with an email address and password. Passwords are stored securely (hashed) by our authentication provider; we never see your plain password.</li>
+        <li><strong>When you create an account:</strong> your name, mobile number and email. If you sign in with Google, we get your name and email from Google, and save your mobile number when you first book. Passwords are stored securely (hashed) by our authentication provider; we never see your plain password.</li>
       </ul>
     ),
   },
@@ -69,7 +69,7 @@ export default function PrivacyPage() {
       kicker="Legal"
       title="Privacy Policy"
       lead="What we collect when you book or create an account, why we collect it, and how to have it removed."
-      updated="1 October 2026"
+      updated="19 December 2026"
       sections={sections}
       highlights={['We never sell your data', 'No ad trackers', 'Delete your data anytime']}
     />

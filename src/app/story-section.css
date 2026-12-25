@@ -1,0 +1,56 @@
+/* ── Home: "Get to know Vero" (#about) ──
+   Photos left (stylist at work, a men's grooming shot overlapping its lower
+   corner), story right
+   (heading, lead, three promises, link). Own class names (.vstory), so the
+   older .home-story rules in redesign/home-refresh/section-polish.css no
+   longer reach it. Spacing between sections: home-sections.css. */
+.home .vstory { background: var(--bg); }
+.home .vstory__grid {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(40px, 6vw, 96px); align-items: center;
+}
+
+/* photos */
+.home .vstory__art { position: relative; padding: 0 clamp(28px, 4vw, 56px) clamp(56px, 6.5vw, 96px) 0; }
+.home .vstory__main { position: relative; aspect-ratio: 5 / 4; border-radius: 24px; overflow: hidden; background: var(--bg-2); }
+.home .vstory__inset {
+  position: absolute; right: 0; bottom: 0; width: 34%; aspect-ratio: 1;
+  border-radius: 20px; overflow: hidden; background: var(--bg-2);
+  border: 6px solid var(--bg);
+  box-shadow: 0 24px 48px -24px rgba(0,0,0,.45);
+}
+.home .vstory__main .img-slot, .home .vstory__inset .img-slot { position: absolute; inset: 0; width: 100%; height: 100%; }
+.home .vstory__main img { object-fit: cover; object-position: 50% 40%; }
+.home .vstory__inset img { object-fit: cover; object-position: 38% 50%; }
+
+/* story */
+.home .vstory__copy { max-width: 540px; }
+.home .vstory__copy .home-h { margin: 0; }
+.home.home--studio .vstory p.vstory__lead { margin: 18px 0 0; color: var(--fg-2); font-size: 16px; line-height: 1.75; max-width: 52ch; }
+.home .vstory__values { list-style: none; margin: 28px 0 0; padding: 0; display: grid; }
+.home .vstory__values li {
+  display: flex; align-items: flex-start; gap: 14px; padding: 14px 0;
+  border-top: 1px solid var(--line); color: var(--fg-2); font-size: 14.5px; line-height: 1.55;
+}
+.home .vstory__values li:last-child { border-bottom: 1px solid var(--line); }
+.home .vstory__values b { display: block; color: var(--fg); font-weight: 650; font-size: 15.5px; margin-bottom: 2px; }
+.home .vstory__icon {
+  display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg)); color: var(--accent-text, var(--accent));
+}
+.home .vstory .salon-section-link { margin-top: 28px; }
+
+/* tablet and phone: photos, then story */
+@media (max-width: 1023px) {
+  .home .vstory__grid { grid-template-columns: 1fr; gap: 36px; }
+  .home .vstory__art { max-width: 640px; width: 100%; margin-inline: auto; }
+  .home .vstory__copy { max-width: 640px; margin-inline: auto; width: 100%; }
+}
+@media (max-width: 599px) {
+  .home .vstory__art { padding: 0 22px 44px 0; }
+  .home .vstory__main { border-radius: 18px; }
+  .home .vstory__inset { width: 36%; border-radius: 14px; border-width: 4px; }
+  .home.home--studio .vstory p.vstory__lead { font-size: 15px; }
+  .home .vstory__values li { font-size: 13.5px; padding: 12px 0; }
+  .home .vstory__values b { font-size: 14.5px; }
+}

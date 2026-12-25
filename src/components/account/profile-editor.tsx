@@ -2,6 +2,7 @@
 import { useRef, useState, useTransition } from 'react';
 import { uploadAvatar, removeAvatar, updateProfileDetails, updateAvatarChoice } from '@/app/account/avatar-actions';
 import { getAvatarInfo, dicebearUrl, type UserMetadata } from '@/lib/avatar';
+import { PhoneInput } from '@/components/ui/phone-input';
 import { t } from '@/lib/i18n/translations';
 
 // The profile edit form (avatar chooser + name/phone/email) shared by the
@@ -153,22 +154,16 @@ export function ProfileEditor({
           <span>{t('Full name', locale)}</span>
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('Your name', locale)} />
         </label>
-        <label className="pm__field">
-          <span>{t('Mobile number', locale)}</span>
-          <input
-            type="tel"
-            inputMode="tel"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            placeholder="07X XXX XXXX"
-          />
-        </label>
+        <div className="pm__field">
+          <label htmlFor="pm-phone"><span>{t('Mobile number', locale)}</span></label>
+          <PhoneInput id="pm-phone" value={phone} onChange={setPhone} />
+        </div>
         <label className="pm__field">
           <span>{t('Email', locale)}</span>
           <input value={email ?? ''} disabled />
         </label>
 
-        {error && <p className="astatus astatus--err">{error}</p>}
+        {error && <p className="astatus astatus--err">{t(error, locale)}</p>}
         {ok && !error && <p className="astatus astatus--ok">{t('Saved.', locale)}</p>}
 
         <div className="pm__foot">

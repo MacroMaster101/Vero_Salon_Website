@@ -731,3 +731,40 @@
     }
   }
 }
+
+/* ── counts on nav links (e.g. reviews waiting for approval) ── */
+.admin-x .side__nav a { position: relative; }
+.admin-x .side__badge { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; display: inline-grid; place-items: center;
+  font-size: 11px; font-weight: 700; color: #fff; background: var(--grad-gold); box-shadow: 0 4px 10px -4px color-mix(in srgb, var(--accent-dark) 70%, transparent); }
+@media (min-width: 900px) {
+  .admin-x[data-side="rail"] .side__badge { position: absolute; top: 2px; right: 2px; min-width: 16px; height: 16px; padding: 0 4px; font-size: 9.5px; }
+}
+.nav-count { position: absolute; top: -6px; right: -9px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+  display: grid; place-items: center; font-size: 10px; font-weight: 700; font-style: normal; line-height: 1; color: #fff; background: var(--accent);
+  border: 2px solid var(--surface); }
+.nav-dot { position: absolute; top: -2px; right: -4px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); border: 2px solid var(--surface); }
+.admin-x .more-sheet__ic, .bottom-nav--admin .bottom-nav__icon { position: relative; }
+
+/* owner home: "new reviews are waiting" */
+.admin-x .onotice { display: flex; align-items: center; gap: 14px; margin: 0 0 18px; padding: 14px 16px; border-radius: 16px; text-decoration: none; color: var(--fg);
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line)); transition: border-color .2s, transform .2s; }
+.admin-x .onotice:hover { border-color: var(--accent); transform: translateY(-1px); }
+.admin-x .onotice__ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; flex: none; color: #fff; background: var(--grad-gold); }
+.admin-x .onotice__txt { display: grid; gap: 2px; min-width: 0; }
+.admin-x .onotice__txt b { font-size: 15px; }
+.admin-x .onotice__txt small { font-size: 12.5px; color: var(--fg-2); }
+.admin-x .onotice__go { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; color: var(--accent-text); white-space: nowrap; }
+@media (max-width: 600px) { .admin-x .onotice__txt small { display: none; } }
+
+/* salon reviews moderation: status tags, dimmed hidden rows */
+.sreview--pending { border-color: var(--accent) !important; }
+.sreview--hidden { opacity: .62; }
+.sreview--hidden:hover { opacity: 1; }
+.sreview__foot { flex-wrap: wrap; row-gap: 8px; }
+.sreview__btns { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px; }
+.sreview__tag { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+  background: color-mix(in srgb, var(--fg) 7%, transparent); color: var(--fg-2); }
+.sreview__tag--pending { background: var(--accent-tint); color: var(--accent-text); }
+.sreview__tag--approved { background: color-mix(in srgb, #22a06b 14%, transparent); color: #1f8a5c; }
+[data-theme="dark"] .sreview__tag--approved { color: #4cc790; }
+.sreview__tag--blocked { background: color-mix(in srgb, var(--error, #d33) 14%, transparent); color: var(--error, #d33); }

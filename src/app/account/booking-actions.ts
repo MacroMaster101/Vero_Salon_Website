@@ -5,6 +5,7 @@ import { getMyBookings } from '@/lib/queries';
 import { toUtcInstant } from '@/lib/time';
 import { canModifyBooking } from '@/lib/account/booking-rules';
 import { getAvailability } from '@/app/book/actions';
+import { bookableOnline } from '@/lib/stylist-location';
 import { notifyBookingCancelled, notifyBookingRescheduled } from '@/lib/notify';
 import { buildBookingChange } from '@/lib/notify/change-payload';
 
@@ -102,6 +103,12 @@ export async function rescheduleMyBooking(
   const { data: rows } = await admin.from('services').select('duration_min').in('id', serviceIds);
   if (!rows || rows.length === 0) return { ok: false, message: 'That service is unavailable.' };
   const durationMin = rows.reduce((sum, r) => sum + r.duration_min, 0);
+
+  // The stylist may have left or moved to Kaleliya since (staff can still move it).
+  if (booking.stylist_id) {
+    const { data: st } = await admin.from('stylists').select('*').eq('id', booking.stylist_id).eq('is_active', true).maybeSingle();
+    if (!st || !bookableOnline(st)) return { ok: false, message: 'That stylist no longer takes online bookings. Please call us.' };
+  }
 
   // The new time must be a currently-open slot for the same stylist — this
   // reuses all of getAvailability's guards (business hours, busy intervals,

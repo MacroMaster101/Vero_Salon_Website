@@ -1,6 +1,6 @@
 import { getProfile } from '@/lib/supabase/auth';
 import { getMyAssignedBookings } from '@/lib/staff/bookings';
-import { getServices } from '@/lib/queries';
+import { getServiceNames } from '@/lib/queries';
 import { colomboDayWindow } from '@/lib/staff/view';
 import { ScheduleView } from './schedule-view';
 import { AdminTitle, AdminEmpty } from '@/components/admin/admin-title';
@@ -25,8 +25,8 @@ export default async function StaffSchedulePage() {
   const [upcoming, history, services] = await Promise.all([
     getMyAssignedBookings({ stylistId, from: todayFrom, to: weekTo }),
     getMyAssignedBookings({ stylistId, from: historyFrom, to: todayFrom }),
-    getServices(),
+    getServiceNames(),
   ]);
 
-  return <ScheduleView initialUpcoming={upcoming} initialHistory={history} services={services as { id: string; name: string }[]} />;
+  return <ScheduleView initialUpcoming={upcoming} initialHistory={history} services={services} />;
 }

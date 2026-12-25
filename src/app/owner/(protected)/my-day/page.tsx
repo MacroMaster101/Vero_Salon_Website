@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { requireRole } from '@/lib/supabase/auth';
 import { getMyAssignedBookings } from '@/lib/staff/bookings';
-import { getServices } from '@/lib/queries';
+import { getServiceNames } from '@/lib/queries';
 import { colomboDayWindow, groupByDay, serviceLabel, type StaffBooking } from '@/lib/staff/view';
 import { Icon } from '@/components/ui/icon';
 import { AdminTitle, AdminEmpty } from '@/components/admin/admin-title';
@@ -51,9 +51,9 @@ export default async function OwnerMyDayPage() {
   const [todays, upcoming, services] = await Promise.all([
     getMyAssignedBookings({ stylistId, from: today.from, to: today.to }),
     getMyAssignedBookings({ stylistId, from: today.to, to: weekEnd.to }),
-    getServices(),
+    getServiceNames(),
   ]);
-  const svc = services as { id: string; name: string }[];
+  const svc = services;
   const week = groupByDay(upcoming);
 
   return (

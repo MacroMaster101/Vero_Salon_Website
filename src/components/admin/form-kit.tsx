@@ -6,10 +6,13 @@ import { useT } from '@/lib/i18n/locale-context';
 import { Icon } from '@/components/ui/icon';
 
 /** Labelled field. `optional` adds a quiet "Optional" tag, `required` a red dot; `hint` is helper text under the input. */
-export function Field({ label, children, optional, required, hint }: { label: string; children: ReactNode; optional?: boolean; required?: boolean; hint?: string }) {
+/** `group` is for a set of radios: they have their own labels, and a label
+    around them would pick the first one when its text is clicked. */
+export function Field({ label, children, optional, required, hint, group }: { label: string; children: ReactNode; optional?: boolean; required?: boolean; hint?: string; group?: boolean }) {
   const tr = useT();
+  const Box = group ? 'div' : 'label';
   return (
-    <label className="afield">
+    <Box className="afield" role={group ? 'group' : undefined} aria-label={group ? tr(label) : undefined}>
       <span className="alabel">
         {tr(label)}
         {required && <span className="areq" aria-hidden="true" />}
@@ -17,7 +20,7 @@ export function Field({ label, children, optional, required, hint }: { label: st
       </span>
       {children}
       {hint && <span className="ahint">{tr(hint)}</span>}
-    </label>
+    </Box>
   );
 }
 
