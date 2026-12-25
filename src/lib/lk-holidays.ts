@@ -43,9 +43,11 @@ export async function getUpcomingClosures(days = 14): Promise<Holiday[]> {
 }
 
 // ── sync path (admin only) ─────────────────────────────────
-type GCalItem = { summary?: string; start?: { date?: string } };
+type GCalItem = { summary?: string; description?: string; start?: { date?: string } };
 
-// Fetch holidays for a whole year from Google. Returns [] (no throw) when the
+// Fetch public holidays for a whole year from Google. The calendar also lists
+// observances (Valentine's Day, Mother's Day, Christmas Eve…), which it marks in
+// the description; the salon is open on those, so they are skipped. Returns [] (no throw) when the
 // key is unset or the request fails, so the admin sync degrades gracefully.
 export async function fetchHolidaysFromGoogle(year: number): Promise<Holiday[]> {
   const key = env.googleCalendarKey;
@@ -65,8 +67,10 @@ export async function fetchHolidaysFromGoogle(year: number): Promise<Holiday[]> 
     const out: Holiday[] = [];
     for (const it of data.items ?? []) {
       const date = it.start?.date; // all-day holidays carry start.date
-      if (!date) continue;
-      out.push({ date, name: it.summary?.trim() || 'Holiday' });
+      if (!date || /^\s*observance/i.test(it.description ?? '')) continue;
+      // moon-based days carry "(tentative)", which customers don't need to see
+      const name = it.summary?.replace(/\s*\(tentative\)/i, '').trim();
+      out.push({ date, name: name || 'Holiday' });
     }
     return out;
   } catch {
