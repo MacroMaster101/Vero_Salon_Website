@@ -5,7 +5,7 @@ import { motion } from 'motion/react';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { useT } from '@/lib/i18n/locale-context';
 
-export type NavGroup = { label?: string; items: { href: string; label: string; icon: IconName }[] };
+export type NavGroup = { label?: string; items: { href: string; label: string; icon: IconName; badge?: number }[] };
 
 /**
  * Sidebar links in labelled groups. The red active pill slides between links
@@ -31,6 +31,7 @@ export function NavLinks({ items, groups, root = '/admin' }: { items?: NavGroup[
                 )}
                 <span className="side__ic"><Icon name={n.icon} className="ic" /></span>
                 <span className="side__label">{tr(n.label)}</span>
+                {!!n.badge && <span className="side__badge" aria-label={`${n.badge} ${tr('waiting')}`}>{n.badge > 99 ? '99+' : n.badge}</span>}
               </Link>
             );
           })}

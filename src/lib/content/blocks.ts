@@ -69,6 +69,9 @@ export type StatsContent = z.infer<typeof statsSchema>;
 const DEFAULT_MAP_EMBED =
   'https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d349.9044652500775!2d80.12807213664436!3d7.158666803980439!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ae30300051ad999%3A0x9b88b0702b423a7a!2sVero%20Salon!5e0!3m2!1sen!2sus!4v1782989017848!5m2!1sen!2sus';
 
+const googleRating = z.string().trim()
+  .refine((v) => v === '' || (/^\d(\.\d)?$/.test(v) && Number(v) >= 1 && Number(v) <= 5), { message: 'Use a rating from 1 to 5, like 4.8' });
+
 export const contactSchema = z.object({
   address: z.string().trim().default('Attanagalla Road, Pasyala'),
   plusCode: z.string().trim().default('545H+F6 Pasyala'),
@@ -78,12 +81,16 @@ export const contactSchema = z.object({
     })
     .default(DEFAULT_MAP_EMBED),
   phonePrimary: z.string().trim().default('077 369 9620'),
-  phoneOther: z.string().trim().default('071 094 4410 · 075 095 3004'),
+  phoneOther: z.string().trim().default('070 670 2080'),
   facebookUrl: z.string().trim()
     .refine((v) => v === '' || v.startsWith('https://'), { message: 'Use a full https:// link' })
     .default('https://www.facebook.com/SaloonRV/'),
+  // Each salon's own Google rating (as shown on its Google listing), for the
+  // home page reviews. Blank hides the number and keeps just the link.
+  googleRatingPasyala: googleRating.default('4.9'),
+  googleRatingKaleliya: googleRating.default(''),
   footerBlurb: z.string().trim().default(
-    'Hair & beauty unisex salon on Attanagalla Road, Pasyala. For him and her.',
+    'Unisex hair and beauty for women, men and children.',
   ),
 });
 export type ContactContent = z.infer<typeof contactSchema>;

@@ -20,6 +20,10 @@ const nextConfig: NextConfig = {
     contentDispositionType: "attachment",
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
   },
+  // "How it works" is now part of the Visit page.
+  async redirects() {
+    return [{ source: "/your-visit", destination: "/visit", permanent: true }];
+  },
   // Baseline security headers on every response (HSTS is added by Vercel).
   async headers() {
     return [

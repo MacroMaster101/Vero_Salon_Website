@@ -1,0 +1,82 @@
+/* ── Motion kit: small reusable effects (see the matching components) ──
+   .float-*      → gentle floating bob for any element
+   .fc, .hero-floats → components/home/hero-floats.tsx
+   Every effect switches off under prefers-reduced-motion. */
+
+/* ── Floating: a gentle bob on the `translate` property (so an element keeps its
+   own rotate/transform). Vary speed and delay so nothing moves in lockstep. */
+@keyframes float-bob   { 0%, 100% { translate: 0 0; } 50% { translate: 0 var(--float-distance, -12px); } }
+@keyframes float-drift { 0%, 100% { translate: 0 0; } 33% { translate: 8px -12px; } 66% { translate: -6px -4px; } }
+.float-slow  { animation: float-bob 7s ease-in-out infinite; }
+.float-med   { animation: float-bob 5.5s ease-in-out infinite; }
+.float-drift { animation: float-drift 11s ease-in-out infinite; }
+.float-delay-1 { animation-delay: -1.8s; }
+.float-delay-2 { animation-delay: -3.6s; }
+.float-delay-3 { animation-delay: -5.2s; }
+
+/* floating cards: white or near-black in both themes, tilted, deep shadow */
+.fc {
+  position: absolute; display: flex; align-items: center; gap: 10px;
+  padding: 12px 14px; border-radius: 16px; font-size: 13px; line-height: 1.25; letter-spacing: -.01em;
+  box-shadow: 0 24px 48px -20px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.08);
+  white-space: nowrap; pointer-events: none;
+}
+.fc b { display: block; font-weight: 650; }
+.fc small { display: block; font-size: 12px; opacity: .7; margin-top: 2px; }
+.fc--light { background: #fff; color: #161616; border: 1px solid rgba(0,0,0,.06); }
+.fc--dark  { background: #151515; color: #fff; border: 1px solid rgba(255,255,255,.1); }
+.fc--pill  { border-radius: 999px; padding: 9px 16px 9px 12px; font-weight: 600; }
+.fc__icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.1); flex: none; }
+.fc__icon--accent { background: var(--accent); color: #fff; }
+.fc--rating { flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 16px; }
+.fc__stars { color: #f5a524; font-size: 12px; letter-spacing: 1px; }
+.fc__big { font-size: 26px; font-weight: 700; letter-spacing: -.03em; line-height: 1.05; }
+.fc__small { font-size: 11.5px; opacity: .65; }
+.fc__live { width: 9px; height: 9px; border-radius: 50%; background: #16a34a; flex: none; box-shadow: 0 0 0 0 rgba(22,163,74,.5); animation: fc-pulse 2.2s ease-out infinite; }
+@keyframes fc-pulse { 0% { box-shadow: 0 0 0 0 rgba(22,163,74,.45); } 80%, 100% { box-shadow: 0 0 0 9px rgba(22,163,74,0); } }
+
+/* hero: the cards share the portrait's grid cell; back layer behind it */
+.home .hero-floats { position: relative; pointer-events: none; align-self: stretch; }
+.home .hero-floats--back { z-index: 0; }
+.home .hero-floats--front { z-index: 2; }
+
+/* stacked hero (phones, tablets): the photo is row 3 of one column, so the
+   cards' layers are pinned onto that row and the cards drawn smaller */
+@media (max-width: 1023px) {
+  .home .home-hero__grid > .salon-hero-rotation { grid-row: 3; grid-column: 1; position: relative; z-index: 1; }
+  .home .hero-floats { grid-row: 3; grid-column: 1; }
+  .home .hero-floats--back .fc { filter: blur(.8px); opacity: .94; }
+  .home .fc { scale: .9; }
+  .home .fc--rating  { left: 9%;  top: 10%; rotate: -8deg; transform-origin: left top; }
+  .home .fc--booking { right: 8%; top: 13%; rotate: 7deg;  transform-origin: right top; }
+  .home .fc--price   { left: 8%;  top: 56%; rotate: -4deg; transform-origin: left center; }
+  .home .fc--walkin  { right: 7%; top: 70%; rotate: 4deg;  transform-origin: right center; }
+}
+/* phones: the cards stay inside the page margins (never touching the screen
+   edge) and below the heading, allowing for their float and tilt */
+@media (max-width: 599px) {
+  .home .fc { scale: .72; --float-distance: -7px; }
+  .home .fc--rating  { left: 0; top: max(13%, 24px); }
+  .home .fc--booking { right: 0; top: max(9%, 28px); }
+  .home .fc--price   { left: 0; top: 60%; }
+  .home .fc--walkin  { right: 0; top: 80%; }
+  .home .fc--booking.float-drift { animation-name: float-bob; }
+}
+@media (min-width: 1024px) {
+  .home .home-hero__grid > .salon-hero-rotation { grid-column: 2; grid-row: 1; position: relative; z-index: 1; }
+  .home .home-hero__grid > .studio-hero-copy { grid-column: 1; grid-row: 1; }
+  .home .hero-floats { grid-column: 2; grid-row: 1; }
+  .home .hero-floats--back .fc { filter: blur(1.4px); opacity: .92; }
+  /* back: above the arch, half behind the hair; front: over the arch's edges */
+  .home .fc--rating  { left: 3%;  top: 11%; rotate: -8deg; }
+  .home .fc--booking { right: 0;  top: 19%; rotate: 7deg; }
+  .home .fc--price   { left: -5%; top: 54%; rotate: -4deg; }
+  .home .fc--walkin  { right: -2%; top: 66%; rotate: 4deg; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .home .fc { font-size: 12px; padding: 10px 12px; }
+  .home .fc--price { left: -6%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .float-slow, .float-med, .float-drift, .fc__live { animation: none; }
+}

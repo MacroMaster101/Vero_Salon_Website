@@ -53,7 +53,7 @@ export function AccountModalsProvider({
           <SettingsModal
             open={modal === 'settings'}
             onClose={close}
-            canDelete={profile.role === 'user'}
+            canDelete={profile.realRole === 'user' && profile.role === 'user'}
             hasPassword={accountHasPassword}
             onPasswordSet={() => setPasswordSet(true)}
             locale={locale}

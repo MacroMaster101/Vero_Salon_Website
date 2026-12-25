@@ -213,7 +213,7 @@ export function ServicesManager({ services, categories }: { services: Service[];
     return (
       <div className="acat-open">
         <div className="acat-hero">
-          <CardImg src={current.image_url || '/images/services/hair.png'} fallbackSrc="/images/services/hair.png" className="acat-hero__img" />
+          <CardImg src={current.image_url || '/images/pages/svc-hair.webp'} fallbackSrc="/images/pages/svc-hair.webp" className="acat-hero__img" />
           <div className="acat-hero__shade" />
           <button type="button" className="acat-hero__back" onClick={() => setOpen(null)}>
             <Icon name="arrowLeft" size={16} /> {tr('All categories')}
@@ -247,7 +247,7 @@ export function ServicesManager({ services, categories }: { services: Service[];
             return (
               <li key={c.slug} className={`acat-card${c.is_active ? '' : ' is-hidden'}`}>
                 <button type="button" className="acat-card__media" onClick={() => setOpen(c.slug)} aria-label={`${tr('Open')} ${c.name}`}>
-                  <CardImg src={c.image_url || '/images/services/hair.png'} fallbackSrc="/images/services/hair.png" className="acat-card__img" />
+                  <CardImg src={c.image_url || '/images/pages/svc-hair.webp'} fallbackSrc="/images/pages/svc-hair.webp" className="acat-card__img" />
                   <span className="acat-card__shade" />
                   <span className="acat-card__icon"><Icon name={safeIcon(c.icon)} size={18} /></span>
                   {!c.is_active && <span className="acat-card__flag">{tr('Hidden')}</span>}

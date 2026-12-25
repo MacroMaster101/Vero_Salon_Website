@@ -19,3 +19,16 @@ export function minutesToLabel(min: number, locale?: string): string {
   // 1440 (midnight next day) and 0 both render as 12:00 AM
   return `${h12}:${String(mm).padStart(2, '0')} ${period}`;
 }
+
+// A day's hours as text: "6:00 AM – 2:00 PM, 6:00 PM – 12:00 AM" when the day
+// has a break, otherwise "10:00 AM – 12:00 AM".
+export function hoursRangeLabel(
+  h: { open_minute: number; close_minute: number; break_start_minute?: number | null; break_end_minute?: number | null },
+  locale?: string,
+): string {
+  const range = (a: number, b: number) => `${minutesToLabel(a, locale)} – ${minutesToLabel(b, locale)}`;
+  const bs = h.break_start_minute, be = h.break_end_minute;
+  return bs != null && be != null
+    ? `${range(h.open_minute, bs)}, ${range(be, h.close_minute)}`
+    : range(h.open_minute, h.close_minute);
+}

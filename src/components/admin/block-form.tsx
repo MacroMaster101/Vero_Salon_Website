@@ -12,8 +12,9 @@ function rangeOptions(from: number, to: number): number[] {
   return out;
 }
 
-const START_OPTIONS = rangeOptions(600, 1410);
-const END_OPTIONS = rangeOptions(630, 1440);
+// The whole day, so any opening window (e.g. a 6 AM start) can be blocked.
+const START_OPTIONS = rangeOptions(0, 1410);
+const END_OPTIONS = rangeOptions(30, 1440);
 
 export function BlockForm({ stylists, fab = true }: { stylists: Stylist[]; fab?: boolean }) {
   const tr = useT();
@@ -34,12 +35,12 @@ export function BlockForm({ stylists, fab = true }: { stylists: Stylist[]; fab?:
       </Field>
       <div className="atwo">
         <Field label="Start" required>
-          <select name="startMin" defaultValue={600} className="ainput">
+          <select name="startMin" defaultValue={360} className="ainput">
             {START_OPTIONS.map((m) => <option key={m} value={m}>{minutesToLabel(m)}</option>)}
           </select>
         </Field>
         <Field label="End" required>
-          <select name="endMin" defaultValue={630} className="ainput">
+          <select name="endMin" defaultValue={390} className="ainput">
             {END_OPTIONS.map((m) => <option key={m} value={m}>{minutesToLabel(m)}</option>)}
           </select>
         </Field>

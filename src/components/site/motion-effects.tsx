@@ -8,26 +8,25 @@ import { useEffect } from 'react';
    - magnetic primary buttons
    - CSS-only parts live in motion.css and fx.css
    Everything is skipped under prefers-reduced-motion. */
-const SPOTLIGHT = '.home-scard, .home-member, .home-review, .salon-google-reviews, .home-card, .directory-person';
+const SPOTLIGHT = '.home-scard, .home-member, .home-review, .salon-google-reviews, .home-card';
 
 export function MotionEffects({ path }: { path: string }) {
-  // ── WhatsApp button: on dock-sized screens it tucks away while the reader
+  // ── WhatsApp button: on phones and tablets it tucks away while the reader
   //    scrolls down (so it never sits on top of prices or headings) and returns
   //    on scroll-up, after a short pause, or near the top of the page. ──
   useEffect(() => {
-    const docked = window.matchMedia('(max-width: 1023px)');
+    const small = window.matchMedia('(max-width: 1023px)');
     let lastY = window.scrollY;
+    let headY = window.scrollY;
     let idle = 0;
     const fab = () => document.querySelector<HTMLElement>('.wa-fab');
     const set = (tucked: boolean) => fab()?.classList.toggle('is-tucked', tucked);
     const header = () => document.querySelector<HTMLElement>('.home-header');
-    // PC: lift the button above the footer's bottom line once that line is on
-    // screen. (Phones/tablets leave empty room under that line instead.)
+    // lift the button above the footer's bottom line once that line is on screen
     const lift = () => {
       const el = fab();
       const row = document.querySelector<HTMLElement>('.home-foot__bottom');
       if (!el || !row) return;
-      if (docked.matches) { el.style.setProperty('--fab-lift', '0px'); return; }
       const base = parseFloat(getComputedStyle(el).bottom) || 0;
       const overlap = window.innerHeight - base - (row.getBoundingClientRect().top - 16);
       el.style.setProperty('--fab-lift', `${Math.max(0, Math.round(overlap))}px`);
@@ -35,25 +34,24 @@ export function MotionEffects({ path }: { path: string }) {
     const onScroll = () => {
       const y = window.scrollY;
       lift();
-      header()?.classList.toggle('is-raised', y > 8);
+      // Header: flat at the top; once raised it floats as a small glass pill.
+      // Scrolling down tucks it away, any scroll up pops it straight back.
+      // Small moves are ignored so trackpad jitter can't make it flicker.
+      const head = header();
+      head?.classList.toggle('is-raised', y > 8);
+      if (y <= 140) { head?.classList.remove('is-hidden'); headY = y; }
+      else if (Math.abs(y - headY) > 6) { head?.classList.toggle('is-hidden', y > headY); headY = y; }
       window.clearTimeout(idle);
-      if (!docked.matches) { set(false); lastY = y; return; }
+      if (!small.matches) { set(false); lastY = y; return; }
       if (y > lastY + 4 && y > 240) set(true);
       else if (y < lastY - 4 || y <= 240) set(false);
       lastY = y;
       idle = window.setTimeout(() => set(false), 1400);
     };
-    // hide while the dock's More / Account sheet is open
-    const sheets = new MutationObserver(() => {
-      const open = !!document.querySelector('.home-dock__sheet.is-open');
-      fab()?.classList.toggle('is-hidden', open);
-    });
-    const dock = document.querySelector('.home-dock');
-    if (dock) sheets.observe(dock, { subtree: true, attributes: true, attributeFilter: ['class'] });
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', lift, { passive: true });
     onScroll();
-    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', lift);window.clearTimeout(idle); sheets.disconnect(); set(false); };
+    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', lift);window.clearTimeout(idle); set(false); header()?.classList.remove('is-hidden'); };
   }, [path]);
 
   useEffect(() => {

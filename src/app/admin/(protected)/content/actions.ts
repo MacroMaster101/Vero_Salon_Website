@@ -44,6 +44,8 @@ function readBlock(key: BlockKey, fd: FormData): Record<string, unknown> {
       phoneOther: fd.get('phoneOther'),
       facebookUrl: fd.get('facebookUrl'),
       footerBlurb: fd.get('footerBlurb'),
+      googleRatingPasyala: fd.get('googleRatingPasyala') ?? undefined,
+      googleRatingKaleliya: fd.get('googleRatingKaleliya') ?? undefined,
     };
   }
   // story

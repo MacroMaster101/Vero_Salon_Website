@@ -1,6 +1,9 @@
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { requireRole } from '@/lib/supabase/auth';
+import { LoadError } from '@/components/admin/load-error';
+import { SalonReviewsList } from '@/app/admin/(protected)/reviews/salon-reviews-list';
+import { getSalonReviewsForModeration } from '@/app/admin/(protected)/reviews/salon-reviews';
 import { ReviewsList, type AdminReview } from '@/app/admin/(protected)/reviews/reviews-list';
 import { Icon } from '@/components/ui/icon';
 import { AdminTitle } from '@/components/admin/admin-title';
@@ -35,6 +38,7 @@ export default async function OwnerReviewsPage() {
     created_at: r.created_at,
   }));
   // Reported reviews first, then newest.
+  const salon = await getSalonReviewsForModeration();
   rows.sort((a, b) => (b.reports_count - a.reports_count) || (b.created_at.localeCompare(a.created_at)));
 
   return (
@@ -42,6 +46,7 @@ export default async function OwnerReviewsPage() {
       <Link href="/owner" className="oback"><Icon name="arrowLeft" className="ic" /> Home</Link>
       <div className="ahead"><AdminTitle icon="star" eyebrow="Customers" title="Reviews" /></div>
       <p className="lead apage__lead">Reported reviews show first. Deleting one updates the stylist&apos;s rating.</p>
+      {salon.error ? <LoadError what="salon reviews" error={salon.error} /> : <SalonReviewsList reviews={salon.rows} />}
       <ReviewsList reviews={rows} />
     </div>
   );

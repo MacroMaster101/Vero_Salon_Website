@@ -3,10 +3,12 @@ import Image from 'next/image';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { t } from '@/lib/i18n/translations';
 
+// Cropped to the person (empty left third of the 3:2 originals removed), so
+// one rule in layout-width.css can fit the whole person at every screen size.
 const portraits = [
-  { src: '/images/generated/hero-selected.webp', alt: 'Textured haircut and groomed beard' },
-  { src: '/images/generated/hero-women.webp', alt: 'Soft layers and a glossy blowout' },
-  { src: '/images/generated/hero-children.webp', alt: 'A fresh haircut and a happy smile' },
+  { src: '/images/generated/hero-men-crop.webp', alt: 'Textured haircut and groomed beard' },
+  { src: '/images/generated/hero-women-crop.webp', alt: 'Soft layers and a glossy blowout' },
+  { src: '/images/generated/hero-children-crop.webp', alt: 'A fresh haircut and a happy smile' },
 ];
 function subscribeMotion(callback: () => void) {
   const query = window.matchMedia('(prefers-reduced-motion: reduce)');

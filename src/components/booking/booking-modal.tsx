@@ -15,6 +15,7 @@ export function BookingModal({
   prefill,
   locale = 'en',
   closedMessage = null,
+  initialServiceIds,
 }: {
   open: boolean;
   onClose: () => void;
@@ -23,6 +24,7 @@ export function BookingModal({
   prefill?: BookingPrefill | null;
   locale?: string;
   closedMessage?: string | null;
+  initialServiceIds?: string[];
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
   // The wizard reports whether "Back" is available + how to trigger it, so the
@@ -90,6 +92,7 @@ export function BookingModal({
             services={services}
             stylists={stylists}
             prefill={prefill}
+            initialServiceIds={initialServiceIds}
             onBackChange={handleBackChange}
             locale={locale}
           />

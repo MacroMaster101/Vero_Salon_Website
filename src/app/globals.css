@@ -229,6 +229,9 @@ body, .book__card, .book__main, .field input, .field textarea, .choice, .date-ch
 .date-chip.sel .dow { color:var(--fg-muted); }
 .slots { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
 .slot { padding:12px 0; border-radius:var(--radius-md); border:1.5px solid var(--line); background:var(--surface); cursor:pointer; font-family:inherit; font-size:14px; font-weight:700; transition:.15s; }
+.slots__failed { grid-column:1 / -1; }
+.slots__failed .step__hint { margin:0 0 12px; }
+.slots__failed .slot { padding-inline:22px; color:inherit; }
 .slot:hover:not(.disabled) { border-color:var(--accent); }
 .slot.sel { background:var(--accent-dark); border-color:var(--accent-dark); color:var(--fg); }
 .slot.disabled { opacity:.35; cursor:not-allowed; text-decoration:line-through; }
@@ -241,6 +244,12 @@ body, .book__card, .book__main, .field input, .field textarea, .choice, .date-ch
 .field input.err, .field textarea.err { border-color:var(--error); background:color-mix(in srgb, var(--error) 8%, transparent); }
 .field .msg { font-size:12px; color:var(--error); margin-top:6px; display:none; }
 .field.invalid .msg { display:block; }
+/* Sri Lankan mobile box: flag and +94 sit inside it, clicks fall through to it */
+.phone { position:relative; }
+.phone__dial { position:absolute; inset:0 auto 0 13px; display:flex; align-items:center; gap:7px; pointer-events:none; color:var(--fg); font-size:15px; font-weight:500; }
+.phone__dial::after { content:''; width:1px; height:20px; margin-left:2px; background:color-mix(in srgb, var(--fg) 24%, transparent); }
+.phone .phone__input.phone__input { padding-left:94px; }
+.flag-lk { flex:none; border-radius:3px; }
 .fields-2 { display:grid; grid-template-columns:1fr 1fr; gap:0 16px; }
 .summary__eyebrow { color:var(--accent-text); }
 .summary__title { font-size:20px; font-weight:700; margin:6px 0 22px; color:var(--fg); }
@@ -296,41 +305,12 @@ body, .book__card, .book__main, .field input, .field textarea, .choice, .date-ch
    inside an arched mirror frame (the arches from our own windows/mirrors)
    with a live "open" chip hanging off its edge; right, the form rests
    directly on the cream page like every other section of the site. */
-.auth {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  align-items: center;
-  gap: clamp(36px, 7vw, 96px);
-  max-width: 1120px;
-  min-height: 100vh;
-  margin: 0 auto;
-  padding: clamp(24px, 4vw, 48px) clamp(20px, 4vw, 56px);
-}
-.auth__dot {
-  width: 7px; height: 7px; border-radius: 50%; background: var(--success); flex: none;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 18%, transparent);
-}
-.auth__form { width: min(100%, 430px); justify-self: start; display: flex; flex-direction: column; animation: auth-rise .7s .08s var(--ease) both; }
 @keyframes auth-rise { from { opacity: 0; transform: translateY(14px); } }
-@media (prefers-reduced-motion: reduce) { .auth__form { animation: none; } }
+
 /* white inputs read crisply on the cream page (fields elsewhere sit on white cards) */
-.auth__form .field input { background: var(--surface); border-color: var(--line); }
-.auth__form .field input:focus { border-color: var(--accent); }
 .auth__title { font-size: clamp(28px, 7.5vw, 38px); margin: 10px 0 8px; }
 .auth__lead { font-size: 14.5px; line-height: 1.6; color: var(--fg-muted); margin: 0 0 24px; max-width: 42ch; }
 /* pinned top-left so it's always discoverable, on every screen size */
-.auth__back {
-  position: absolute; top: 22px; left: 22px; z-index: 2;
-  display: inline-flex; align-items: center; gap: 8px;
-  padding: 9px 16px; border-radius: var(--radius-pill);
-  background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-card);
-  font-size: 13px; font-weight: 700; color: var(--fg-2);
-  transition: color 0.25s var(--ease-app), border-color 0.25s var(--ease-app);
-}
-.auth__back:hover { color: var(--accent-text); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
-.auth__back .ic { transition: transform 0.25s var(--ease-app); }
-.auth__back:hover .ic { transform: translateX(-4px); }
 .auth__alt { margin-top: 18px; font-size: 13.5px; color: var(--fg-muted); text-align: center; }
 .auth__alt a { color: var(--accent-text); font-weight: 700; transition: color 0.2s; }
 .auth__alt a:hover { color: var(--accent-dark); }
@@ -557,10 +537,7 @@ a.side__id:hover { border-color:var(--accent); }
 .btn--danger-outline:hover { background:color-mix(in srgb, var(--error) 8%, transparent); }
 
 /* ── responsive ── */
-@media (max-width:860px) {
-  .auth { grid-template-columns:1fr; gap:20px; min-height:0; padding:74px 20px 44px; }
-  .auth__back { top:18px; left:18px; }   /* keep the chip one short line on phones */
-  .auth__form { justify-self:stretch; width:100%; }
+@media (max-width:860px) {   /* keep the chip one short line on phones */
   .auth__lead { margin-bottom:18px; }
   /* minmax(0,1fr) + min-width:0 stop the single column from growing past
      the viewport when a child (tiles, booking cards) is intrinsically wide.
@@ -597,9 +574,13 @@ a.side__id:hover { border-color:var(--accent); }
 
 /* Hours editor row */
 .ahours-row { display:grid; grid-template-columns:84px 1fr 1fr auto; gap:8px; align-items:center; margin-bottom:10px; }
+/* the break pair sits on a second line, under open / close */
+.ahours-row__brk { grid-column:2; }
 @media (max-width:560px){
   .ahours-row { grid-template-columns:1fr 1fr; }
   .ahours-row > :first-child { grid-column:1 / -1; }
+  .ahours-row .aswitch { grid-column:1 / -1; }
+  .ahours-row__brk { grid-column:1; }
   .atwo { grid-template-columns:1fr; }
 }
 
@@ -1321,26 +1302,11 @@ html, body { overflow-x:clip; }
 .home-brand__name b { font-size: 17px; font-weight: 700; letter-spacing: .01em; color: var(--fg); }
 .home-brand__name small { font-size: 9px; font-weight: 700; letter-spacing: .26em; text-transform: uppercase;
   color: var(--fg-muted); margin-top: 4px; }
-.home-nav { display: flex; gap: 2px; margin-left: auto; align-items: center; }
-.home-nav a { position: relative; font-size: 13px; font-weight: 600; color: var(--fg-2);
-  padding: 8px 11px; border-radius: var(--radius-pill); white-space: nowrap;
-  transition: color .2s var(--ease), background .25s var(--ease); }
 /* hover: soft wash. active: clearly visible gold-tint pill with an accent ring. */
-.home-nav a { border: 1px solid transparent; }
-.home-nav a:hover { color: var(--accent-dark); background: color-mix(in srgb, var(--accent) 12%, transparent); }
-.home-nav a.is-active {
-  color: var(--accent-text); font-weight: 700;
-  background: color-mix(in srgb, var(--accent) 18%, transparent);
-  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
-}
 /* a gold dot marks the active section */
-.home-nav a::after { content: ""; position: absolute; left: 50%; bottom: 2px; transform: translateX(-50%) scale(0);
-  width: 5px; height: 5px; border-radius: 50%; background: var(--accent); transition: transform .25s var(--ease-app); }
-.home-nav a.is-active::after { transform: translateX(-50%) scale(1); }
 /* ── action cluster: theme · sign in · book — one cohesive group ──── */
 .home-header__actions { display: flex; align-items: center; gap: 8px; margin-left: 18px;
   padding-left: 16px; border-left: 1px solid color-mix(in srgb, var(--line) 80%, transparent); }
-.home-nav ~ .home-header__actions { margin-left: 18px; }
 /* lang-toggle needs display:flex via CSS (not inline) so the mobile media-query can override it to none */
 .lang-toggle { display: flex; align-items: center; }
 
@@ -1404,51 +1370,19 @@ html, body { overflow-x:clip; }
 @keyframes homemarquee { to { transform: translateX(-50%); } }
 
 /* ── story / about ───────────────────────────────────────── */
-.home-story { background: var(--bg); }
-.home-story__grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(32px, 5vw, 64px); align-items: center; }
-.home-story__art { position: relative; aspect-ratio: 5/6; border-radius: 24px; overflow: hidden;
-  border: 1px solid var(--line); box-shadow: var(--shadow-card); }
-.home-story__art .img-slot { position: absolute; inset: 0; width: 100%; height: 100%; }
-.home-story p { color: var(--fg-2); font-size: 16.5px; line-height: 1.75; margin: 16px 0 0; }
 
 /* ── how it works ────────────────────────────────────────── */
 
 /* ── services / pricing ──────────────────────────────────── */
 /* ── services: category tabs → him/her sub-tabs → photo cards ── */
-.home-svc { display: flex; flex-direction: column; align-items: center; }
 /* main category tabs (pill toggle) */
-.home-svc__cats { display: inline-flex; gap: 4px; padding: 5px; margin: 0 auto 14px;
-  max-width: 100%; background: var(--bg-2); border: 1px solid var(--line); border-radius: 999px; }
-.home-svc__cat { font-family: inherit; font-size: 14px; font-weight: 600; color: var(--fg-2);
-  background: transparent; border: 0; border-radius: 999px; padding: 11px clamp(18px, 5vw, 30px); cursor: pointer;
-  white-space: nowrap; transition: color .2s, background .2s; }
-.home-svc__cat.is-on { background: var(--grad-gold); color: #fff;
-  box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--accent-dark) 70%, transparent); }
 /* audience sub-filters (lighter chips) */
-.home-svc__auds { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 8px;
-  margin: 0 auto clamp(26px, 3.5vw, 38px); }
-.home-svc__aud { font-family: inherit; font-size: 12.5px; font-weight: 600; color: var(--fg-2);
-  background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 7px 16px; cursor: pointer;
-  transition: color .18s, background .18s, border-color .18s; }
-.home-svc__aud:hover { border-color: var(--accent); }
-.home-svc__aud.is-on { background: var(--accent-tint); border-color: var(--accent); color: var(--accent-dark); }
 /* responsive photo-led card grid — mirrors the booking flow's service cards */
-.home-svc__cards { width: 100%; display: grid; gap: clamp(14px, 2vw, 20px);
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
 .home-scard { display: flex; flex-direction: column; background: var(--surface);
   border: 1px solid var(--line); border-radius: 18px; overflow: hidden;
   transition: transform .22s var(--ease), box-shadow .25s, border-color .25s; }
 .home-scard:hover { transform: translateY(-5px); box-shadow: var(--home-lift);
   border-color: color-mix(in srgb, var(--accent) 30%, var(--line)); }
-.home-scard__photo { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--bg-2); display: block; }
-.home-scard__body { display: flex; flex-direction: column; gap: 6px; padding: 15px 16px 17px; }
-.home-scard__top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-.home-scard__name { font-size: 15.5px; font-weight: 700; color: var(--fg); line-height: 1.25; }
-.home-scard__price { flex: none; font-family: var(--font-display); font-style: italic; font-size: 18px;
-  font-weight: 500; color: var(--accent-text); white-space: nowrap; }
-.home-scard__desc { font-size: 13px; color: var(--fg-muted); line-height: 1.5; margin: 0; }
-.home-scard__dur { margin-top: 2px; font-size: 11.5px; font-weight: 600; color: var(--fg-2);
-  background: var(--bg-2); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; align-self: flex-start; }
 
 /* ── lookbook ────────────────────────────────────────────── */
 
@@ -1461,65 +1395,19 @@ html, body { overflow-x:clip; }
 .home-member:hover {
   transform: translateY(-5px);
 }
-.home-member__photo { position: relative; aspect-ratio: 3/4; border-radius: 20px; overflow: hidden;
-  border: 1px solid var(--line); background: var(--bg-2);
-  transition: box-shadow .4s var(--ease-app), border-color .4s var(--ease); }
-.home-member:hover .home-member__photo { box-shadow: var(--home-lift); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
-.home-member__photo .img-slot { position: absolute; inset: 0; width: 100%; height: 100%; }
-.home-member__photo .img-slot img { transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
-.home-member:hover .home-member__photo .img-slot img { transform: scale(1.05); }
-.home-member__photo::after { content: ""; position: absolute; inset: 0;
-  background: linear-gradient(to top, rgba(20,14,8,.55), transparent 50%); opacity: 0; transition: opacity .4s var(--ease-app); }
-.home-member:hover .home-member__photo::after { opacity: 1; }
 .home-member h3 { font-size: 18px; font-weight: 700; color: var(--fg); margin: 16px 0 2px; letter-spacing: -.01em; }
-.home-member__role { font-size: 12.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--accent-text); }
-.home-member__rating { font-size: 13px; color: var(--accent-text); margin-top: 8px; font-weight: 600; }
-.home-member__tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .home-tag { font-size: 11px; font-weight: 600; color: var(--fg-2); background: var(--bg-2);
   border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px; transition: border-color 0.25s, color 0.25s; }
 .home-member:hover .home-tag { border-color: var(--accent); color: var(--accent-dark); }
 
 /* ── reviews ─────────────────────────────────────────────── */
-.home-reviews__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); gap: var(--home-gap); }
 .home-review { padding: 26px; display: flex; flex-direction: column; }
-.home-review__stars { color: var(--accent); font-size: 15px; letter-spacing: 3px; margin-bottom: 14px; }
 .home-review p { margin: 0 0 18px; font-family: var(--font-display); font-style: italic; font-size: 16.5px;
   line-height: 1.6; color: var(--fg); }
-.home-review__foot { display: flex; justify-content: space-between; align-items: center; gap: 12px;
-  margin-top: auto; padding-top: 16px; border-top: 1px solid var(--line); }
-.home-review__by b { display: block; font-size: 13.5px; font-weight: 700; color: var(--fg); }
-.home-review__by span { display: block; font-size: 11.5px; color: var(--accent-text); font-weight: 600; margin-top: 2px; }
-.home-review__date { font-size: 12px; color: var(--fg-muted); font-weight: 600; white-space: nowrap; }
 
 /* ── visit ───────────────────────────────────────────────── */
-.home-visit { background: transparent; }
-.home-visit__grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--home-gap-lg); align-items: stretch; }
-.home-visit__map { position: relative; border-radius: 24px; overflow: hidden; border: 1px solid var(--line);
-  min-height: 360px; box-shadow: var(--shadow-card); }
-.home-visit__map .img-slot { position: absolute; inset: 0; width: 100%; height: 100%; }
-.home-visit__map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
-.home-visit__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
 
 /* ── CTA band ────────────────────────────────────────────── */
-
-/* ── footer ──────────────────────────────────────────────── */
-/* gold hairline on top bookends the page with the nav's accent language */
-.home-foot { position: relative; background: var(--bg-2); border-top: 1px solid var(--line); padding-top: clamp(48px, 6vw, 72px); }
-.home-foot::before { content: ""; position: absolute; top: -1px; left: 0; right: 0; height: 2px;
-  background: linear-gradient(90deg, transparent, var(--accent), transparent); opacity: 1; }
-.home-foot a { transition: color .2s var(--ease); }
-.home-foot__grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: clamp(28px, 4vw, 40px) var(--home-gap-lg); }
-.home-foot__brand p { color: var(--fg-2); font-size: 14px; line-height: 1.7; max-width: 30ch; margin: 18px 0 0; }
-.home-foot h5 { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .14em; color: var(--accent-text); margin: 0 0 16px; }
-.home-foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 11px; }
-.home-foot a, .home-foot li { font-size: 14px; color: var(--fg-2); }
-.home-foot a:hover { color: var(--fg); }
-.home-foot__bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
-  margin-top: clamp(40px, 5vw, 56px); padding: 22px 0; border-top: 1px solid var(--line);
-  font-size: 12.5px; color: var(--fg-muted); }
-.home-foot__legal { display: inline-flex; gap: 18px; }
-.home-foot__legal a { color: var(--fg-2); transition: color .18s var(--ease); }
-.home-foot__legal a:hover { color: var(--accent-text); }
 
 /* ── sticky mobile book button ───────────────────────────── */
 .home-mobile-book { display: none; }
@@ -1528,88 +1416,13 @@ html, body { overflow-x:clip; }
    A detached, inset pill with five slots and the Book action raised in the
    centre. The .home-dock wrapper is the fixed positioner; .home-bottomnav is the
    visible floating pill; .home-dock__sheet is the "More" popover above it. */
-.home-dock {
-  display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 70;
-  padding: 0 12px calc(12px + env(safe-area-inset-bottom));
-  pointer-events: none;   /* let taps fall through the gutters; children re-enable */
-}
-.home-bottomnav {
-  pointer-events: auto;
-  position: relative;
-  display: flex; align-items: flex-end; justify-content: space-between; gap: 2px;
-  padding: 8px 10px; max-width: 520px; margin-inline: auto;
-  background: color-mix(in srgb, var(--surface) 94%, transparent);
-  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-  border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--line));
-  border-radius: 26px;
-  box-shadow:
-    0 18px 40px -16px color-mix(in srgb, var(--accent-dark) 45%, transparent),
-    0 2px 0 0 color-mix(in srgb, var(--accent) 10%, transparent) inset;
-}
-.home-bottomnav__tab {
-  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 3px; min-width: 0; padding: 7px 2px; border: 0; background: transparent; cursor: pointer;
-  font-family: inherit; font-size: 10.5px; font-weight: 600; letter-spacing: .01em;
-  color: var(--fg-muted); border-radius: 14px;
-  transition: color .2s var(--ease), background .2s var(--ease), transform .15s var(--ease-app);
-}
-.home-bottomnav__tab span { line-height: 1; white-space: nowrap; }
-.home-bottomnav__tab svg { flex: none; }
 /* signed-in avatar sits in place of the user icon, same 22px footprint */
-.home-bottomnav__avatar { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; flex: none;
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 40%, var(--line)); }
-.home-bottomnav__tab.is-active { color: var(--accent-text);
-  background: color-mix(in srgb, var(--accent) 12%, transparent); }
-.home-bottomnav__tab:active { transform: scale(.94); }
 
 /* ── raised centre action (Book) — a gold circle lifted above the bar ── */
-.home-bottomnav__center {
-  flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 2px; width: 60px; height: 60px; margin: -26px 4px 0; padding: 0;
-  border: 4px solid var(--bg); border-radius: 50%; cursor: pointer;
-  color: #fff; background: var(--grad-gold); text-decoration: none;
-  font-family: inherit; font-size: 10px; font-weight: 700; letter-spacing: .01em;
-  box-shadow: 0 12px 24px -8px color-mix(in srgb, var(--accent-dark) 80%, transparent);
-  transition: transform .18s var(--ease-app), box-shadow .2s var(--ease);
-}
-.home-bottomnav__center:hover { transform: translateY(-2px);
-  box-shadow: 0 16px 30px -8px color-mix(in srgb, var(--accent-dark) 85%, transparent); }
-.home-bottomnav__center:active { transform: scale(.95); }
-.home-bottomnav__center svg { width: 24px; height: 24px; }
-.home-bottomnav__center span { line-height: 1; }
 
 /* ── "More" sheet — pops above the dock ── */
-.home-dock__sheet {
-  pointer-events: none;
-  position: absolute; left: 12px; right: 12px; bottom: calc(100% + 10px);
-  max-width: 520px; margin-inline: auto;
-  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-  padding: 10px; border-radius: 20px;
-  background: var(--surface); border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--line));
-  box-shadow: 0 22px 48px -18px color-mix(in srgb, var(--accent-dark) 50%, transparent);
-  opacity: 0; transform: translateY(10px) scale(.98); transform-origin: bottom center;
-  transition: opacity .2s var(--ease), transform .25s var(--ease-app);
-}
-.home-dock__sheet.is-open { pointer-events: auto; opacity: 1; transform: translateY(0) scale(1); }
-.home-dock__sheet-item {
-  display: flex; align-items: center; justify-content: center; text-align: center;
-  padding: 12px 8px; border-radius: 13px; font-size: 13px; font-weight: 600;
-  color: var(--fg-2); background: var(--bg-2); white-space: nowrap;
-  transition: color .2s var(--ease), background .2s var(--ease);
-}
-.home-dock__sheet-item:hover { color: var(--accent-dark);
-  background: color-mix(in srgb, var(--accent) 12%, transparent); }
 /* Account sheet items are buttons/forms, not anchors */
-button.home-dock__sheet-item { border: 0; font-family: inherit; cursor: pointer; width: 100%; }
-.home-dock__sheet form { display: contents; }
-.home-dock__sheet-item--danger { color: var(--error); }
-.home-dock__sheet-item--danger:hover { color: var(--error);
-  background: color-mix(in srgb, var(--error) 10%, transparent); }
-.home-dock__sheet-item.is-active { color: var(--accent-text);
-  background: color-mix(in srgb, var(--accent) 16%, transparent); }
 /* Language toggle row inside the More sheet — spans both grid columns */
-.home-dock__sheet > div:first-child { grid-column: 1 / -1; border-radius: 13px;
-  background: var(--bg-2); padding: 6px 12px; }
 
 /* Scroll reveals use the Web Animations API in HomeEffects. Their base styles
    stay fully visible and sharp, including before hydration or without JS. */
@@ -1628,35 +1441,19 @@ button.home-dock__sheet-item { border: 0; font-family: inherit; cursor: pointer;
 .home-team > .home-reveal:nth-child(3) { transition-delay: .25s; }
 .home-team > .home-reveal:nth-child(4) { transition-delay: .35s; }
 
-.home-reviews__grid > .home-reveal:nth-child(1) { transition-delay: .05s; }
-.home-reviews__grid > .home-reveal:nth-child(2) { transition-delay: .12s; }
-.home-reviews__grid > .home-reveal:nth-child(3) { transition-delay: .19s; }
-.home-reviews__grid > .home-reveal:nth-child(4) { transition-delay: .26s; }
-.home-reviews__grid > .home-reveal:nth-child(5) { transition-delay: .33s; }
-.home-reviews__grid > .home-reveal:nth-child(6) { transition-delay: .40s; }
-
 /* ════════ responsive ════════ */
 @media (max-width: 1000px) {
   .home-hero__grid { grid-template-columns: 1fr; justify-items: center; text-align: left; }
   .home-hero__grid > .home-reveal:first-child { width: 100%; max-width: 640px; }
-  .home-story__grid { grid-template-columns: 1fr; }
   .home-team { grid-template-columns: repeat(2, 1fr); }
-  .home-visit__grid { grid-template-columns: 1fr; }
 }
 /* ≤1023px — mobile + tablet: the floating bottom dock is the single nav surface.
    The top bar carries the brand + a lone theme toggle only; the inline nav,
    burger, sign-in and book all retire in favour of the dock below. */
 @media (max-width: 1023px) {
-  .home-nav { display: none; }
   /* the floating dock is the nav surface from here down */
-  .home-dock { display: block; }
-  /* leave room so the dock never covers page content / footer */
-  /* clearance for the floating dock lives INSIDE the footer, so the space
-     under the bar is footer-coloured instead of a bare page-bg gap */
-  .home-foot { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
-
   /* top bar → brand + theme toggle only */
-  .home-header__actions, .home-nav ~ .home-header__actions {
+  .home-header__actions {
     display: flex; align-items: center; margin-left: auto;
     padding-left: 0; border-left: 0; flex: none; }
   .home-header .nav__cta,
@@ -1683,17 +1480,11 @@ button.home-dock__sheet-item { border: 0; font-family: inherit; cursor: pointer;
 /* tablet: the stacked single-column layout turns the portrait hero/story
    photos into ~700–860px monoliths — landscape crops keep them impactful
    without a full screen of image each */
-@media (min-width: 601px) and (max-width: 1000px) {
-  /* width:100% is required — as a grid item, the auto margins beat the default
-     stretch and the box would otherwise shrink to fit-content (≈0, its img-slot
-     child is absolutely positioned), collapsing the story photo entirely. */
-  .home-story__art { aspect-ratio: 16 / 11; width: 100%; max-width: 640px; margin-inline: auto; }
-}
+
 /* mid-size: smooth the tablet→phone transition so nothing jumps at one width */
 @media (max-width: 720px) {
   .home-section { padding-block: clamp(48px, 11vw, 72px); }   /* trim tall section gaps */
   .home-head { margin-bottom: clamp(28px, 7vw, 40px); }
-  .home-foot__bottom { justify-content: flex-start; }
 }
 @media (max-width: 600px) {
   .home-hero__display { font-size: clamp(40px, 12vw, 56px); }
@@ -1701,22 +1492,10 @@ button.home-dock__sheet-item { border: 0; font-family: inherit; cursor: pointer;
   .home-hero__actions { margin-top: 26px; }
   .home-hero__actions .home-btn { flex: 1; }
   /* all 3 facts on one tidy row: a spaced grid shrinks with the screen
-     (a nowrap flex row clips the last fact on ~320px phones) */   /* keep 2-up; cards are short */ /* "CALL / WHATSAPP" fits the half-width card */
-  .home-visit__map { min-height: 240px; }                     /* shorter page; map is a teaser */         /* 7 days without a screen of list */
+     (a nowrap flex row clips the last fact on ~320px phones) */   /* keep 2-up; cards are short */ /* "CALL / WHATSAPP" fits the half-width card */                     /* shorter page; map is a teaser */         /* 7 days without a screen of list */
   /* the 3 story stats read as one trust row, not a tall list — a spaced
      grid + viewport-scaled value size holds one row down to ~320px */
   /* Book a visit + Facebook share the row evenly at every width */
-  .home-visit__actions > * { flex: 1; justify-content: center; }
-  .home-foot { padding-top: 44px; }
-  .home-foot__grid { grid-template-columns: 1fr 1fr; gap: 26px var(--home-gap-lg); }
-  .home-foot__brand { grid-column: span 2; }
-  .home-foot ul { gap: 9px; }
-  .home-foot a, .home-foot li { font-size: 13.5px; }
-  /* Salon (the 8 section links, 2nd cell after the brand) takes the full row
-     with its links flowing in two columns; Hours + Contact then pair up below */
-  .home-foot__grid > div:nth-child(2) { grid-column: span 2; }
-  .home-foot__grid > div:nth-child(2) ul { display: block; columns: 2; column-gap: 22px; }
-  .home-foot__grid > div:nth-child(2) li { break-inside: avoid; margin-bottom: 9px; }
   .home-brand__name b { font-size: 16px; }
 
   /* Mobile scrolled pill: tighter inset + height than the tablet rule above.
@@ -1727,12 +1506,6 @@ button.home-dock__sheet-item { border: 0; font-family: inherit; cursor: pointer;
     padding-inline: 18px;
     height: 56px;
   }
-}
-@media (max-width: 400px) {
-  /* tighten the dock so the four flanking tabs + raised centre fit narrow phones */
-  .home-bottomnav { gap: 0; padding-inline: 6px; }
-  .home-bottomnav__tab { font-size: 9.5px; padding-inline: 0; gap: 2px; }
-  .home-bottomnav__center { width: 56px; height: 56px; margin-top: -24px; }
 }
 
 
@@ -1862,15 +1635,6 @@ button.home-dock__sheet-item { border: 0; font-family: inherit; cursor: pointer;
 }
 
 /* ── FAQ accordion ───────────────────────────────────────── */
-.home-faq { max-width:760px; margin:0 auto; display:flex; flex-direction:column; gap:10px; }
-.home-faq__item { border:1px solid var(--line); border-radius:var(--radius-md); background:var(--surface);
-  transition:border-color .2s var(--ease); }
-.home-faq__item.is-open { border-color:color-mix(in srgb, var(--accent) 45%, var(--line)); }
-.home-faq__q { width:100%; display:flex; align-items:center; justify-content:space-between; gap:16px;
-  padding:16px 20px; background:transparent; border:0; cursor:pointer; font:inherit; font-weight:600;
-  color:var(--fg); text-align:left; }
-.home-faq__icon { color:var(--accent-text); font-size:20px; line-height:1; flex:none; }
-.home-faq__a { margin:0; padding:0 20px 18px; color:var(--fg-2); line-height:1.6; }
 
 /* ── Mobile carousels (multi-item rows) ────────────────────
    .home-car is a phone-only modifier: above 760px each section's own grid
@@ -1884,21 +1648,18 @@ button.home-dock__sheet-item { border: 0; font-family: inherit; cursor: pointer;
      row never pushes past the viewport and the first card lines up with the
      section heading. Using the same token for margin + padding keeps them equal.
      scroll-padding makes each snapped card land on that same gutter line. */
-  .home-car, .home-svc__cards { display:flex; gap:var(--home-gap); overflow-x:auto; scroll-snap-type:x mandatory;
+  .home-car { display:flex; gap:var(--home-gap); overflow-x:auto; scroll-snap-type:x mandatory;
     margin-inline:calc(-1 * var(--home-edge)); padding:4px var(--home-edge) 8px;
     scroll-padding-inline:var(--home-edge); overscroll-behavior-x:contain;
     -webkit-overflow-scrolling:touch; scrollbar-width:none; }
-  .home-car::-webkit-scrollbar, .home-svc__cards::-webkit-scrollbar { display:none; }
-  .home-car > *, .home-svc__cards > * { scroll-snap-align:start; flex:0 0 80%; }
-  .home-svc__cards > * { flex:0 0 76%; }
+  .home-car::-webkit-scrollbar { display:none; }
+  .home-car > * { scroll-snap-align:start; flex:0 0 80%; }
 
   /* rail cards need a real surface + their own height once they leave the grid */                 /* connector line is grid decor */            /* grid-auto-rows doesn't apply in a flex rail */
   /* the story photo is an interior (landscape) — the tall 5/6 crop just adds
      a screen of scrolling on phones */
-  .home-story__art { aspect-ratio:4 / 3; }
   /* services: cue sits between the filter chips and the rail, so pull the
      chips' big desktop gap in and let the cue own the space */
-  .home-svc__auds { margin-bottom:14px; }
 }
 
 /* ── Booking wizard inside the popup ─────────────────────── */
@@ -2358,11 +2119,6 @@ button.home-dock__sheet-item { border: 0; font-family: inherit; cursor: pointer;
 :lang(si) .home-hero__lead {
   max-width: 54ch;
 }
-:lang(si) .home-nav a {
-  font-size: 12px;
-  padding: 7px 8px;
-  letter-spacing: 0;
-}
 :lang(si) .home-h {
   line-height: 1.35;
   letter-spacing: 0;
@@ -2403,21 +2159,6 @@ html:lang(si) {
   --font-display: "Noto Sans Sinhala", "Sinhala Sangam MN", "Sinhala MN", "Nirmala UI", var(--font-manrope, sans-serif), sans-serif;
 }
 
-:lang(si) .home-bottomnav__tab span {
-  font-size: 9.5px !important;
-  white-space: normal !important;
-  text-align: center;
-  line-height: 1.25 !important;
-}
-
-:lang(si) .home-bottomnav__center span {
-  font-size: 8.5px !important;
-  white-space: normal !important;
-  text-align: center;
-  line-height: 1.2 !important;
-  padding: 0 4px;
-}
-
 :lang(si) .btn, :lang(si) .home-btn, :lang(si) button, :lang(si) .steps__label, :lang(si) .field label, :lang(si) .pm__field span, :lang(si) .sum-row .k, :lang(si) .sum-total .k, :lang(si) .tag {
   text-transform: none !important;
 }
@@ -2432,16 +2173,6 @@ html:lang(si) {
 /* Prevent horizontal stats clipping in hero section on mobile screens */
 
 /* Prevent services category tabs from clipping on mobile viewports */
-@media (max-width: 480px) {
-  :lang(si) .home-svc__cats {
-    gap: 2px !important;
-    padding: 3px !important;
-  }
-  :lang(si) .home-svc__cat {
-    font-size: 12px !important;
-    padding: 9px 12px !important;
-  }
-}
 
 
 /* ── sidebar nav: sliding active pill (nav-links.tsx, Motion layoutId) ── */
@@ -2480,7 +2211,6 @@ html:lang(si) {
   .shell--admin .side__id--btn { width:auto; }
   .shell--admin .side__id--btn .side__who { display:none; }
 }
-.home-dock__sheet-item--dash { background:var(--grad-gold); color:#fff !important; font-weight:700; border-radius:14px; text-decoration:none; }
 
 /* nav icon chip wrapper (styled as a tile in the admin dock; plain elsewhere) */
 .side__ic, .more-sheet__ic { display: contents; }
@@ -2570,7 +2300,8 @@ html:lang(si) {
 .aimg__preview { position: relative; flex: none; width: 84px; height: 84px; border-radius: 16px; overflow: hidden;
   display: grid; place-items: center; background: var(--bg-2); border: 1px solid var(--line); color: var(--fg-muted); }
 .aimg__preview.is-empty { border-style: dashed; }
-.aimg__preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.aimg__preview img, .aimg__preview video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.aimg__hint { margin: 6px 0 0; font-size: 12px; line-height: 1.45; color: var(--fg-2); }
 .aimg__busy { position: absolute; inset: 0; background: color-mix(in srgb, var(--surface) 55%, transparent); }
 .aimg__busy::after { content: ""; position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px;
   border-radius: 50%; border: 2.5px solid var(--line); border-top-color: var(--accent); animation: aimg-spin .8s linear infinite; }

@@ -32,6 +32,16 @@ export async function getHolidayMap(year: number, month0: number): Promise<Recor
   return map;
 }
 
+// Closed days (holidays + manual closures) from today for `days` days, soonest first.
+export async function getUpcomingClosures(days = 14): Promise<Holiday[]> {
+  const lk = new Date(Date.now() + 5.5 * 3_600_000); // salon-local date
+  const from = lk.toISOString().slice(0, 10);
+  const to = new Date(lk.getTime() + days * 86_400_000).toISOString().slice(0, 10);
+  const sb = await createClient();
+  const { data } = await sb.from('holidays').select('date, name').eq('is_closed', true).gte('date', from).lt('date', to).order('date');
+  return (data ?? []) as Holiday[];
+}
+
 // ── sync path (admin only) ─────────────────────────────────
 type GCalItem = { summary?: string; start?: { date?: string } };
 

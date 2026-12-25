@@ -1,5 +1,8 @@
 import { requireRole } from '@/lib/supabase/auth';
 import { createClient } from '@/lib/supabase/server';
+import { LoadError } from '@/components/admin/load-error';
+import { SalonReviewsList } from '@/app/admin/(protected)/reviews/salon-reviews-list';
+import { getSalonReviewsForModeration } from '@/app/admin/(protected)/reviews/salon-reviews';
 import { ReviewsList, type AdminReview } from './reviews-list';
 import { AdminTitle } from '@/components/admin/admin-title';
 import { getLocale } from '@/app/locale-action';
@@ -36,6 +39,7 @@ export default async function AdminReviewsPage() {
     created_at: r.created_at,
   }));
   // Reported reviews first, then newest.
+  const salon = await getSalonReviewsForModeration();
   rows.sort((a, b) => (b.reports_count - a.reports_count) || (b.created_at.localeCompare(a.created_at)));
 
   return (
@@ -46,6 +50,7 @@ export default async function AdminReviewsPage() {
       <p className="step__hint" style={{ marginTop: -10, marginBottom: 20 }}>
         {t('Reported reviews are flagged first. Deleting a review recomputes the stylist’s rating.', locale)}
       </p>
+      {salon.error ? <LoadError what="salon reviews" error={salon.error} /> : <SalonReviewsList reviews={salon.rows} />}
       <ReviewsList reviews={rows} />
     </div>
   );

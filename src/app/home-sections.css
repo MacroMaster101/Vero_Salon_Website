@@ -1,0 +1,23 @@
+/* ── Home page sections: one heading each, one spacing rhythm ──
+   The small "label + line" marks above each section are gone (page.tsx), so
+   every section opens with its own heading. Card-row sections (services,
+   team, reviews) use a centred heading (.sec-head) and a centred button
+   under the cards (.sec-foot); two-column sections keep the heading in
+   their text column. --sec-gap is the one step between heading, content
+   and button. Loaded after the older home stylesheets. */
+.home.home--studio > main > .home-section { --sec-gap: clamp(28px, 3.2vw, 44px); }
+
+.home .sec-head { display: flex; flex-direction: column; align-items: center; text-align: center; margin: 0 0 var(--sec-gap); }
+.home .sec-head .home-h { margin: 0; }
+.home .sec-head .home-lead { margin: 14px auto 0; max-width: 52ch; }
+
+.home .sec-foot { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: var(--sec-gap); text-align: center; }
+.home .sec-foot .salon-section-link { margin: 0; }
+.home .sec-foot p { margin: 0; color: var(--fg-2); font-size: 13.5px; }
+
+/* Same breathing room above and below every section (the old values were
+   tuned around the removed marks: 22px on most, 70px on the team). The :is()
+   with ids outranks the older id-based section rules. */
+.home.home--studio > main > section.home-section:is(#about, #how, #services, #looks, #team, #reviews, #faq, #visit) {
+  padding-block: var(--sec-pad, clamp(48px, 5vw, 76px));
+}

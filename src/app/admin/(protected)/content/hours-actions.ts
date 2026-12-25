@@ -15,6 +15,8 @@ export async function saveHours(fd: FormData): Promise<Result> {
       day_of_week: dow,
       open_minute: fd.get(`open_${dow}`) ?? '0',
       close_minute: fd.get(`close_${dow}`) ?? '0',
+      break_start_minute: fd.get(`break_start_${dow}`) ?? '',
+      break_end_minute: fd.get(`break_end_${dow}`) ?? '',
       is_closed: fd.get(`closed_${dow}`) ? 'true' : '',
     });
     if (!parsed.success) return { error: `Day ${dow}: ${parsed.error.issues[0]?.message ?? 'invalid'}` };

@@ -1,0 +1,12 @@
+/* ── Small readability fixes found by a contrast pass over both themes ──
+   Loaded last. Keep each fix next to the reason it exists. */
+
+/* "Book ahead / Walk in" switch: white on the bright brand red was 3.6:1,
+   under the 4.5:1 small text needs. The darker brand red gives ~5.9:1. */
+#how .how__tab.is-active { background: var(--accent-dark); }
+
+/* Open / closed badge: the pure green and red text on their pale tint was
+   about 2:1 on the white page. Deepen the text in light mode only; dark
+   mode already reads well. */
+:root:not([data-theme="dark"]) .live-status-badge--open { color: color-mix(in srgb, var(--success) 58%, #000); }
+:root:not([data-theme="dark"]) .live-status-badge--closed { color: color-mix(in srgb, var(--error) 70%, #000); }

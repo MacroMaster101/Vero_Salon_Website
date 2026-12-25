@@ -7,6 +7,13 @@ export const slLankaPhone = z.string().transform((s) => s.replace(/[\s-]/g, ''))
   z.string().regex(/^(?:\+94|0)\d{9}$/, 'Enter a valid Sri Lankan mobile number'),
 );
 
+/** The part after +94. People also type or paste the 0, 94, 0094 or +94, so those are dropped. */
+export function slPhoneLocal(value: string): string {
+  return value.trimStart()
+    .replace(/^(?:\+\s*94|0094|94(?=(?:[\s-]*\d){9}))[\s-]*/, '')
+    .replace(/^0[\s-]*/, '');
+}
+
 export const bookingDetailsSchema = z.object({
   name: z.string().trim().min(2, 'Please enter your name').max(80, 'That name is too long'),
   phone: slLankaPhone,

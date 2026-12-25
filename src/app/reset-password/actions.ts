@@ -1,5 +1,6 @@
 'use server';
 import { createClient } from '@/lib/supabase/server';
+import { authErrorMessage } from '@/lib/auth/messages';
 import { checkPassword } from '@/lib/auth/password';
 
 export type UpdatePasswordState = { ok: true } | { error: string } | undefined;
@@ -22,6 +23,6 @@ export async function updatePassword(_prev: UpdatePasswordState, formData: FormD
   // encrypted_password is hidden from the client — so this flag is the only
   // client-readable signal that a password now exists.
   const { error } = await sb.auth.updateUser({ password, data: { has_password: true } });
-  if (error) return { error: error.message };
+  if (error) return { error: authErrorMessage(error) };
   return { ok: true };
 }

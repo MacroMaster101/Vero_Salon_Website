@@ -1,6 +1,6 @@
 'use client';
 import { ListToolbar, type FilterChip } from '@/components/admin/list-toolbar';
-import { Field, TextInput, Switch, DeleteForm } from '@/components/admin/form-kit';
+import { Field, TextInput, Switch, DeleteForm, Segmented } from '@/components/admin/form-kit';
 import { FormModal } from '@/components/admin/form-modal';
 import { ImageField } from '@/components/admin/image-field';
 import { MediaCard, CardImg } from '@/components/admin/media-card';
@@ -22,6 +22,10 @@ function StylistFields({ s }: { s?: Stylist }) {
         <Field label="Sort order" optional><TextInput name="sort_order" type="number" defaultValue={s?.sort_order ?? 0} /></Field>
       </div>
       <Field label="Tags" optional hint="Comma separated, e.g. Colour, Bridal"><TextInput name="tags" defaultValue={(s?.tags ?? []).join(', ')} placeholder="Colour, Cuts" /></Field>
+      <Field group label="Works at" hint="Which salon the site lists them under.">
+        <Segmented name="location" defaultValue={s?.location ?? 'pasyala'} options={[{ value: 'pasyala', label: 'Pasyala' }, { value: 'kaleliya', label: 'Kaleliya' }, { value: 'both', label: 'Both' }]} />
+      </Field>
+      <input type="hidden" name="had_location" value={s?.location ?? 'pasyala'} />
       <ImageField name="avatar_url" label="Avatar" defaultValue={s?.avatar_url ?? ''} />
       <Switch name="is_active" label="Active (shown on site)" defaultChecked={s?.is_active ?? true} />
     </>

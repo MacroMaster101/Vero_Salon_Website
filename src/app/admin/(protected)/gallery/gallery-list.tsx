@@ -3,6 +3,7 @@ import { ListToolbar, type FilterChip } from '@/components/admin/list-toolbar';
 import { Field, TextInput, Switch, DeleteForm } from '@/components/admin/form-kit';
 import { FormModal } from '@/components/admin/form-modal';
 import { ImageField } from '@/components/admin/image-field';
+import { VideoField } from '@/components/admin/video-field';
 import { MediaCard, CardImg } from '@/components/admin/media-card';
 import { useViewMode } from '@/components/admin/use-view-mode';
 import { ViewToggle } from '@/components/admin/view-toggle';
@@ -20,6 +21,7 @@ function GalleryFields({ g }: { g?: GalleryItem }) {
       </div>
       <Field label="Category / caption" optional><TextInput name="category" defaultValue={g?.category ?? ''} placeholder="e.g. Hair · Colour" /></Field>
       <ImageField name="image_url" label="Image" defaultValue={g?.image_url ?? ''} required />
+      <VideoField name="video_url" label="Video" defaultValue={g?.video_url ?? ''} />
       <Switch name="is_active" label="Active (shown on site)" defaultChecked={g?.is_active ?? true} />
     </>
   );
@@ -53,7 +55,7 @@ function EditRow({ g }: { g: GalleryItem }) {
   const tr = useT();
   return (
     <li className="arow">
-      <span className="arow__thumb"><CardImg src={g.image_url || '/images/services/hair.png'} fallbackSrc="/images/services/hair.png" /></span>
+      <span className="arow__thumb"><CardImg src={g.image_url || '/images/pages/svc-hair.webp'} fallbackSrc="/images/pages/svc-hair.webp" /></span>
       <div className="arow__head">
         <span className="arow__name">{g.title}</span>
         <span className="arow__meta">{g.tag}{g.is_active ? '' : ` · ${tr('hidden')}`}</span>
@@ -68,7 +70,7 @@ function EditRow({ g }: { g: GalleryItem }) {
 function GalleryCard({ g }: { g: GalleryItem }) {
   return (
     <MediaCard
-      media={{ src: g.image_url || '/images/services/hair.png', fallbackSrc: '/images/services/hair.png' }}
+      media={{ src: g.image_url || '/images/pages/svc-hair.webp', fallbackSrc: '/images/pages/svc-hair.webp' }}
       title={g.title}
       meta={[g.tag, g.category].filter(Boolean).join(' · ')}
       badges={g.is_active ? [] : [{ label: 'Hidden', tone: 'hidden' as const }]}

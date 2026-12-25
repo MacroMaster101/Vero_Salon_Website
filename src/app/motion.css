@@ -23,19 +23,19 @@
   }
 
   /* ── cards: the same pointer glow everywhere (position fed by MotionEffects) ── */
-  .home-scard, .home-member, .home-review, .home-card, .directory-person { position: relative; }
-  .home-scard::after, .home-member::after, .home-review::after, .home-card::after, .directory-person::after {
+  .home-scard, .home-member, .home-review, .home-card { position: relative; }
+  .home-scard::after, .home-member::after, .home-review::after, .home-card::after {
     content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1;
     background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%);
     opacity: 0; transition: opacity .35s ease;
   }
-  .home-scard:hover::after, .home-member:hover::after, .home-review:hover::after, .home-card:hover::after, .directory-person:hover::after { opacity: 1; }
+  .home-scard:hover::after, .home-member:hover::after, .home-review:hover::after, .home-card:hover::after { opacity: 1; }
 
   /* ── photos: one gentle hover zoom for every clickable image ── */
-  .salon-gallery__item img, .home-look img, .salon-look-tile__image img, .salon-service-image img {
+  .salon-gallery__item img, .home-look img, .salon-look-tile__image img {
     transition: transform 1s cubic-bezier(.16,1,.3,1);
   }
-  .salon-gallery__item:hover img, .home-look:hover img, a:hover .salon-look-tile__image img, .salon-service-image:hover img { transform: scale(1.04); }
+  .salon-gallery__item:hover img, .home-look:hover img, a:hover .salon-look-tile__image img { transform: scale(1.04); }
 
   /* ── language switch press feedback ── */
   .lang-toggle button { transition: background-color .2s ease, color .2s ease, transform .2s ease; }

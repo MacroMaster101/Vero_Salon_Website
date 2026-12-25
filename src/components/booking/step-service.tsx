@@ -48,7 +48,7 @@ export function StepService({
                   // graceful fallback: a broken photo degrades to the service's
                   // category default (not a generic one), then stops retrying.
                   const el = e.currentTarget;
-                  const fb = el.dataset.fb || '/images/services/hair.png';
+                  const fb = el.dataset.fb || '/images/pages/svc-hair.webp';
                   if (!el.dataset.fallback && el.src !== fb) { el.dataset.fallback = '1'; el.src = fb; }
                 }}
               />

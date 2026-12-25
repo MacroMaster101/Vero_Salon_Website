@@ -28,9 +28,12 @@ const getWhenFmt = (locale: string) =>
     minute: '2-digit',
     hour12: true,
   });
+// A slot 'HH:MM' is already salon wall-clock time. slotLabel stores it in a
+// UTC Date, so it must be read back in UTC; reading it in Asia/Colombo would
+// shift every label 5½ hours later (09:00 shown as 2:30 PM).
 const getSlotFmt = (locale: string) =>
   new Intl.DateTimeFormat(locale === 'si' ? 'si-LK' : 'en-LK', {
-    timeZone: TZ,
+    timeZone: 'UTC',
     hour: 'numeric',
     minute: '2-digit',
     hour12: true,
@@ -90,7 +93,7 @@ export function BookingsList({ bookings, locale = 'en' }: { bookings: AccountBoo
     startBusy(async () => {
       const res = await cancelMyBooking(b.id);
       if (res.ok) setItems((list) => list.map((x) => (x.id === b.id ? { ...x, status: 'cancelled' } : x)));
-      else setError(res.message);
+      else setError(t(res.message, locale));
     });
   }
 
@@ -172,8 +175,13 @@ function ReschedulePanel({
   function loadSlots(d: string) {
     startLoad(async () => {
       const serviceIds = booking.service_ids?.length ? booking.service_ids : [booking.service_id];
-      const res = await getAvailability({ serviceIds, stylistId: booking.stylist_id, date: d });
-      setSlots(res.slots);
+      try {
+        const res = await getAvailability({ serviceIds, stylistId: booking.stylist_id, date: d });
+        setSlots(res.slots);
+      } catch {
+        setSlots([]);
+        onError(t("We couldn't load the times. Check your internet.", locale));
+      }
     });
   }
 
@@ -194,15 +202,17 @@ function ReschedulePanel({
     if (!time) return;
     onError(null);
     startBusy(async () => {
-      const res = await rescheduleMyBooking(booking.id, date, time);
-      if (res.ok) {
+      const res = await rescheduleMyBooking(booking.id, date, time).catch(() => null);
+      if (!res) {
+        onError(t("We couldn't reach the salon. Check your internet and try again, or call us.", locale));
+      } else if (res.ok) {
         // Recompute the local starts_at for immediate display.
         const [h, m] = time.split(':').map(Number);
         const d = new Date(`${date}T00:00:00+05:30`);
         d.setUTCMinutes(d.getUTCMinutes() + h! * 60 + m!);
         onDone(d.toISOString());
       } else {
-        onError(res.message);
+        onError(t(res.message, locale));
       }
     });
   }

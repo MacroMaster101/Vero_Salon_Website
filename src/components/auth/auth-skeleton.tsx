@@ -11,19 +11,23 @@ export function AuthSkeleton({
   fields,
   google = true,
   forgotLink = false,
+  variant,
+  tabs,
   back,
 }: {
   fields: number;
   google?: boolean;
   /** the login form's right-aligned "Forgot password?" row */
   forgotLink?: boolean;
+  variant?: 'signin' | 'signup';
+  tabs?: boolean;
   back: { href: string; labelKey: string };
 }) {
   const locale = useLocale();
   return (
-    <AuthShell back={{ href: back.href, label: t(back.labelKey, locale) }} locale={locale}>
+    <AuthShell variant={variant} tabs={tabs} back={{ href: back.href, label: t(back.labelKey, locale) }} locale={locale}>
       <div className="vauth-sk" role="status" aria-label={t('Loading', locale)}>
-        <i className="vauth-sk__eyebrow" />
+        {!tabs && <i className="vauth-sk__eyebrow" />}
         <i className="vauth-sk__title" />
         <i className="vauth-sk__lead" />
         {google && (
@@ -32,15 +36,15 @@ export function AuthSkeleton({
             <i className="vauth-sk__divider" />
           </>
         )}
-        {Array.from({ length: fields }, (_, i) => (
+        <div className="vauth-sk__fields">{Array.from({ length: fields }, (_, i) => (
           <span className="vauth-sk__field" key={i}>
             <i className="vauth-sk__label" />
             <i className="vauth-sk__input" />
           </span>
-        ))}
+        ))}</div>
         {forgotLink && <i className="vauth-sk__link" />}
         <i className="vauth-sk__btn vauth-sk__btn--primary" />
-        <i className="vauth-sk__alt" />
+        {!tabs && <i className="vauth-sk__alt" />}
       </div>
     </AuthShell>
   );

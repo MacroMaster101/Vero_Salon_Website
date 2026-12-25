@@ -1,10 +1,11 @@
 'use client';
 import { forwardRef, useImperativeHandle, useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { z } from 'zod';
 import { bookingDetailsSchema, type BookingDetails } from '@/lib/validators';
 import type { BookingPrefill } from './booking-provider';
+import { PhoneInput } from '@/components/ui/phone-input';
 import { t } from '@/lib/i18n/translations';
 
 // Form-input shape: `notes` is optional at input (zod `.default('')`).
@@ -21,6 +22,7 @@ export const StepDetails = forwardRef<
 >(function StepDetails({ prefill, onValidityChange, active = true, locale = 'en' }, ref) {
   const {
     register,
+    control,
     trigger,
     getValues,
     formState: { errors, isValid },
@@ -69,16 +71,14 @@ export const StepDetails = forwardRef<
         </div>
         <div className={`field${errors.phone ? ' invalid' : ''}`} id="f-phone">
           <label htmlFor="i-phone">{t('Mobile number', locale)} <span className="req" aria-hidden="true">*</span></label>
-          <input
-            id="i-phone"
-            type="tel"
-            placeholder="077 369 9620"
-            autoComplete="tel"
-            className={errors.phone ? 'err' : ''}
-            disabled={!active}
-            {...register('phone')}
+          <Controller
+            name="phone"
+            control={control}
+            render={({ field }) => (
+              <PhoneInput {...field} id="i-phone" className={errors.phone ? 'err' : ''} disabled={!active} />
+            )}
           />
-          <div className="msg">{errors.phone?.message ? t(errors.phone.message, locale) : t('Enter a valid Sri Lankan mobile number', locale)}</div>
+          <div className="msg">{t('Enter 9 digits, like 77 123 4567', locale)}</div>
         </div>
       </div>
       <div className={`field${errors.email ? ' invalid' : ''}`} id="f-email">

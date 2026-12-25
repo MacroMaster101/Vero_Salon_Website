@@ -4,13 +4,14 @@ import { bookingOpen } from '@/lib/settings/schema';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getUser } from '@/lib/supabase/auth';
-import { computeOpenSlots, dropPastSlots, type Interval } from '@/lib/availability';
-import { toUtcInstant, minutesOfDayInTz } from '@/lib/time';
+import { computeOpenSlots, dropPastSlots, fitsHours, type Interval } from '@/lib/availability';
+import { toUtcInstant, clampToDay } from '@/lib/time';
 import { createBookingSchema, type CreateBookingInput } from '@/lib/validators';
 import { makeReference } from '@/lib/reference';
 import { notifyBookingConfirmed } from '@/lib/notify';
 import { getHolidayMap } from '@/lib/lk-holidays';
 import { roleCanBook } from '@/lib/auth/roles';
+import { bookableOnline } from '@/lib/stylist-location';
 
 // Sri Lankan holidays for a month, as { 'YYYY-MM-DD': name }, read from our
 // `holidays` DB table (never Google directly — see lib/lk-holidays). Used by the
@@ -21,6 +22,10 @@ export async function getMonthHolidays(year: number, month0: number): Promise<Re
 
 const TZ = 'Asia/Colombo';
 const STEP_MIN = 30;
+const bookingWhen = (startsAt: string) => new Intl.DateTimeFormat('en-LK', {
+  timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short',
+  hour: 'numeric', minute: '2-digit', hour12: true,
+}).format(new Date(startsAt));
 
 // Busy intervals (confirmed bookings + blocks) for a stylist on a given salon-local day.
 async function busyIntervals(stylistId: string | null, date: string): Promise<Interval[]> {
@@ -34,20 +39,14 @@ async function busyIntervals(stylistId: string | null, date: string): Promise<In
   if (stylistId) bq = bq.eq('stylist_id', stylistId);
   const { data: bookings } = await bq;
   for (const b of bookings ?? []) {
-    intervals.push({
-      startMin: minutesOfDayInTz(b.starts_at, TZ),
-      endMin: minutesOfDayInTz(b.ends_at, TZ) || 1440,
-    });
+    intervals.push(clampToDay(b.starts_at, b.ends_at, dayStart, dayEnd, TZ));
   }
 
   const { data: blocks } = await admin.from('blocked_slots').select('starts_at,ends_at,stylist_id')
     .lt('starts_at', dayEnd).gt('ends_at', dayStart);
   for (const bl of blocks ?? []) {
     if (stylistId && bl.stylist_id && bl.stylist_id !== stylistId) continue;
-    intervals.push({
-      startMin: minutesOfDayInTz(bl.starts_at, TZ),
-      endMin: minutesOfDayInTz(bl.ends_at, TZ) || 1440,
-    });
+    intervals.push(clampToDay(bl.starts_at, bl.ends_at, dayStart, dayEnd, TZ));
   }
   return intervals;
 }
@@ -68,8 +67,10 @@ export async function getAvailability(input: { serviceIds: string[]; stylistId: 
   if (input.serviceIds.length === 0) return { slots: [] as string[] };
   if (await isClosedForHoliday(input.date)) return { slots: [] as string[] };
   // Combined visit: availability must fit the summed duration of all services.
-  const { data: rows } = await sb.from('services').select('duration_min').in('id', input.serviceIds);
-  if (!rows || rows.length === 0) return { slots: [] as string[] };
+  // Admin client: a booking being moved may include a service hidden since, which
+  // the public can't read. createBooking still refuses hidden services.
+  const { data: rows } = await createAdminClient().from('services').select('duration_min').in('id', input.serviceIds);
+  if (!rows || rows.length !== new Set(input.serviceIds).size) return { slots: [] as string[] };
   const durationMin = rows.reduce((sum, r) => sum + r.duration_min, 0);
 
   const parts = input.date.split('-').map(Number);
@@ -88,8 +89,9 @@ export async function getAvailability(input: { serviceIds: string[]; stylistId: 
 
   // "Any" stylist: a time is open if ANY active stylist is free → union.
   if (!input.stylistId) {
-    const { data: stylists } = await sb.from('stylists').select('id').eq('is_active', true);
-    const sets = await Promise.all((stylists ?? []).map(async (s) =>
+    // select('*'): `location` may not exist until migration 0022 is applied
+    const { data: stylists } = await sb.from('stylists').select('*').eq('is_active', true);
+    const sets = await Promise.all((stylists ?? []).filter(bookableOnline).map(async (s) =>
       computeOpenSlots({ date: input.date, hours, durationMin, stepMin: STEP_MIN, busy: await busyIntervals(s.id, input.date), tz: TZ }),
     ));
     const union = Array.from(new Set(sets.flat())).sort();
@@ -167,26 +169,41 @@ export async function createBooking(raw: CreateBookingInput): Promise<CreateResu
   const dparts = input.date.split('-').map(Number);
   const dow = new Date(Date.UTC(dparts[0]!, dparts[1]! - 1, dparts[2]!)).getUTCDay();
   const { data: hours } = await admin.from('business_hours')
-    .select('open_minute, close_minute, is_closed').eq('day_of_week', dow).single();
-  if (!hours || hours.is_closed
-      || startMin < hours.open_minute
-      || startMin + totalDuration > hours.close_minute) {
+    .select('open_minute, close_minute, break_start_minute, break_end_minute, is_closed').eq('day_of_week', dow).single();
+  if (!hours || !fitsHours(hours, startMin, startMin + totalDuration)) {
     return { ok: false, error: 'closed', message: 'We’re closed at that time — pick another slot.' };
   }
 
+  // Sent twice (the first reply got lost on a weak connection)? Give back the
+  // booking they already have. Every detail must match, not just the phone.
+  const { data: sent } = await admin.from('bookings')
+    .select('reference,service_ids,stylist_id,customer_name,customer_email,user_id')
+    .eq('customer_phone', input.phone).eq('starts_at', startsAt).eq('status', 'confirmed')
+    .gte('created_at', new Date(Date.now() - 15 * 60 * 1000).toISOString());
+  const same = (sent ?? []).find((b) => b.customer_name === input.name && (b.customer_email ?? '') === (input.email || '')
+    && b.user_id === (sessionUser?.id ?? null) && (!input.stylistId || b.stylist_id === input.stylistId)
+    && (b.service_ids ?? []).join() === serviceIds.join());
+  if (same) {
+    const { data: st } = same.stylist_id
+      ? await admin.from('stylists').select('name').eq('id', same.stylist_id).single() : { data: null };
+    return { ok: true, reference: same.reference, whenLabel: bookingWhen(startsAt), stylistName: st?.name ?? 'Next available stylist', serviceName: combinedName, serviceNames, priceLkr: totalPrice, durationMin: totalDuration, isGuest: !sessionUser, email: input.email || '' };
+  }
+
   // Resolve stylist: chosen one, or first free for "any".
+  const isFree = async (id: string) => !(await busyIntervals(id, input.date))
+    .some((b) => startMin < b.endMin && b.startMin < startMin + totalDuration);
   let stylistId: string | null = input.stylistId;
   let stylistName = 'Next available stylist';
   if (stylistId) {
-    const { data: st } = await admin.from('stylists').select('name').eq('id', stylistId).single();
-    if (!st) return { ok: false, error: 'invalid', message: 'That stylist is unavailable.' };
+    const { data: st } = await admin.from('stylists').select('*').eq('id', stylistId).eq('is_active', true).single();
+    if (!st || !bookableOnline(st)) return { ok: false, error: 'invalid', message: 'That stylist is unavailable.' };
+    // Bookings can't overlap in the database, but time blocked by staff can.
+    if (!(await isFree(stylistId))) return { ok: false, error: 'slot_taken', message: 'That time was just taken — pick another.' };
     stylistName = st.name;
   } else {
-    const { data: stylists } = await admin.from('stylists').select('id,name').eq('is_active', true).order('sort_order');
-    for (const s of stylists ?? []) {
-      const busy = await busyIntervals(s.id, input.date);
-      const free = !busy.some((b) => startMin < b.endMin && b.startMin < startMin + totalDuration);
-      if (free) { stylistId = s.id; stylistName = s.name; break; }
+    const { data: stylists } = await admin.from('stylists').select('*').eq('is_active', true).order('sort_order');
+    for (const s of (stylists ?? []).filter(bookableOnline)) {
+      if (await isFree(s.id)) { stylistId = s.id; stylistName = s.name; break; }
     }
     if (!stylistId) return { ok: false, error: 'slot_taken', message: 'That time was just taken — pick another.' };
   }
@@ -202,10 +219,13 @@ export async function createBooking(raw: CreateBookingInput): Promise<CreateResu
       user_id: sessionUser?.id ?? null,
     });
     if (!error) {
-      const whenLabel = new Intl.DateTimeFormat('en-LK', {
-        timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short',
-        hour: 'numeric', minute: '2-digit', hour12: true,
-      }).format(new Date(startsAt));
+      // A customer with no saved number (Google sign-up) gets this one, so the
+      // next booking fills it in. Only for a booking in their own name.
+      if (sessionUser) {
+        await admin.from('profiles').update({ phone: input.phone })
+          .eq('id', sessionUser.id).eq('role', 'user').eq('full_name', input.name).is('phone', null);
+      }
+      const whenLabel = bookingWhen(startsAt);
       await notifyBookingConfirmed({
         reference, customerName: input.name, customerEmail: input.email || null, customerPhone: input.phone,
         serviceName: serviceNames.join(', '), stylistName, whenLabel, priceLkr: totalPrice, durationMin: totalDuration,

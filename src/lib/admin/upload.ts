@@ -40,3 +40,23 @@ export async function uploadImage(formData: FormData): Promise<UploadResult> {
   const { data } = sb.storage.from('media').getPublicUrl(path);
   return { url: data.publicUrl };
 }
+
+// Lookbook videos are too big to pass through a server action (Vercel caps a
+// request body at 4.5 MB), so the browser uploads them straight to storage
+// with a one-time signed link made here. Same key rules as uploadImage.
+const VIDEO_EXT: Record<string, string> = { 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov' };
+const MAX_VIDEO_BYTES = 50 * 1024 * 1024; // 50 MB, the storage file limit
+
+type VideoUploadTicket = { path: string; token: string; url: string } | { error: string };
+
+export async function createVideoUpload(type: string, size: number): Promise<VideoUploadTicket> {
+  await requireRole(['owner'], '/admin');
+  const ext = VIDEO_EXT[type];
+  if (!ext) return { error: 'Use an MP4, WEBM or MOV video' };
+  if (!(size > 0) || size > MAX_VIDEO_BYTES) return { error: 'Video must be under 50 MB' };
+  const path = `uploads/videos/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const sb = createAdminClient();
+  const { data, error } = await sb.storage.from('media').createSignedUploadUrl(path);
+  if (error || !data) return { error: error?.message ?? 'Could not start the upload' };
+  return { path: data.path, token: data.token, url: sb.storage.from('media').getPublicUrl(path).data.publicUrl };
+}

@@ -11,29 +11,29 @@ export function getFallbackImage(src: string | null | undefined, alt: string): s
   const name = alt.toLowerCase();
 
   // 1. Stylist Avatars
-  if (name.includes('ruwan')) return '/images/stylists/ruwan.png';
-  if (name.includes('sanduni')) return '/images/stylists/sanduni.png';
-  if (name.includes('tharindu')) return '/images/stylists/tharindu.png';
-  if (name.includes('nadeesha')) return '/images/stylists/nadeesha.png';
+  if (name.includes('ruwan')) return '/images/stylists/ruwan-v2.webp';
+  if (name.includes('sanduni')) return '/images/stylists/sanduni-v2.webp';
+  if (name.includes('tharindu')) return '/images/stylists/tharindu-v2.webp';
+  if (name.includes('nadeesha')) return '/images/stylists/nadeesha-v2.webp';
 
   // 2. Lookbook / Gallery
-  if (name.includes('ladies colour') || name.includes('balayage')) return '/images/lookbook/ladies-colour.png';
-  if (name.includes('gents fade') || name.includes('gents cut')) return '/images/lookbook/gents-fade.png';
-  if (name.includes('bridal')) return '/images/lookbook/bridal-look.png';
-  if (name.includes('treatment') || name.includes('spa') || name.includes('hair treatment')) return '/images/lookbook/hair-spa.png';
-  if (name.includes('beard') || name.includes('gents style')) return '/images/lookbook/beard-grooming.png';
-  if (name.includes('facial') || name.includes('glow') || name.includes('clean-up')) return '/images/lookbook/facial-glow.png';
+  if (name.includes('ladies colour') || name.includes('balayage')) return '/images/pages/look-colour.webp';
+  if (name.includes('gents fade') || name.includes('gents cut')) return '/images/pages/look-fade.webp';
+  if (name.includes('bridal')) return '/images/pages/look-bridal.webp';
+  if (name.includes('treatment') || name.includes('spa') || name.includes('hair treatment')) return '/images/pages/look-treatment.webp';
+  if (name.includes('beard') || name.includes('gents style')) return '/images/pages/look-beard.webp';
+  if (name.includes('facial') || name.includes('glow') || name.includes('clean-up')) return '/images/pages/look-glow.webp';
 
   // 3. How It Works Steps
-  if (name.includes('booking') || name.includes('book your slot')) return '/images/how/step-1.png';
-  if (name.includes('consultation')) return '/images/how/step-2.png';
-  if (name.includes('wash') || name.includes('prep')) return '/images/how/step-3.png';
-  if (name.includes('cut') || name.includes('colour') || name.includes('magic')) return '/images/how/step-4.png';
-  if (name.includes('reveal') || name.includes('style & finish') || name.includes('glow out')) return '/images/how/step-5.png';
+  if (name.includes('booking') || name.includes('book your slot')) return '/images/visit/book-w.webp';
+  if (name.includes('consultation')) return '/images/how/consultation.webp';
+  if (name.includes('wash') || name.includes('prep')) return '/images/visit/relax-w.webp';
+  if (name.includes('cut') || name.includes('colour') || name.includes('magic')) return '/images/visit/free-w.webp';
+  if (name.includes('reveal') || name.includes('style & finish') || name.includes('glow out')) return '/images/visit/finish-w.webp';
 
   // 4. Other site elements
-  if (name.includes('interior') || name.includes('salon')) return '/images/story/interior.png';
-  if (name.includes('map') || name.includes('find us')) return '/images/visit/map.png';
+  if (name.includes('interior') || name.includes('salon')) return '/images/visit/interior.webp';
+  if (name.includes('map') || name.includes('find us')) return '/images/visit/interior.webp';
 
   return null;
 }

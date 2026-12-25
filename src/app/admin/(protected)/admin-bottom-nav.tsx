@@ -8,7 +8,7 @@ import { ThemeToggle } from '@/components/theme/theme-toggle';
 import { signOut } from '../actions';
 import { useT } from '@/lib/i18n/locale-context';
 
-export type AdminNavItem = { href: string; label: string; icon: IconName; short?: string };
+export type AdminNavItem = { href: string; label: string; icon: IconName; short?: string; badge?: number };
 
 /**
  * App-style bottom navigation for admin/staff on mobile (mirrors the public
@@ -45,6 +45,8 @@ export function AdminBottomNav({
 
   // any overflow item active should light up the "More" tab
   const moreActive = overflow.some((i) => isActive(i.href));
+  // a count hidden in the More sheet shows as a dot on the More tab
+  const moreBadge = overflow.some((i) => !!i.badge);
   const closeMore = () => setMoreOpen(false);
 
   // grid columns = primary tabs + the More button
@@ -63,7 +65,7 @@ export function AdminBottomNav({
           <nav className="more-sheet__links">
             {overflow.map((i) => (
               <Link key={i.href} href={i.href} onClick={closeMore} className={isActive(i.href) ? 'is-active' : undefined}>
-                <span className="more-sheet__ic"><Icon name={i.icon} className="ic" /></span>
+                <span className="more-sheet__ic"><Icon name={i.icon} className="ic" />{!!i.badge && <b className="nav-count">{i.badge > 99 ? '99+' : i.badge}</b>}</span>
                 <span>{tr(i.label)}</span>
               </Link>
             ))}
@@ -95,7 +97,7 @@ export function AdminBottomNav({
             href={i.href}
             className={`bottom-nav__tab${isActive(i.href) ? ' is-active' : ''}`}
           >
-            <span className="bottom-nav__icon"><Icon name={i.icon} className="ic-lg" /></span>
+            <span className="bottom-nav__icon"><Icon name={i.icon} className="ic-lg" />{!!i.badge && <b className="nav-count">{i.badge > 99 ? '99+' : i.badge}</b>}</span>
             <span className="bottom-nav__label">{tr(i.short ?? i.label)}</span>
           </Link>
         ))}
@@ -105,7 +107,7 @@ export function AdminBottomNav({
           onClick={() => setMoreOpen((v) => !v)}
           aria-expanded={moreOpen}
         >
-          <span className="bottom-nav__icon"><Icon name="more" className="ic-lg" /></span>
+          <span className="bottom-nav__icon"><Icon name="more" className="ic-lg" />{moreBadge && <b className="nav-dot" aria-label={tr('Something is waiting')} />}</span>
           <span className="bottom-nav__label">{tr('More')}</span>
         </button>
       </nav>

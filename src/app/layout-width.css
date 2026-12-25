@@ -1,0 +1,75 @@
+/* ── One page width for the whole public site ──
+   Sections (and their backgrounds) still run edge to edge, but everything
+   inside them sits in one centred column, so text and grids never stretch
+   across a wide screen. The column's left and right edges are the same on
+   every page: header, sections, footer. Loaded last so it wins over the
+   older full-width rules (responsive.css set max-width:none). */
+.home {
+  --page-max: 1440px;
+  --home-edge: clamp(16px, 3vw, 40px);
+}
+@media (min-width: 1921px) {
+  /* big screens keep the existing scale-up, so the column grows with it */
+  .home { --page-max: calc(var(--u) * 1440); --home-edge: calc(var(--u) * 40); }
+}
+.home .home-wrap,
+.home .legal-wrap,
+.home .home-header .home-header__inner,
+.home .home-header.is-scrolled .home-header__inner {
+  width: 100%;
+  max-width: calc(var(--page-max) + 2 * var(--home-edge));
+  margin-inline: auto;
+  padding-inline: var(--home-edge);
+}
+/* the floating header pill lines up with the column instead of the window */
+.home .home-header { --pill-x: max(8px, calc(var(--home-edge) - 20px)); }
+.home .home-header.is-raised .home-header__inner { padding-inline: var(--home-edge); }
+@media (max-width: 1023px) {
+  .home .home-header { --pill-x: 8px; }
+  .home .home-header.is-raised .home-header__inner { padding-inline: 22px; }
+}
+
+
+/* Header: brand | nav | actions. The side columns were plain 1fr, so when the
+   actions (language, theme, sign-in, Book) were wider than their share they
+   slid under the last nav links. Each side now gets at least its content. */
+@media (min-width: 1024px) {
+  .home .home-header .home-header__inner { grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); column-gap: 16px; }
+}
+
+/* Hero photo: it was set to spill past the column into the side margin, but
+   the bottom-fade mask on its box (section-polish.css) clips at the box edge,
+   so the spill showed as flat vertical cuts through the portrait. Keep the
+   photo inside the column and fade both side edges as softly as the bottom.
+   Same selectors as the two bottom fades there (dark, then light theme). */
+@media (min-width: 1024px) {
+  .home.home--studio > main > .home-hero .salon-hero-rotation {
+    --side-fade: linear-gradient(to left, transparent 0, #000 72px), linear-gradient(to right, transparent 0, #000 96px);
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--blend) * 1.6), transparent 100%), var(--side-fade);
+            mask-image: linear-gradient(to bottom, #000 calc(100% - var(--blend) * 1.6), transparent 100%), var(--side-fade);
+    -webkit-mask-composite: source-in, source-in; mask-composite: intersect;
+  }
+  :root:not([data-theme="dark"]) .home.home--studio > main > .home-hero .salon-hero-rotation {
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--blend) * .9), rgba(0,0,0,.5) calc(100% - var(--blend) * .45), rgba(0,0,0,.14) calc(100% - var(--blend) * .16), transparent 100%), var(--side-fade);
+            mask-image: linear-gradient(to bottom, #000 calc(100% - var(--blend) * .9), rgba(0,0,0,.5) calc(100% - var(--blend) * .45), rgba(0,0,0,.14) calc(100% - var(--blend) * .16), transparent 100%), var(--side-fade);
+  }
+}
+
+/* Hero portraits, every screen size. The photos are cut-outs cropped to the
+   person, so the whole person is fitted into the photo area (never cropped,
+   never sliding under the text), standing on its bottom edge, centred, with
+   the round backdrop centred behind them. Replaces the per-breakpoint
+   placements in redesign/home-refresh/responsive/section-polish.css. */
+.home .home-hero .salon-hero-rotation .studio-hero-image {
+  inset: 24px 0 0 0; width: auto; height: auto; aspect-ratio: auto;
+}
+.home .home-hero .salon-hero-rotation .salon-hero-slide img { object-fit: contain !important; object-position: center bottom; }
+.home .home-hero .studio-hero-shape {
+  width: auto; height: min(82%, 100%); max-width: 92%; aspect-ratio: 1;
+  right: 50%; bottom: 0; transform: translateX(50%);
+}
+@media (max-width: 1023px) {
+  /* the stacked photo area fades in over its top ~12%: start the head below it */
+  .home .home-hero .salon-hero-rotation .studio-hero-image { inset: 11% 0 0 0; }
+  .home .home-hero .studio-hero-shape { height: 86%; right: 50%; }
+}

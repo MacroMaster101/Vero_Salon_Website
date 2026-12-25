@@ -7,7 +7,7 @@ import { FormModal, type ActionResult } from '@/components/admin/form-modal';
 import { Icon, type IconName } from '@/components/ui/icon';
 import type { QuoteContent, CtaContent, StoryContent, HeroContent, StatsContent, ContactContent } from '@/lib/content/blocks';
 import type { BusinessHour } from '@/lib/supabase/types';
-import { minutesToLabel } from '@/lib/format';
+import { minutesToLabel, hoursRangeLabel } from '@/lib/format';
 import { useT } from '@/lib/i18n/locale-context';
 
 /**
@@ -165,6 +165,10 @@ export function ContactForm({ content }: { content: ContactContent }) {
       <Field label="Other phones" optional><TextInput name="phoneOther" defaultValue={content.phoneOther} /></Field>
       <Field label="Map embed URL" optional hint="Google Maps → Share → Embed a map, then paste the src link."><TextInput name="mapEmbedUrl" defaultValue={content.mapEmbedUrl} /></Field>
       <Field label="Facebook URL" optional><TextInput name="facebookUrl" defaultValue={content.facebookUrl} /></Field>
+      <div className="atwo">
+        <Field label="Google rating, Pasyala" optional hint="From the salon's Google listing, like 4.9. Shown with the home page reviews."><TextInput name="googleRatingPasyala" defaultValue={content.googleRatingPasyala} inputMode="decimal" /></Field>
+        <Field label="Google rating, Kaleliya" optional hint="Leave blank to show just a link to its Google reviews."><TextInput name="googleRatingKaleliya" defaultValue={content.googleRatingKaleliya} inputMode="decimal" /></Field>
+      </div>
       <Field label="Footer blurb" optional><TextArea name="footerBlurb" defaultValue={content.footerBlurb} rows={2} /></Field>
     </SectionCard>
   );
@@ -182,7 +186,7 @@ export function HoursForm({ hours }: { hours: BusinessHour[] }) {
   const byDow = new Map(hours.map((h) => [h.day_of_week, h]));
   const today = new Date().getDay();
   return (
-    <SectionCard icon="clock" title="Opening hours" where="Booking calendar and Visit page" action={saveHours} wide
+    <SectionCard icon="clock" title="Booking hours" where="Online booking calendar · Pasyala only" action={saveHours} wide
       preview={
         <ul className="acsec__hours">
           {DAY_LABELS.map(({ dow, label }) => {
@@ -190,7 +194,7 @@ export function HoursForm({ hours }: { hours: BusinessHour[] }) {
             return (
               <li key={dow} className={dow === today ? 'is-today' : undefined}>
                 <span>{tr(label)}</span>
-                {h?.is_closed ? <em>{tr('Closed')}</em> : <b>{minutesToLabel(h?.open_minute ?? 600)} – {minutesToLabel(h?.close_minute ?? 1440)}</b>}
+                {h?.is_closed ? <em>{tr('Closed')}</em> : <b>{hoursRangeLabel(h ?? { open_minute: 600, close_minute: 1440 })}</b>}
               </li>
             );
           })}
@@ -208,6 +212,14 @@ export function HoursForm({ hours }: { hours: BusinessHour[] }) {
               {TIME_OPTIONS.map((m) => <option key={m} value={m}>{minutesToLabel(m)}</option>)}
             </select>
             <Switch name={`closed_${dow}`} label="Closed" defaultChecked={h?.is_closed ?? false} />
+            <select className="ainput ahours-row__brk" name={`break_start_${dow}`} defaultValue={h?.break_start_minute ?? ''} aria-label={`${tr(label)} ${tr('break starts')}`}>
+              <option value="">{tr('No break')}</option>
+              {TIME_OPTIONS.map((m) => <option key={m} value={m}>{tr('Break from')} {minutesToLabel(m)}</option>)}
+            </select>
+            <select className="ainput" name={`break_end_${dow}`} defaultValue={h?.break_end_minute ?? ''} aria-label={`${tr(label)} ${tr('break ends')}`}>
+              <option value="">{tr('No break')}</option>
+              {TIME_OPTIONS.map((m) => <option key={m} value={m}>{tr('Break until')} {minutesToLabel(m)}</option>)}
+            </select>
           </div>
         );
       })}
