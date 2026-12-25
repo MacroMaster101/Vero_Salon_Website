@@ -7,6 +7,7 @@ import { useBooking } from '@/components/booking/booking-provider';
 import { WhatsAppIcon } from '@/components/ui/brand-icons';
 import { Icon } from '@/components/ui/icon';
 import { whatsappNumber } from '@/components/home/whatsapp-fab';
+import { holidayName } from '@/lib/i18n/holiday-name';
 import { t } from '@/lib/i18n/translations';
 import { isOpenAt } from '@/lib/availability';
 import { minutesToLabel } from '@/lib/format';
@@ -86,7 +87,7 @@ export function LocationPreview({ locations, locale, bookingHours, phoneOther, c
   const now = useSalonNow();
   const { openBooking, enabled: bookingEnabled } = useBooking();
   const waText = encodeURIComponent(t("Hi Vero Salon, I'd like to book an appointment!", locale));
-  const closedOn = new Map(closures.map((c) => [c.date, c.name]));
+  const closedOn = new Map(closures.map((c) => [c.date, holidayName(c.name, locale)]));
   // the next 7 days from today (salon time); before mount, Monday to Sunday without dates
   const week = now
     ? Array.from({ length: 7 }, (_, i) => {

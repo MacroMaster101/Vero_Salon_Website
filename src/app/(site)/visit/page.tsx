@@ -12,6 +12,7 @@ import { getPublicSite } from '@/lib/public-site';
 import { DAYS, FAQS, OPENING_HOURS } from '@/lib/salon-content';
 import { locationDirections, salonLocations } from '@/lib/salon-locations';
 import type { BusinessHour } from '@/lib/supabase/types';
+import { holidayName } from '@/lib/i18n/holiday-name';
 import { t } from '@/lib/i18n/translations';
 
 export const metadata: Metadata = {
@@ -66,7 +67,7 @@ export default async function VisitPage() {
                   <div><dt>{t('Phone', locale)}</dt><dd>{phones.map((p, i) => <Fragment key={p}>{i > 0 && <br />}<a href={`tel:${p.replace(/\s/g, '')}`}>{p}</a></Fragment>)}</dd></div>
                   <div><dt>{t('Walk in', locale)}</dt><dd>{t('Every day', locale)}<b>{hoursRangeLabel(OPENING_HOURS, locale)}</b></dd></div>
                   {salon.onlineBooking && <div><dt>{t('Online booking', locale)}</dt><dd>{hourGroups(hours, locale).map((g) => <span key={g.days}>{g.days}<b>{g.label}</b></span>)}</dd></div>}
-                  {closures.length > 0 && <div><dt>{t('Closed on', locale)}</dt><dd>{closures.map((c) => <span key={c.date}>{dateFmt.format(new Date(`${c.date}T00:00:00Z`))}<small>{c.name}</small></span>)}</dd></div>}
+                  {closures.length > 0 && <div><dt>{t('Closed on', locale)}</dt><dd>{closures.map((c) => <span key={c.date}>{dateFmt.format(new Date(`${c.date}T00:00:00Z`))}<small>{holidayName(c.name, locale)}</small></span>)}</dd></div>}
                 </dl>
                 <div className="vgo__go">
                   <a className="home-btn home-btn--primary" href={locationDirections(salon)} target="_blank" rel="noopener noreferrer"><Icon name="pin" size={17} />{t('Directions', locale)}</a>

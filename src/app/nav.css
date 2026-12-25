@@ -76,6 +76,22 @@
   .home .home-header.is-raised .vmenu-btn { width: 40px; height: 40px; border-radius: 50%; }
 }
 
+/* smallest phones: room for the salon name beside the (longer Sinhala) button */
+@media (max-width: 359px) {
+  .home .home-header .home-header__actions { gap: 6px; }
+  .home .home-header .home-header__book.home-btn--primary { padding-inline: 11px; font-size: 12.5px; }
+  .home .home-header .vmenu-btn { width: 40px; }
+  .home:lang(si) .home-header .home-header__actions { gap: 5px; }
+  .home:lang(si) .home-header .home-header__book.home-btn--primary { padding-inline: 9px; font-size: 12px; }
+  .home:lang(si) .home-header .home-brand { gap: 6px; }
+  .home:lang(si) .home-header .home-brand .home-brand__mark { width: 30px; height: 30px; border-radius: 10px; }
+  .home:lang(si) .home-header .home-brand .home-brand__name b { font-size: 14px; }
+}
+/* the floating bar is narrower: in Sinhala the logo stands alone */
+@media (max-width: 379px) {
+  .home:lang(si) .home-header.is-raised .home-brand .home-brand__name { display: none; }
+}
+
 /* ── side menu ── */
 .vmenu {
   position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0;

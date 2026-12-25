@@ -26,7 +26,8 @@ export function HeroFloats({ locale, hairFrom, googleRating }: { locale: string;
         <span><b>{t('Hair & styling', locale)}</b><small>{t('From {price}', locale).replace('{price}', hairFrom)}</small></span>
       </div>}
       <div className="fc fc--light fc--pill fc--walkin float-med float-delay-3">
-        <span className="fc__live" />{t('Walk-ins welcome', locale)}
+        <span className="fc__live" />{/* the full Sinhala phrase is long enough to cover the portrait */}
+        {t(locale === 'si' ? 'Just walk in' : 'Walk-ins welcome', locale)}
       </div>
     </div>
   </>;
