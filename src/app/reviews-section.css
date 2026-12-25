@@ -168,7 +168,7 @@
 
 /* ── phones and portrait tablets ── */
 @media (max-width: 899px) {
-  .home .vrev { grid-template-columns: 1fr; gap: 16px; }
+  .home .vrev { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .home .vrev__lead { display: none; }
   .home .vrev__switch { margin-top: 14px; }
   .home .vrev__tab { padding: 7px 11px; font-size: 12.5px; }
@@ -212,4 +212,11 @@
   .home .vrev__wall.is-moving { overflow: auto; }
   .home .vrev__bars b { transition: none; }
   .vrate__star, .vrate__star.is-picked, .vrate__tick { animation: none; transition: none; }
+}
+
+/* small phones: the three salon tabs share the row */
+@media (max-width: 379px) {
+  .home .vrev__switch { display: flex; gap: 2px; }
+  .home .vrev__tab { flex: 1 1 auto; justify-content: center; gap: 4px; padding: 7px 6px; font-size: 12px; }
+  .home .vrev__tab svg { display: none !important; } /* the icon sets display inline */
 }

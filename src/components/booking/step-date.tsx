@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { getMonthHolidays } from '@/app/book/actions';
+import { holidayName } from '@/lib/i18n/holiday-name';
 import { t } from '@/lib/i18n/translations';
 
 // Local YYYY-MM-DD for a Y/M/D (no UTC drift — the booking flow is salon-local).
@@ -142,7 +143,7 @@ export function StepDate({
                 onClick={() => onPickDate(value)}
                 disabled={disabled}
                 aria-pressed={isSel}
-                title={holiday ?? undefined}
+                title={holiday ? holidayName(holiday, locale) : undefined}
               >
                 <span className="cal__daynum">{day}</span>
                 {holiday && <span className="cal__dot" aria-hidden="true" />}
