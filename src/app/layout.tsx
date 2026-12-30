@@ -65,17 +65,16 @@ const themeScript = `(function(){try{var t=localStorage.getItem('vero-theme');if
 // A refresh further down, Back/Forward or a link to a section goes straight to the page.
 const splashScript = `(function(){try{var n=performance.getEntriesByType('navigation')[0],k=n&&n.type,y=+sessionStorage.getItem('vero-y')||0;if(location.hash||/[?&]account=/.test(location.search)||k==='back_forward'||(k==='reload'&&y>innerHeight/2)){document.documentElement.setAttribute('data-splash','off');}addEventListener('pagehide',function(){try{sessionStorage.setItem('vero-y',scrollY);}catch(e){}});}catch(e){}})();`;
 
-const TITLE = 'Vero Salon — Online Hair & Beauty Booking · Pasyala';
+// What Google and link previews show. Every page has its own title and description; these are the home page's.
+const TITLE = 'Vero Salon | Hair & Beauty Salon in Pasyala & Kaleliya';
 const DESCRIPTION =
-  'Book hair, colour, beard, bridal and beauty appointments online at Vero Salon — a unisex salon in Pasyala, Sri Lanka. ' +
-  'Sign in with Google to save your bookings and manage appointments. Open daily 10 AM – midnight.';
+  'Haircuts, colour, beard, bridal and beauty for women, men and children. Walk in daily from 10 AM to midnight, or book your Pasyala visit online.';
 
 // Structured data helps Google understand the app is a salon booking service.
 // URLs come from env.siteUrl (same source as metadataBase) — hardcoding the
 // domain here silently desyncs the entity URL from the domain actually serving
 // the page, which defeats the Google branding verification this block is for.
-const STRUCTURED_DATA = JSON.stringify({
-  '@context': 'https://schema.org',
+const SALON = {
   '@type': ['HairSalon', 'BeautySalon'],
   name: 'Vero Salon',
   description:
@@ -83,10 +82,11 @@ const STRUCTURED_DATA = JSON.stringify({
     'Users may sign in with Google to book services, manage upcoming appointments and view past bookings.',
   url: env.siteUrl,
   logo: `${env.siteUrl}/logo.png`,
-  image: `${env.siteUrl}/logo.png`,
+  image: `${env.siteUrl}/images/auth/login-day.webp`,
   telephone: '+94773699620',
   address: {
     '@type': 'PostalAddress',
+    streetAddress: 'Attanagalla Road',
     addressLocality: 'Pasyala',
     addressCountry: 'LK',
   },
@@ -98,6 +98,11 @@ const STRUCTURED_DATA = JSON.stringify({
     target: `${env.siteUrl}/book`,
     'result': { '@type': 'Reservation', name: 'Hair & Beauty Appointment' },
   },
+};
+// WebSite: the name Google shows above a result, in place of the bare address.
+const STRUCTURED_DATA = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [{ '@type': 'WebSite', name: 'Vero Salon', alternateName: ['Vero Salon Pasyala', 'verosalon.lk'], url: `${env.siteUrl.replace(/\/$/, '')}/` }, SALON],
 });
 
 // metadataBase lets Next resolve the auto-detected opengraph-image to an
@@ -107,27 +112,23 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   keywords: [
-    'Vero Salon', 'hair salon Pasyala', 'beauty salon Sri Lanka',
+    'Vero Salon', 'hair salon Pasyala', 'hair salon Kaleliya', 'beauty salon Sri Lanka',
     'online booking', 'hair appointment', 'colour balayage', 'beard grooming',
     'bridal makeup Sri Lanka', 'salon near me', 'book hair appointment',
   ],
-  applicationName: 'Vero Salon Online Booking',
+  applicationName: 'Vero Salon',
   icons: {
     icon: '/icon.png',
     shortcut: '/favicon.ico',
     apple: '/apple-icon.png',
   },
-  openGraph: {
-    title: TITLE,
-    description: DESCRIPTION,
+  openGraph: { // title and description: each page's own
     siteName: 'Vero Salon',
     locale: 'en_LK',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: TITLE,
-    description: DESCRIPTION,
   },
 };
 

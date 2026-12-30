@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { getSiteSettings } from '@/lib/settings/get';
 import { bookingOpen } from '@/lib/settings/schema';
 import { LocationPreview } from "@/components/site/location-preview";
@@ -23,6 +24,8 @@ import { TeamBadges } from '@/components/home/team-badges';
 import { GuestReviews } from '@/components/home/guest-reviews';
 import { getGuestReviews } from '@/lib/queries';
 
+
+export const metadata: Metadata = { alternates: { canonical: '/' } }; // title and description: layout.tsx
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ deleted?: string }> }) {
   const sp = await searchParams;
