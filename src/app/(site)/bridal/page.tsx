@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
+import { BridalWalk } from '@/components/site/scenes/bridal-walk';
 import Link from 'next/link';
-import { BookButton } from '@/components/site/book-button';
 import { ImgSlot } from '@/components/site/img-slot';
-import { whatsappNumber } from '@/components/home/whatsapp-fab';
+import { AskSalonButton } from '@/components/site/salon-choice';
 import { WhatsAppIcon } from '@/components/ui/brand-icons';
 import { Icon } from '@/components/ui/icon';
 import { money } from '@/lib/format';
 import { getPublicSite } from '@/lib/public-site';
+import { salonLocations } from '@/lib/salon-locations';
+import { whatsappNumber } from '@/lib/whatsapp';
 import { t } from '@/lib/i18n/translations';
 
 export const metadata: Metadata = {
@@ -29,14 +31,26 @@ export default async function BridalPage() {
   const bridal = services.find((s) => s.slug === 'bridal');
   const groom = GROOM.flatMap((slug) => services.filter((s) => s.slug === slug));
   const before = BEFORE.flatMap((slug) => services.filter((s) => s.slug === slug));
-  const wa = whatsappNumber(contact.phonePrimary);
-  const ask = wa ? `https://wa.me/${wa}?text=${encodeURIComponent(t('Hi Vero Salon, I would like to ask about a wedding booking.', locale))}` : null;
-  const askButton = ask && <a className="home-btn home-btn--primary" href={ask} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={18} />{t('Ask about your date', locale)}</a>;
 
-  return (
+  // weddings are planned with the Pasyala salon, in a chat that already has the questions we need answered
+  const pasyala = salonLocations(contact)[0]!;
+  const wa = whatsappNumber(pasyala.phone);
+  const message = [
+    t('Hi Vero Salon, I would like to ask about a wedding booking.', locale),
+    `${t('Salon', locale)}: ${t(pasyala.name, locale)}`,
+    ...(bridal ? [`${t('Services', locale)}: ${t(bridal.name, locale)} (${money(bridal.price_lkr)})`] : []),
+    `${t('Wedding date', locale)}: `,
+    `${t('For the bride, the groom or both', locale)}: `,
+  ].join('\n');
+  const askButton = wa && <a className="home-btn home-btn--primary" href={`https://wa.me/${wa}?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={19} />{t('Ask about your date', locale)}</a>;
+
+  return <>
     <div className="vpage">
       <header className="vbride__hero">
-        <div className="vbride__bg"><ImgSlot src="/images/pages/wedding-hero.webp" alt={t('A bride and groom getting ready together', locale)} priority sizes="100vw" /></div>
+        <div className="vbride__bg">
+          <ImgSlot className="is-day" src="/images/pages/wedding-hero.webp" alt={t('A bride and groom getting ready together', locale)} priority sizes="96vw" />
+          <ImgSlot className="is-night" src="/images/pages/wedding-hero-night.webp" alt={t('A bride and groom getting ready together', locale)} sizes="96vw" />
+        </div>
         <div className="home-wrap">
           <div className="vbride__intro">
             <h1>{t('Your wedding morning, taken care of', locale)}</h1>
@@ -68,7 +82,7 @@ export default async function BridalPage() {
           <h2>{t('For the groom', locale)}</h2>
           <p>{t('A fresh cut, a clean beard line and a calm hour before the photos. Bring your brothers and friends along too.', locale)}</p>
           {groom.length > 0 && <ul className="vbride__prices">{groom.map((s) => <li key={s.id}><span>{t(s.name, locale)}</span><b>{money(s.price_lkr)}</b></li>)}</ul>}
-          <BookButton>{t('Book for the groom', locale)}</BookButton>
+          <AskSalonButton>{t('Book for the groom', locale)}</AskSalonButton>
         </div>
       </section>
 
@@ -77,7 +91,7 @@ export default async function BridalPage() {
           <div>
             <h2>{t('In the weeks before', locale)}</h2>
             <p>{t('A little care before the day shows in the photos. For both of you, booked one by one.', locale)}</p>
-            <BookButton variant="ghost">{t('Book a visit', locale)}</BookButton>
+            <AskSalonButton variant="ghost">{t('Book a visit', locale)}</AskSalonButton>
           </div>
           <ul className="vbride__prices">{before.map((s) => <li key={s.id}><span>{t(s.name, locale)}</span><b>{money(s.price_lkr)}</b></li>)}</ul>
         </section>
@@ -88,8 +102,10 @@ export default async function BridalPage() {
           <h2>{t('Tell us the date and the look', locale)}</h2>
           <p>{t('Send a photo of your outfit or a style you like. We also do party hair and make-up for family and guests.', locale)}</p>
         </div>
-        <div className="vbride__talk-go">{askButton}<a className="home-btn home-btn--ghost" href={`tel:${contact.phonePrimary.replace(/\s/g, '')}`}><Icon name="phone" size={16} />{contact.phonePrimary}</a><Link href="/lookbook">{t('See the lookbook', locale)}</Link></div>
+        <div className="vbride__talk-go">{askButton}<a className="home-btn home-btn--ghost" href={`tel:${pasyala.phone.replace(/\s/g, '')}`}><Icon name="phone" size={16} />{pasyala.phone}</a></div>
+        <Link href="/lookbook">{t('See the lookbook', locale)}</Link>
       </section>
     </div>
-  );
+    <BridalWalk />
+  </>;
 }

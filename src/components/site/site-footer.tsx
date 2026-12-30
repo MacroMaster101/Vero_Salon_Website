@@ -3,7 +3,7 @@ import type { ContactContent } from '@/lib/content/blocks';
 import { SITE_NAVIGATION } from '@/lib/site-navigation';
 import { locationDirections, salonLocations } from '@/lib/salon-locations';
 import { t } from '@/lib/i18n/translations';
-import { LogoIcon } from '@/components/ui/logo-icon';
+import { BrandLink } from '@/components/site/brand-link';
 import { FacebookIcon } from '@/components/ui/brand-icons';
 import { Icon } from '@/components/ui/icon';
 
@@ -23,10 +23,7 @@ export function SiteFooter({ contact, locale }: { contact: ContactContent; local
       <div className="home-wrap vfoot">
         <div className="vfoot__grid">
           <div className="vfoot__brand">
-            <Link className="home-brand" href="/" aria-label={t('Vero Salon home', locale)}>
-              <span className="home-brand__mark" aria-hidden="true"><LogoIcon /></span>
-              <span className="home-brand__name"><b>Vero Salon</b></span>
-            </Link>
+            <BrandLink label={t('Vero Salon home', locale)} />
             <p>{t(contact.footerBlurb, locale)}</p>
             {contact.facebookUrl && (
               <a className="vfoot__social" href={contact.facebookUrl} target="_blank" rel="noopener noreferrer" aria-label={t('Facebook', locale)} title={t('Facebook', locale)}><FacebookIcon size={18} /></a>

@@ -1,0 +1,69 @@
+/* ── Splash (components/site/splash.tsx) ──
+   One pass of 2.6s: the scissors cross the screen at an even speed (0–60%), then two
+   panels, the hair, the tools and the word's halves leave through the top and the
+   bottom. The ink's clip, the scissors' track and each strand's delay all use the
+   screen's width, so everything happens at the blades. It ends hidden without any
+   script. */
+.splash {
+  --splash-time: 2.6s;
+  position: fixed; inset: 0; z-index: 1500; overflow: hidden; pointer-events: none; color: var(--fg);
+  animation: splash-gone var(--splash-time) linear both;
+}
+[data-splash="off"] .splash { display: none; }
+.splash::before, .splash::after { content: ''; position: absolute; z-index: -1; inset: 0 0 49.9%; background: var(--bg); }
+.splash::after { inset: 49.9% 0 0; }
+.splash :is(.splash__word, .splash__ink, .splash__track, .splash__hair, .splash__tools) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.splash::before, .splash::after, .splash :is(.splash__hair, .splash__tools, .splash__ink b) { animation: splash-open var(--splash-time) linear both; }
+.splash::after, .splash :is(.splash__word--bottom b, .splash__tools--bottom) { --away: 1; }
+.splash__word { display: grid; place-items: center; user-select: none; }
+.splash__word b { font: 800 min(28vw, 30vh, 248px) / 1 var(--font-manrope), sans-serif; letter-spacing: -.02em; white-space: nowrap; }
+.splash__word--ghost { color: color-mix(in srgb, var(--fg) 11%, transparent); animation: splash-ghost var(--splash-time) linear both; }
+.splash__word--top b { clip-path: inset(-10% -10% 50%); }
+.splash__word--bottom b { clip-path: inset(50% -10% -10%); }
+
+.splash__hair g { stroke: color-mix(in srgb, var(--fg) 27%, transparent); }
+.splash__hair g:nth-child(7n + 4) { stroke: color-mix(in srgb, var(--accent) 65%, transparent); }
+.splash__hair path { stroke-width: 1.5px; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.splash__tail { animation: splash-drop calc(.22 * var(--splash-time)) cubic-bezier(.5, 0, .9, .6) calc(var(--x) * .6 * var(--splash-time)) both; }
+
+.splash__ink { animation: splash-ink calc(.6 * var(--splash-time)) linear both; }
+.splash__track { animation: splash-cut var(--splash-time) linear both; }
+.splash__scissors {
+  position: absolute; left: 100%; top: 50%; width: min(18vw, 19vh, 160px); height: auto; translate: -42% -50%;
+  overflow: visible; color: var(--accent);
+}
+.splash__blade { transform-origin: 27px 20px; animation: splash-snip .3s ease-in-out 8 alternate; }
+.splash__blade--up { --open: -17deg; }
+.splash__blade--down { --open: 17deg; }
+
+@keyframes splash-gone { 0%, 99% { visibility: visible; } 100% { visibility: hidden; } }
+@keyframes splash-open {
+  0%, 64% { transform: none; animation-timing-function: cubic-bezier(.75, 0, .2, 1); }
+  99%, 100% { transform: translateY(calc(var(--away, -1) * 72vh)); }
+}
+@keyframes splash-ink { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes splash-cut { 0% { transform: translateX(-100%); } 60% { transform: none; } 70%, 100% { transform: translateX(17%); } }
+@keyframes splash-ghost { 0%, 50% { opacity: 1; } 58%, 100% { opacity: 0; } }
+@keyframes splash-drop { to { transform: translateY(58px); opacity: 0; } }
+@keyframes splash-snip { from { transform: rotate(var(--open)); } to { transform: none; } }
+
+/* salon tools (splash-tools.tsx): each pops in, then drifts */
+.splash__tools span {
+  position: absolute; left: var(--at-x); top: var(--at-y); width: clamp(60px, 13.5vmin, 118px); translate: -50% -50%;
+  animation: splash-pop .45s cubic-bezier(.3, 1.5, .5, 1) calc(var(--i) * 70ms) both;
+}
+.splash__tools--bottom span { animation-delay: calc(140ms + var(--i) * 70ms); }
+.splash__tools svg {
+  display: block; width: 100%; height: auto; overflow: visible; rotate: var(--turn);
+  fill: var(--bg); stroke: var(--fg); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;
+  animation: splash-drift 1.7s ease-in-out calc(var(--i) * -.6s) infinite alternate;
+}
+.splash__tools .is-red { fill: var(--accent); }
+@keyframes splash-pop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes splash-drift { from { transform: translateY(-9%) rotate(-5deg); } to { transform: translateY(9%) rotate(5deg); } }
+
+@media (max-width: 599px) {
+  .splash__tools span { left: var(--phone-x); top: var(--phone-y); width: clamp(58px, 19vw, 84px); }
+  .splash__hair g:nth-child(odd) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .splash { display: none; } }

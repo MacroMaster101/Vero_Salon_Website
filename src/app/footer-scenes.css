@@ -1,0 +1,558 @@
+/* ── The drawn scenes that stand on the footer's edge ──
+   One per page (components/site/scenes). The Reviews page's star guests are in
+   reviews-page.css. Every part hangs on the scene's own --h, so a scene scales as one.
+   Decoration: it takes little room, never catches a tap, and rests while off screen. */
+.fscene {
+  --h: clamp(112px, 9vw, 165px); --w: calc(var(--h) * .36); /* a guest's width; guests are about .84 of --h tall */
+  --tall: 1.05; --up: clamp(30px, 5vw, 84px); /* how far it reaches into the room the page leaves */
+  --g: calc(var(--h) * .06); /* the ground they walk on */
+  --r: clamp(24px, 3vw, 40px); /* the footer's corner: they walk up it and down again, so the scene reaches behind it */
+  position: relative; container-type: inline-size; height: calc(var(--h) * var(--tall) + var(--g) + var(--r)); overflow: hidden; pointer-events: none;
+  margin: calc(-1 * var(--up)) 0 calc(-1 * max(24px, var(--sec-gap, 96px) / 4) - var(--r));
+}
+:where(.fscene) span { display: block; }
+.fscene svg { display: block; width: 100%; height: auto; overflow: visible; }
+.fscene:not(.is-live) * { animation-play-state: paused; }
+@media (max-width: 767px) { .fscene { --h: clamp(104px, 29vw, 140px); --up: 30px; } }
+
+/* the ground: a ring just outside the footer's own corners, so it bends with them */
+.fs-ground { position: absolute; left: calc(var(--g) * -1); right: calc(var(--g) * -1); bottom: 0; height: calc(var(--r) + var(--g)); border-radius: calc(var(--r) + var(--g)) calc(var(--r) + var(--g)) 0 0; background: var(--floor, #b9aea2); }
+.fs-ground i { position: absolute; inset: calc(var(--g) * var(--line-at, .5) - 1px) calc(var(--g) * var(--line-at, .5) - 1px) -9px; border: 2px dashed var(--line, rgb(255 255 255 / .5)); border-radius: calc(var(--r) + var(--g) * .5) calc(var(--r) + var(--g) * .5) 0 0; }
+[data-theme="dark"] .fs-ground { background: var(--floor-dark, var(--floor, #4d4542)); }
+.fs-shop {
+  position: absolute; bottom: calc(var(--r) + var(--g)); width: var(--shop); font-family: var(--font-sans);
+  --wall: #f4e7d8; --base: #d8c5b0; --sign: #1a1a1a; --frame: #2a2624; --warm: #ffdf9e; --glass: #ffeec9;
+}
+[data-theme="dark"] .fs-shop { --wall: #4a3a36; --base: #362a28; --sign: #cc0000; --frame: #17110f; }
+.fs-shop .vst-shop { position: static; height: auto; }
+.fs-tree { position: absolute; bottom: calc(var(--r) + var(--g)); width: calc(var(--h) * .62) !important; }
+.fs-leaves { transform-origin: 50px 90px; animation: fs-sway 4s ease-in-out infinite alternate; }
+@keyframes fs-sway { from { transform: rotate(-2deg); } to { transform: rotate(2.5deg); } }
+
+/* the step, shared by everyone who walks; --p is how many people wide a party is */
+.fscene [transform] > g { transform-origin: 0 0; }
+.fs-walker { position: absolute; left: 0; bottom: calc(var(--r) + var(--g) - var(--h) * .012); --w: calc(var(--h) * .34 * var(--p, 1)); width: var(--w); transform-origin: 50% 100%; }
+.fs-thigh { animation: fs-thigh 1.1s ease-in-out infinite; }
+.fs-shin { animation: fs-shin 1.1s ease-in-out infinite; }
+.fs-arm { animation: fs-arm 1.1s ease-in-out infinite; }
+:is(.fs-thigh, .fs-shin, .fs-arm).is-far { animation-delay: -.55s; }
+.fs-bob { animation: fs-bob .55s ease-in-out infinite; }
+.fs-wave { animation: fs-wave .45s ease-in-out infinite alternate; }
+@keyframes fs-thigh { 0%, 100% { transform: rotate(-24deg); } 50% { transform: rotate(22deg); } }
+@keyframes fs-shin { 0%, 100% { transform: rotate(4deg); } 25% { transform: rotate(4deg); } 50% { transform: rotate(14deg); } 78% { transform: rotate(46deg); } }
+@keyframes fs-arm { 0%, 100% { transform: rotate(24deg); } 50% { transform: rotate(-24deg); } }
+@keyframes fs-bob { 50% { transform: translateY(-9px); } }
+@keyframes fs-wave { from { transform: rotate(-9deg); } to { transform: rotate(12deg); } }
+/* tools are drawn in the page's own ink with one red part */
+.vmake__tool svg, .vpop__tool svg { fill: var(--bg); stroke: var(--fg); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.vmake__tool .is-red, .vhouse__tool .is-red, .vpop__tool .is-red { fill: #e8443a; }
+
+/* Home: the makeover booth (scenes/makeover-booth.tsx).
+   A guest's walk takes --t. --n guests follow each other --t / --n apart; with an odd
+   number of them each is inside the booth halfway through that step, which is when it
+   shakes. Change --n only to another odd number, and hide the guests beyond it. */
+.vmake { --t: 30s; --n: 5; --step: calc(var(--t) / var(--n)); --tall: 1.42; --up: calc(var(--sec-gap, 48px) / 2); }
+.vmake__walker { --d: calc(var(--i) * -1 * var(--step)); animation: vmake-walk var(--t) linear var(--d) infinite both; }
+.vmake__before { animation: vmake-before var(--t) step-end var(--d) infinite both; }
+.vmake__after { animation: vmake-after var(--t) step-end var(--d) infinite both; }
+.vmake__glint path { transform-box: fill-box; transform-origin: center; animation: vmake-glint 1.4s ease-in-out infinite; }
+.vmake__glint path + path { animation-delay: -.7s; }
+
+/* the booth, in front of whoever is inside */
+.vmake__mid { position: absolute; left: 50%; bottom: calc(var(--r) + var(--g)); width: calc(var(--h) * .72); translate: -50% 0; }
+.vmake__booth { position: relative; font-family: var(--font-sans); }
+.vmake__shake { transform-origin: 0 420px; animation: vmake-shake var(--step) linear infinite; }
+.vmake__glass { fill: #f3c98a; animation: vmake-glass var(--step) linear infinite; }
+.vmake__shadow { fill: #7c2a1c; opacity: 0; animation: vmake-shadow var(--step) linear infinite; }
+.vmake__snip { transform-box: fill-box; transform-origin: right; animation: vmake-snip .24s ease-in-out infinite alternate; }
+.vmake__bulb { animation: vmake-bulb .9s step-end infinite; }
+.vmake__bulb.is-odd { animation-delay: -.45s; }
+.vmake__tool { position: absolute; left: 50%; top: 10%; width: 28%; margin-left: -14%; opacity: 0; animation: vmake-pop var(--step) linear infinite both; }
+
+@keyframes vmake-walk {
+  0% { transform: translate(calc(var(--w) * -1), var(--r)) rotate(-34deg); }
+  2.5% { transform: translate(calc(var(--w) * -.5), calc(var(--r) * .66)) rotate(-34deg); }
+  4.2% { transform: translate(calc(var(--w) * -.5 + var(--r) * .35), calc(var(--r) * .24)) rotate(-22deg); }
+  7% { transform: translate(calc(var(--w) * -.5 + var(--r)), 0) rotate(0deg); }
+  47.5%, 52.5% { transform: translate(calc(50cqw - var(--w) / 2), 0) rotate(0deg); }
+  93% { transform: translate(calc(100cqw - var(--w) * .5 - var(--r)), 0) rotate(0deg); }
+  95.8% { transform: translate(calc(100cqw - var(--w) * .5 - var(--r) * .35), calc(var(--r) * .24)) rotate(22deg); }
+  97.5% { transform: translate(calc(100cqw - var(--w) * .5), calc(var(--r) * .66)) rotate(34deg); }
+  100% { transform: translate(100cqw, var(--r)) rotate(34deg); }
+}
+@keyframes vmake-before { 0% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes vmake-after { 0% { opacity: 0; } 50% { opacity: 1; } }
+@keyframes vmake-glint { 0%, 100% { transform: scale(0); } 50% { transform: scale(1) rotate(40deg); } }
+@keyframes vmake-shake {
+  0%, 36%, 64%, 100% { transform: none; }
+  39%, 47%, 55% { transform: rotate(-2.2deg) scaleY(1.03); }
+  43%, 51%, 59% { transform: rotate(2.2deg) scaleY(.98); }
+}
+@keyframes vmake-glass { 0%, 34%, 66%, 100% { fill: #f3c98a; } 42%, 58% { fill: #fff3c9; } }
+@keyframes vmake-shadow { 0%, 35% { opacity: 0; } 40%, 60% { opacity: 1; } 65%, 100% { opacity: 0; } }
+@keyframes vmake-snip { from { transform: scaleY(1.1); } to { transform: scaleY(.35); } }
+@keyframes vmake-bulb { 0% { opacity: 1; } 50% { opacity: .35; } }
+@keyframes vmake-pop {
+  0%, 38% { opacity: 0; transform: translate(0, 40%) scale(.4); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  40% { opacity: 1; }
+  52% { opacity: 1; transform: translate(calc(var(--k) * 92%), calc(-172% + var(--k) * var(--k) * 26%)) rotate(calc(var(--k) * 26deg)) scale(1); animation-timing-function: cubic-bezier(.6, 0, .8, .4); }
+  62% { opacity: 1; }
+  66%, 100% { opacity: 0; transform: translate(calc(var(--k) * 96%), 0) rotate(calc(var(--k) * 60deg)) scale(.5); }
+}
+
+@media (max-width: 767px) {
+  .vmake { --t: 17s; --n: 3; }
+  .vmake__walker:nth-child(n + 5) { display: none; }
+}
+@media (min-width: 1700px) { .vmake { --t: 36s; } }
+
+/* still: one guest before, one after */
+@media (prefers-reduced-motion: reduce) {
+  .vmake * { animation: none; }
+  .vmake__walker { display: none; }
+  .vmake__walker:nth-child(4) { display: block; transform: translateX(calc(24cqw - var(--w) / 2)); & .vmake__after { opacity: 0; } }
+  .vmake__walker:nth-child(2) { display: block; transform: translateX(calc(76cqw - var(--w) / 2)); & .vmake__before { opacity: 0; } }
+  .vmake__glint { opacity: 0; }
+}
+
+/* Services: a row of salon chairs (scenes/service-rooms.tsx) */
+.vhouse { --tall: 1.16; --glass-a: #d5e8ee; --floor: #8a5a34; --edge: var(--r); }
+[data-theme="dark"] .vhouse { --line: rgb(255 255 255 / .55); --glass-a: #5b6f78; }
+.vhouse__in { position: absolute; left: var(--edge); right: var(--edge); bottom: calc(var(--r) + var(--g) * .5); height: calc(var(--h) * 1.12); }
+.vhouse__row { display: flex; height: 100%; }
+.vhouse__row > svg { flex: 1 0 calc(var(--h) * 1.5); width: auto; height: calc(var(--h) * .97); align-self: flex-end; min-width: 0; overflow: visible; }
+.vhouse :is(.fs-thigh, .fs-shin) { animation: none; }
+.vhouse .fs-arm { animation-duration: 2.4s; }
+.vhouse .fs-bob { animation-duration: 1.6s; }
+.vhouse .fs-work { animation: vhouse-work .9s ease-in-out infinite alternate; }
+.vhouse__tool { fill: #fff; stroke: #2a1512; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.vhouse__snip { animation: vhouse-snip .45s ease-in-out infinite alternate; }
+.vhouse__bit { transform-box: fill-box; transform-origin: center; opacity: 0; animation: vhouse-bit 2.2s ease-in infinite; }
+.vhouse__bubbles circle { opacity: 0; animation: vhouse-up 3.1s ease-out infinite; }
+.vhouse__blow { animation: vhouse-snip 1.1s ease-in-out infinite alternate; }
+.vhouse__hair { transform-origin: -40px 160px; animation: vhouse-hair .8s ease-in-out infinite alternate; }
+.vhouse__air { stroke-dasharray: 22 20; animation: vhouse-air .5s linear infinite; }
+.vhouse__steam path { opacity: 0; animation: vhouse-steam 2.8s ease-out infinite; } .vhouse__steam path + path { animation-delay: -1.4s; }
+@keyframes vhouse-work { to { transform: rotate(-9deg); } }
+@keyframes vhouse-snip { from { transform: translate(5px, 4px); } to { transform: translate(-7px, -7px); } }
+@keyframes vhouse-bit { 0% { opacity: 0; } 12% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(-14px, 270px) rotate(20deg); } }
+@keyframes vhouse-up { 0% { opacity: 0; } 15% { opacity: 1; } 75% { opacity: .9; } 100% { opacity: 0; transform: translate(-16px, -130px); } }
+@keyframes vhouse-hair { from { transform: rotate(-3deg); } to { transform: rotate(9deg); } }
+@keyframes vhouse-air { to { stroke-dashoffset: -42; } }
+@keyframes vhouse-steam { 0% { opacity: 0; transform: translateY(26px) scaleY(.6); } 35% { opacity: .9; } 100% { opacity: 0; transform: translateY(-22px); } }
+@media (max-width: 767px) {
+  /* two rooms at a time: along to the last one and back */
+  .vhouse { --edge: 8px; }
+  .vhouse__in { overflow: hidden; mask-image: linear-gradient(90deg, #0000, #000 5px calc(100% - 5px), #0000); }
+  .vhouse__row > svg { flex: none; width: calc((100cqw - 16px) / 2); height: auto; }
+  .vhouse__row { align-items: flex-end; animation: vhouse-slide 13.5s cubic-bezier(.6, 0, .3, 1) infinite alternate; }
+}
+@keyframes vhouse-slide { 0%, 22% { transform: none; } 32%, 48% { transform: translateX(-50%); } 58%, 74% { transform: translateX(-100%); } 84%, 100% { transform: translateX(-150%); } }
+
+/* Our stylists: the team pops up behind their guests (scenes/team-pop.tsx) */
+.vpop { --t: 9s; --tall: 1.18; --up: 26px; --shop: calc(var(--h) * 1.8); --floor: #8a5a34; --line: rgb(0 0 0 / .22); display: flex; justify-content: space-between; align-items: flex-end; gap: calc(var(--h) * .06); padding: 0 max(calc(var(--r) + 4px), 5cqw) calc(var(--r) + var(--g)); }
+.vpop .fs-shop { position: static; flex: 0 1 var(--shop); min-width: 0; }
+.vpop__one { flex: 0 1 calc(var(--h) * 1.32); min-width: 0; }
+.vpop__one:nth-child(n + 4) > svg { transform: scaleX(-1); }
+.vpop__up { animation: vpop-up var(--t) calc(var(--i) * .6s) infinite both; }
+.vpop__tool { transform-origin: 39px 39px; animation: vpop-toss var(--t) calc(var(--i) * .6s) infinite both; }
+@keyframes vpop-up {
+  0% { transform: translateY(340px); animation-timing-function: cubic-bezier(.3, 1.4, .5, 1); }
+  8%, 80% { transform: none; }
+  80% { animation-timing-function: cubic-bezier(.5, -.5, .7, .4); }
+  87%, 100% { transform: translateY(340px); }
+}
+@keyframes vpop-toss {
+  0%, 20% { transform: none; animation-timing-function: cubic-bezier(.2, .7, .5, 1); }
+  28% { transform: translateY(-62px) rotate(200deg); animation-timing-function: cubic-bezier(.5, 0, .8, .3); }
+  36%, 46% { transform: rotate(360deg); animation-timing-function: cubic-bezier(.2, .7, .5, 1); }
+  54% { transform: translateY(-62px) rotate(540deg); animation-timing-function: cubic-bezier(.5, 0, .8, .3); }
+  62%, 100% { transform: rotate(720deg); }
+}
+@media (max-width: 767px) { .vpop { --up: 14px; --shop: calc(var(--h) * 1.15); padding-inline: 18px; } .vpop__one:is(:nth-child(1), :nth-child(5)) { display: none; } }
+
+/* Visit: vehicles stop at the salon (scenes/visit-ride.tsx).
+   Three rides, a third of --t apart; the door opens once in each third, and once in --t
+   it stays open for the family that walks to the parking. */
+.vride {
+  --t: 27s; --shop: calc(var(--h) * 1.9); --at: calc(46cqw - var(--shop) * .5); --tall: 1.05; --g: calc(var(--h) * .15); --floor: #57535c; --floor-dark: #35323a; --line: rgb(255 255 255 / .75); --line-at: .42;
+  --pane: #dff0f5; --door: calc(var(--at) + var(--shop) * .2);
+}
+[data-theme="dark"] .vride { --pane: #ffe3a6; }
+.vride .fs-ground { box-shadow: 0 0 0 calc(var(--h) * .03) #cfc6bb; }
+[data-theme="dark"] .vride .fs-ground { box-shadow: 0 0 0 calc(var(--h) * .03) #6b625e; }
+.vride .fs-shop { left: var(--at); }
+.vride .fs-shop .vst-door { transform-origin: 42px 0; animation: vride-door calc(var(--t) / 3) ease-in-out infinite; }
+.vride .fs-tree { left: calc(var(--at) - var(--h) * 2.2); }
+.vride .fs-tree ~ .fs-tree { left: calc(var(--at) + var(--shop) + var(--h) * 3.2); }
+.vride__park { position: absolute; left: calc(var(--at) + var(--shop) + var(--h) * .15); bottom: calc(var(--r) + var(--g)); width: calc(var(--h) * 2.7); height: calc(var(--h) * .1); background: repeating-linear-gradient(105deg, #fff 0 3px, transparent 0 calc(var(--h) * .62)) #8b8580; border-radius: 6px 6px 0 0; }
+.vride__park > * { position: absolute; bottom: calc(var(--h) * .035); }
+.vride__park .vride__sign { left: calc(var(--h) * .06); width: calc(var(--h) * .24); }
+.vride__park .is-bike { left: calc(var(--h) * .4); width: calc(var(--h) * .7); } .vride__park .is-van { right: calc(var(--h) * .08); width: calc(var(--h) * 1.35); }
+.vride :is(.vride__who, .vride__out) { --w: calc(var(--h) * .27 * var(--p)); position: absolute; left: 0; bottom: calc(var(--r) + var(--g)); width: var(--w); }
+.vride__who { animation: vride-in var(--t) linear calc(var(--i) * var(--t) / -3) infinite both; }
+.vride__out { opacity: 0; animation: vride-out var(--t) linear infinite both; }
+.vride__by { --l: calc(var(--h) * var(--wide)); position: absolute; left: 0; bottom: calc(var(--r) + var(--g) * .2); width: var(--l); transform-origin: 50% 100%; animation: vride-by var(--t) linear calc(var(--i) * var(--t) / -3) infinite both; }
+.vride__by > span { transform-origin: 50% 100%; animation: vride-hum .28s ease-in-out infinite alternate; }
+/* it stops with its nose by the shop's near edge */
+@keyframes vride-by {
+  0% { transform: translate(calc(var(--l) * -1), var(--r)) rotate(-16deg); }
+  4% { transform: translate(calc(var(--l) * -.35), calc(var(--r) * .4)) rotate(-16deg); }
+  8% { transform: translate(var(--r), 0); animation-timing-function: cubic-bezier(.2, .5, .4, 1); }
+  27%, 43% { transform: translate(calc(var(--at) - var(--l) + var(--h) * .04), 0); animation-timing-function: cubic-bezier(.6, 0, .8, .6); }
+  62% { transform: translate(calc(100cqw - var(--l) - var(--r)), 0); }
+  65% { transform: translate(calc(100cqw - var(--l) * .65), calc(var(--r) * .4)) rotate(16deg); }
+  69%, 100% { transform: translate(100cqw, var(--r)) rotate(16deg); }
+}
+@keyframes vride-in {
+  0%, 29% { transform: translateX(calc(var(--at) - var(--h) * .3 - var(--w) / 2)); opacity: 0; }
+  30.5% { transform: translateX(calc(var(--at) - var(--h) * .2 - var(--w) / 2)); opacity: 1; }
+  40% { transform: translateX(calc(var(--door) - var(--w) / 2)); opacity: 1; }
+  41.5%, 100% { transform: translateX(calc(var(--door) - var(--w) / 2)) scale(.94); opacity: 0; }
+}
+/* out just after the first ride's guests went in, and off to the van */
+@keyframes vride-out {
+  0%, 43% { transform: translateX(calc(var(--door) - var(--w) / 2)) scale(.94); opacity: 0; }
+  44.5% { transform: translateX(calc(var(--door) - var(--w) / 2)); opacity: 1; }
+  62% { transform: translateX(var(--off)); opacity: 1; }
+  63.5%, 100% { transform: translateX(calc(var(--off) + var(--h) * .06)); opacity: 0; }
+}
+.vride { --off: calc(var(--at) + var(--shop) + var(--h) * 1.3); }
+/* someone is at the door 40% into a ride: a fifth into the door's own round */
+@keyframes vride-door { 0% { transform: none; } 8%, 40% { transform: scaleX(.16); } 50%, 100% { transform: none; } }
+@keyframes vride-hum { to { transform: translateY(-1.5%); } }
+@media (max-width: 767px) {
+  /* room for one vehicle at a time: two rides, half of --t apart */
+  .vride { --t: 22s; --shop: calc(var(--h) * 1.42); --at: calc(47cqw - var(--shop) * .5); --off: calc(100cqw - var(--w) - 8px); }
+  .vride__out { --off: calc(100cqw - var(--w) - 10px); }
+  .vride :is(.vride__who, .vride__by) { animation-delay: calc(var(--i) * var(--t) / -2); }
+  .vride__by { animation-name: vride-by-two; } .vride__who { animation-name: vride-in-two; } .vride .vride__out { animation-name: vride-out-two; }
+  .vride__who:nth-of-type(5), .vride__by:last-child, .vride .fs-tree, .vride__park .is-van { display: none; }
+  .vride__park { width: 60cqw; left: calc(var(--at) + var(--shop) + var(--h) * .06); }
+  .vride__park .vride__sign { left: 2px; width: calc(var(--h) * .2); } .vride__park .is-bike { left: calc(var(--h) * .24); width: calc(var(--h) * .6); }
+  .vride .fs-shop .vst-door { animation: vride-door-two calc(var(--t) / 2) ease-in-out infinite; }
+}
+/* the same ride in under half of --t, so that the road is free for the next one */
+@keyframes vride-by-two {
+  0% { transform: translate(calc(var(--l) * -1), var(--r)) rotate(-16deg); }
+  2.5% { transform: translate(calc(var(--l) * -.35), calc(var(--r) * .4)) rotate(-16deg); }
+  5% { transform: translate(calc(var(--r) * .4), 0); animation-timing-function: cubic-bezier(.2, .5, .4, 1); }
+  13%, 27% { transform: translate(calc(var(--at) - var(--l) + var(--h) * .04), 0); animation-timing-function: cubic-bezier(.6, 0, .8, .6); }
+  41% { transform: translate(calc(100cqw - var(--l) - var(--r)), 0); }
+  43.5% { transform: translate(calc(100cqw - var(--l) * .65), calc(var(--r) * .4)) rotate(16deg); }
+  47%, 100% { transform: translate(100cqw, var(--r)) rotate(16deg); }
+}
+@keyframes vride-in-two {
+  0%, 14.5% { transform: translateX(calc(var(--at) - var(--h) * .3 - var(--w) / 2)); opacity: 0; }
+  15.5% { transform: translateX(calc(var(--at) - var(--h) * .2 - var(--w) / 2)); opacity: 1; }
+  24% { transform: translateX(calc(var(--door) - var(--w) / 2)); opacity: 1; }
+  24.8%, 100% { transform: translateX(calc(var(--door) - var(--w) / 2)) scale(.94); opacity: 0; }
+}
+@keyframes vride-out-two {
+  0%, 27.5% { transform: translateX(calc(var(--door) - var(--w) / 2)) scale(.94); opacity: 0; }
+  28.5% { transform: translateX(calc(var(--door) - var(--w) / 2)); opacity: 1; }
+  44%, 48% { transform: translateX(var(--off)); opacity: 1; }
+  49.5%, 100% { transform: translateX(calc(var(--off) + var(--h) * .06)); opacity: 0; }
+}
+@keyframes vride-door-two { 0%, 36% { transform: none; } 44%, 58% { transform: scaleX(.16); } 68%, 100% { transform: none; } }
+
+@media (min-width: 768px) and (max-width: 1023px) { .vride { --at: calc(41cqw - var(--shop) * .5); } .vride .fs-tree { left: 10px; } .vride .fs-tree ~ .fs-tree { display: none; } }
+
+/* Bride and groom (scenes/bridal-walk.tsx). One story in --t, told by four things in step:
+   0-22% they come to the door, 24-33% it sparkles, 34-42% they come out dressed and get in,
+   44-57% the car drives, 58-67% they get out and step up, 64-79% the car leaves; it comes
+   back from the left by 97%. */
+.vwed {
+  --t: 26s; --tall: 1.2; --shop: calc(var(--h) * 1.9); --at: calc(23cqw - var(--shop) / 2); --door: calc(var(--at) + var(--shop) * .2);
+  --v: 78cqw; --hall: calc(var(--h) * 1.35); --l: calc(var(--h) * 1.15); --c1: calc(var(--at) + var(--shop) + var(--h) * .06); --c2: calc(var(--v) - var(--h) * 2.05 - var(--l));
+  --pan: 0px; --end: calc(100cqw + var(--pan)); --floor: #c9a877; --floor-dark: #7a6040; --pane: #dff0f5;
+}
+[data-theme="dark"] .vwed { --pane: #ffe3a6; }
+/* everything but the ground and the petals; on phones it slides past, from the salon to the wedding */
+.vwed__world { position: absolute; inset: 0; }
+.vwed .fs-shop { left: var(--at); }
+.vwed .vst-host { display: none; }
+.vwed .vst-door { transform-origin: 42px 0; animation: vwed-door var(--t) ease-in-out infinite; }
+.vwed__magic { position: absolute; left: var(--at); bottom: calc(var(--r) + var(--g) + var(--shop) * .2); width: var(--shop) !important; opacity: 0; animation: vwed-magic var(--t) linear infinite; }
+.vwed__magic path { animation: vmake-glint 1.2s ease-in-out infinite; }
+.vwed__poruwa { position: absolute; left: var(--v); bottom: calc(var(--r) + var(--g) * .9); width: var(--hall) !important; translate: -50% 0; }
+.vwed__guest { --w: calc(var(--h) * .31 * var(--p, 1)); position: absolute; bottom: calc(var(--r) + var(--g) * .8); width: var(--w); left: calc(var(--v) + var(--side) * var(--off) - var(--w) / 2); }
+.vwed__guest.is-drummer { --off: calc(var(--h) * .96); } .vwed__guest.is-family { --off: calc(var(--h) * 1.55); }
+.vwed__guest.is-kid { --off: calc(var(--h) * .44); animation: vwed-cheer .8s ease-in-out calc(var(--side) * .2s) infinite; }
+.vwed__guest :is(.fs-thigh, .fs-shin) { animation: none; }
+.vwed__guest .fs-bob { animation-duration: 1.1s; }
+.vwed .fs-drum { animation: vwed-drum .28s ease-in-out infinite alternate; }
+.vwed__before { opacity: 0; animation: vwed-before var(--t) linear infinite both; }
+.vwed__after { opacity: 0; animation: vwed-after var(--t) linear infinite both; }
+.vwed__going { animation: vwed-going var(--t) step-end infinite; }
+.vwed__still { position: absolute; inset: auto 0 0; opacity: 0; animation: vwed-still var(--t) step-end infinite; }
+.vwed__still :is(.fs-thigh, .fs-shin, .fs-arm) { animation: none; } .vwed__still .fs-bob { animation-duration: 1.4s; }
+.vwed__car { position: absolute; left: 0; bottom: calc(var(--r) + var(--g) * .3); width: var(--l); transform-origin: 50% 100%; animation: vwed-car var(--t) linear infinite both; }
+.vwed__car > span { position: relative; animation: vride-hum .28s ease-in-out infinite alternate; }
+.vwed__car svg + svg, .vwed__in, .vwed__in ~ svg { position: absolute; inset: 0; }
+.vwed__in { opacity: 0; animation: vwed-in var(--t) step-end infinite; }
+.vwed__heart { position: absolute; left: calc(var(--v) - var(--h) * .08); bottom: calc(var(--r) + var(--h) * 1.06); width: calc(var(--h) * .13) !important; opacity: 0; animation: vwed-heart var(--t) ease-out calc(var(--i) * .5s) infinite; }
+.vwed__petal { position: absolute; left: var(--x); top: 0; width: calc(var(--h) * .06); height: calc(var(--h) * .045); border-radius: 80% 0 80% 0; background: var(--c); opacity: 0; animation: vwed-petal 6.5s linear calc(var(--i) * -.93s) infinite; }
+[data-theme="light"] .vwed__petal { filter: saturate(1.2) brightness(.94); }
+@keyframes vwed-before {
+  0% { transform: translate(calc(var(--w) * -1), var(--r)) rotate(-30deg); opacity: 1; }
+  2.5% { transform: translate(calc(var(--w) * -.5 + var(--r) * .3), calc(var(--r) * .24)) rotate(-18deg); }
+  5% { transform: translate(calc(var(--w) * -.5 + var(--r)), 0) rotate(0deg); }
+  22% { transform: translateX(calc(var(--door) - var(--w) / 2)); opacity: 1; }
+  22.7%, 100% { transform: translateX(calc(var(--door) - var(--w) / 2)) scale(.94); opacity: 0; }
+}
+@keyframes vwed-after {
+  0%, 33.6% { transform: translateX(calc(var(--door) - var(--w) / 2)) scale(.94); opacity: 0; }
+  34.2% { transform: translateX(calc(var(--door) - var(--w) / 2)); opacity: 1; }
+  42% { transform: translateX(calc(var(--c1) + var(--l) * .5 - var(--w) / 2)); opacity: 1; }
+  42.5%, 57.5% { transform: translateX(calc(var(--c1) + var(--l) * .5 - var(--w) / 2)); opacity: 0; }
+  57.6%, 58% { transform: translateX(calc(var(--c2) + var(--l) * .5 - var(--w) / 2)); opacity: 0; }
+  58.5% { transform: translateX(calc(var(--c2) + var(--l) * .5 - var(--w) / 2)); opacity: 1; }
+  66% { transform: translate(calc(var(--v) - var(--w) / 2 - var(--hall) * .3), 0); }
+  67%, 96.5% { transform: translate(calc(var(--v) - var(--w) / 2), calc(var(--hall) * -.09)); opacity: 1; }
+  98%, 100% { transform: translate(calc(var(--v) - var(--w) / 2), calc(var(--hall) * -.09)); opacity: 0; }
+}
+@keyframes vwed-car {
+  0%, 44% { transform: translateX(var(--c1)); animation-timing-function: cubic-bezier(.5, 0, .5, 1); }
+  57%, 64% { transform: translateX(var(--c2)); animation-timing-function: cubic-bezier(.5, 0, .9, .7); }
+  78% { transform: translate(calc(var(--end) - var(--l) - var(--r)), 0) rotate(0deg); }
+  80% { transform: translate(calc(var(--end) - var(--l) * .65), calc(var(--r) * .4)) rotate(16deg); }
+  82.5%, 83.5% { transform: translate(var(--end), calc(var(--r) * 1.2)) rotate(16deg); }
+  83.6%, 86% { transform: translate(calc(var(--l) * -1), var(--r)) rotate(-16deg); }
+  88% { transform: translate(calc(var(--l) * -.35), calc(var(--r) * .4)) rotate(-16deg); }
+  90% { transform: translate(var(--r), 0) rotate(0deg); animation-timing-function: cubic-bezier(.35, .35, .5, 1); }
+  99%, 100% { transform: translateX(var(--c1)); }
+}
+@keyframes vwed-in { 0% { opacity: 0; } 42.3% { opacity: 1; } 58% { opacity: 0; } }
+@keyframes vwed-pan { 0%, 43.5% { transform: none; animation-timing-function: cubic-bezier(.5, 0, .5, 1); } 57%, 83.5% { transform: translateX(calc(var(--pan) * -1)); animation-timing-function: cubic-bezier(.5, 0, .3, 1); } 89%, 100% { transform: none; } }
+@keyframes vwed-door { 0%, 16% { transform: none; } 20%, 23% { transform: scaleX(.16); } 26%, 30% { transform: none; } 33%, 37% { transform: scaleX(.16); } 41%, 100% { transform: none; } }
+@keyframes vwed-magic { 0%, 23% { opacity: 0; } 25%, 33% { opacity: 1; } 35%, 100% { opacity: 0; } }
+@keyframes vwed-cheer { 50% { transform: translateY(-9%); } }
+@keyframes vwed-drum { from { transform: rotate(10deg); } to { transform: rotate(-14deg); } }
+@keyframes vwed-heart {
+  0%, 68% { opacity: 0; transform: translateY(40%) scale(.3); }
+  70%, 78%, 86% { opacity: 1; transform: none; }
+  76%, 84%, 95% { opacity: 0; transform: translate(calc((var(--i) - 1) * 170%), -130%) scale(.9) rotate(calc((var(--i) - 1) * 16deg)); }
+  76.1%, 84.1%, 95.1%, 100% { opacity: 0; transform: translateY(40%) scale(.3); }
+}
+@keyframes vwed-petal { 0% { opacity: 0; transform: none; } 8% { opacity: 1; } 50% { transform: translate(calc(var(--h) * .22), calc(var(--h) * .55)) rotate(200deg); } 92% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(var(--h) * -.05), calc(var(--h) * 1.15)) rotate(420deg); } }
+@media (max-width: 1199px) { .vwed { --c2: calc(var(--v) - var(--h) * 1.15 - var(--l)); } .vwed__guest.is-family { display: none; } }
+@media (max-width: 767px) {
+  .vwed { --pan: 100cqw; --shop: calc(var(--h) * 1.6); --at: 10px; --v: 164cqw; --hall: calc(var(--h) * 1.3); --l: calc(var(--h) * 1.02); --c1: calc(var(--at) + var(--shop) + var(--h) * .04); --c2: calc(100cqw + 4px); }
+  .vwed__world { animation: vwed-pan var(--t) linear infinite; }
+  .vwed .fs-walker { --w: calc(var(--h) * .3 * var(--p, 1)); }
+  .vwed__guest.is-drummer { --off: calc(var(--h) * .87); }
+  .vwed__petal:nth-of-type(n + 8) { display: none; }
+}
+
+/* Lookbook: everybody makes pictures (scenes/look-runway.tsx).
+   A part is drawn --u wide on a 600 high sheet. Three looks take turns on the book, a third of --t each. */
+.vrun { --t: 21s; --step: calc(var(--t) / 3); --tall: 1.42; --z: 1; --floor: #d8201f; --line: rgb(255 255 255 / .45); --glass-a: #d5e8ee; }
+[data-theme="dark"] .vrun { --glass-a: #5b6f78; }
+.vrun__reel { position: absolute; inset: 0 0 calc(var(--r) + var(--g) * .6); display: flex; align-items: flex-end; justify-content: space-evenly; padding-inline: calc(var(--r) * .5); }
+.vrun__panel { flex: none; display: flex; align-items: flex-end; gap: calc(var(--h) * .16 * var(--z)); }
+.vrun .vrun__part { flex: none; width: calc(var(--u) / 569 * var(--h) * var(--z)); }
+.vrun__part :is(.fs-thigh, .fs-shin) { animation: none; }
+.vrun__part .fs-bob { animation-duration: 1.4s; }
+.vrun__part .fs-work { animation: vhouse-work .9s ease-in-out infinite alternate; }
+.vrun__part text { font-family: var(--font-sans); }
+.vrun__stage { position: relative; width: calc(var(--h) * 2.8); height: calc(var(--h) * 1.02); }
+.vrun__book { position: absolute; left: 50%; bottom: calc(var(--g) * -.2); width: calc(var(--h) * 1.95) !important; translate: -50% 0; font-family: var(--font-sans); }
+.vrun__page { transform-origin: 150px 40px; animation: vrun-page var(--step) ease-in-out infinite both; }
+.vrun__look { --w: calc(var(--h) * .34 * var(--p)); position: absolute; left: calc(50% - var(--w) / 2); bottom: calc(var(--h) * .24); width: var(--w); transform-origin: 50% 100%; animation: vrun-look var(--t) linear calc(var(--i) * -1 * var(--step)) infinite both; }
+.vrun__look :is(.fs-thigh, .fs-shin) { animation: none; }
+.vrun__look .fs-thigh { transform: rotate(9deg); }
+.vrun__look .fs-thigh.is-far { transform: rotate(-13deg); }
+.vrun__crew { position: absolute; bottom: calc(var(--g) * -.4); left: 0; width: calc(var(--h) * .34); }
+.vrun__crew.is-right { left: auto; right: 0; }
+.vrun__crew.is-right > svg { transform: scaleX(-1); }
+.vrun__crew :is(.fs-thigh, .fs-shin, .fs-arm, .fs-bob) { animation: none; }
+.vrun__flash { transform: scale(0); animation: vrun-flash var(--step) linear infinite; }
+.vrun__flash.is-late { animation-delay: calc(var(--step) * -.9); }
+.vrun__photo svg svg { overflow: hidden; }
+.vrun__photo { position: absolute; left: 64%; bottom: 84%; width: calc(var(--h) * .42); opacity: 0; animation: vrun-photo var(--t) linear calc(var(--i) * -1 * var(--step)) infinite both; filter: drop-shadow(0 4px 10px rgb(0 0 0 / .22)); }
+.vrun__rec { animation: vmake-bulb 1s step-end infinite; }
+.vrun__ring { animation: vrun-ring 1.8s ease-in-out infinite alternate; }
+.vrun__like { opacity: 0; animation: vrun-like 3s ease-out infinite; }
+/* the dance: two poses, one beat each */
+.vrun__beat { animation: vrun-beat 1.2s step-end infinite; } .vrun__beat.is-other { animation-delay: -.6s; }
+.vrun__sway { transform-origin: 0 545px; animation: vrun-sway .6s ease-in-out infinite alternate; } .vrun__sway.is-left { animation-name: vrun-sway-left; }
+@keyframes vrun-page { 0% { transform: none; opacity: 1; } 7% { transform: scaleX(.02) scaleY(1.5); } 14% { transform: scaleX(-1); opacity: 1; } 15%, 98% { transform: scaleX(-1); opacity: 0; } 99%, 100% { transform: none; opacity: 1; } }
+@keyframes vrun-look {
+  0%, 2.5% { transform: scaleY(0); animation-timing-function: cubic-bezier(.3, 1.6, .5, 1); }
+  6%, 31% { transform: none; }
+  33%, 100% { transform: scaleY(0); }
+}
+@keyframes vrun-flash { 0%, 29% { transform: scale(0); } 31% { transform: scale(1.5); } 35%, 45% { transform: scale(0); } 47% { transform: scale(1.7) rotate(20deg); } 52%, 100% { transform: scale(0) rotate(20deg); } }
+@keyframes vrun-photo {
+  0%, 16% { opacity: 0; transform: translate(-60%, 60%) scale(.2) rotate(-30deg); animation-timing-function: cubic-bezier(.3, 1.5, .5, 1); }
+  18.5% { opacity: 1; transform: rotate(8deg); }
+  29% { opacity: 1; transform: translateY(-3%) rotate(5deg); }
+  32%, 100% { opacity: 0; transform: translateY(-18%) rotate(2deg); }
+}
+@keyframes vrun-ring { from { stroke: #ffd56b; } to { stroke: #fff0bd; } }
+@keyframes vrun-like { 0% { opacity: 0; transform: translateY(30px) scale(.4); } 18% { opacity: 1; transform: none; } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(14px, -84px) rotate(14deg); } }
+@keyframes vrun-beat { 0% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes vrun-sway { from { transform: translateX(10px) rotate(4deg); } to { transform: translateX(-4px) rotate(-3deg); } }
+@keyframes vrun-sway-left { from { transform: translateX(-10px) rotate(-4deg); } to { transform: translateX(4px) rotate(3deg); } }
+@media (min-width: 768px) and (max-width: 1099px) { .vhouse__row { align-items: flex-end; } .vhouse__row > svg { flex: 1 1 0; height: auto; } .vrun { --z: .74; } .vrun__stage { width: calc(var(--h) * 2.6); } }
+@media (max-width: 767px) {
+  /* one part at a time: along to the last and back */
+  .vrun__reel { justify-content: flex-start; padding: 0; animation: vrun-reel 13s cubic-bezier(.6, 0, .3, 1) infinite alternate; }
+  .vrun__panel { width: 100%; justify-content: center; }
+}
+@keyframes vrun-reel { 0%, 27% { transform: none; } 38%, 62% { transform: translateX(-100%); } 73%, 100% { transform: translateX(-200%); } }
+
+/* Our story: through the years (scenes/story-years.tsx).
+   Five guests; each is a stage older 26.7%, 50% and 73.3% of the way, in a burst of sparkles. */
+.vyears { --t: 46s; --m: 25cqw; --tall: 1.2; --floor: #a9764a; --floor-dark: #6d4427; --line: rgb(0 0 0 / .2); --shop: calc(var(--h) * 2.1); }
+.vyears .fs-shop { left: calc(50cqw - var(--shop) / 2); }
+.vyears .vst-host { display: none; }
+.vyears :is(.vyears__sprout, .vyears__young, .vyears__old) { position: absolute; bottom: calc(var(--r) + var(--g)); translate: -50% 0; }
+.vyears__sprout { left: calc(var(--m) * .42); width: calc(var(--h) * .24); }
+.vyears__young { left: var(--m); width: calc(var(--h) * .5); }
+.vyears__old { left: calc(100cqw - var(--m)); width: calc(var(--h) * .76); }
+.vyears .fs-tree { position: static; width: 100% !important; }
+.vyears__bench { position: absolute; left: 78%; bottom: 0; width: 62% !important; }
+.vyears__one { --d: calc(var(--i) * var(--t) / -5); height: calc(var(--w) * 510 / 220); animation: fs-walk var(--t) linear var(--d) infinite both; }
+.vyears__age { position: absolute; left: 50%; bottom: 0; width: calc(100% * var(--p)); translate: -50% 0; animation: vyears-1 var(--t) step-end var(--d) infinite both; }
+.vyears__age.is-2 { animation-name: vyears-2; } .vyears__age.is-3 { animation-name: vyears-3; } .vyears__age.is-4 { animation-name: vyears-4; }
+.vyears__puff { position: absolute; left: 0; bottom: 0; transform-origin: 50% 60%; animation: vyears-puff var(--t) linear var(--d) infinite both; }
+@keyframes vyears-puff {
+  0%, 25.7%, 28.4%, 49%, 51.7%, 72.3%, 75%, 100% { transform: scale(0); opacity: 0; }
+  26.7%, 50%, 73.3% { transform: scale(1.1); opacity: 1; }
+  27.7%, 51%, 74.3% { transform: scale(1.4) rotate(12deg); opacity: 0; }
+}
+@keyframes fs-walk {
+  0% { transform: translate(calc(var(--w) * -1), var(--r)) rotate(-34deg); }
+  2.5% { transform: translate(calc(var(--w) * -.5), calc(var(--r) * .66)) rotate(-34deg); }
+  4.2% { transform: translate(calc(var(--w) * -.5 + var(--r) * .35), calc(var(--r) * .24)) rotate(-22deg); }
+  7% { transform: translate(calc(var(--w) * -.5 + var(--r)), 0) rotate(0deg); }
+  26.7% { transform: translate(calc(var(--m) - var(--w) / 2), 0) rotate(0deg); }
+  73.3% { transform: translate(calc(100cqw - var(--m) - var(--w) / 2), 0) rotate(0deg); }
+  93% { transform: translate(calc(100cqw - var(--w) * .5 - var(--r)), 0) rotate(0deg); }
+  95.8% { transform: translate(calc(100cqw - var(--w) * .5 - var(--r) * .35), calc(var(--r) * .24)) rotate(22deg); }
+  97.5% { transform: translate(calc(100cqw - var(--w) * .5), calc(var(--r) * .66)) rotate(34deg); }
+  100% { transform: translate(100cqw, var(--r)) rotate(34deg); }
+}
+@keyframes vyears-1 { 0% { opacity: 1; } 26.7% { opacity: 0; } }
+@keyframes vyears-2 { 0% { opacity: 0; } 26.7% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes vyears-3 { 0% { opacity: 0; } 50% { opacity: 1; } 73.3% { opacity: 0; } }
+@keyframes vyears-4 { 0% { opacity: 0; } 73.3% { opacity: 1; } }
+@media (max-width: 767px) {
+  .vyears { --t: 24s; --m: 16cqw; --shop: calc(var(--h) * 1.72); }
+  .vyears__young { width: calc(var(--h) * .44); left: calc(var(--m) * .82); }
+  .vyears__one { --w: calc(var(--h) * .29); --d: calc(var(--i) * var(--t) / -3); }
+  .vyears__one:nth-of-type(n + 5), .vyears__sprout, .vyears__old .vyears__bench { display: none; }
+  .vyears__old { width: calc(var(--h) * .66); left: calc(100cqw - var(--m) * .82); }
+}
+
+/* Privacy (.vsafe, scenes/safe-room.tsx) and Terms (.vdeal, scenes/front-desk.tsx): each guest
+   walks to --s, stops there from 40% to 50% of --t, and walks on. --n guests share --t evenly.
+   A guest is drawn three times (.fs-look): on the way, standing at --s, and after. */
+.vsafe, .vdeal { --tall: 1.16; --shop: calc(var(--h) * 1.8); --at: calc(var(--s) - var(--h) * 2.75); --floor: #a9764a; --floor-dark: #6d4427; --line: rgb(0 0 0 / .2); }
+:is(.vsafe, .vdeal) .fs-shop { left: var(--at); }
+:is(.vsafe, .vdeal) .fs-tree { left: calc(var(--at) - var(--h) * .85); }
+:is(.vsafe, .vdeal) .fs-tree ~ .fs-tree { left: calc(var(--s) + var(--h) * 3.35); }
+:is(.vsafe__case, .vsafe__shred, .vdeal__board, .vdeal__desk, .vdeal__till, .vdeal__yes) { position: absolute; bottom: calc(var(--r) + var(--g)); }
+:is(.vsafe__one, .vdeal__one) { --d: calc(var(--i) * var(--t) / var(--n) * -1); height: calc(var(--h) * .34 * 510 / 220); animation: fs-stop var(--t) linear var(--d) infinite both; }
+.fs-look { position: absolute; inset: auto 0 0; animation: fs-with var(--t) step-end var(--d) infinite both; }
+.fs-look.is-still { opacity: 0; animation-name: fs-still; } .fs-look.is-free { opacity: 0; animation-name: fs-free; }
+.fs-look.is-still :is(.fs-thigh, .fs-shin, .fs-arm) { animation: none; } .fs-look.is-still .fs-bob { animation-duration: 1.6s; }
+@keyframes fs-with { 0% { opacity: 1; } 40%, 100% { opacity: 0; } }
+@keyframes fs-still { 0% { opacity: 0; } 40% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes fs-free { 0% { opacity: 0; } 50%, 100% { opacity: 1; } }
+/* the last one of a party stops at --s: half a guest in from the party's right side */
+@keyframes fs-stop {
+  0% { transform: translate(calc(var(--w) * -1), var(--r)) rotate(-34deg); }
+  2.5% { transform: translate(calc(var(--w) * -.5), calc(var(--r) * .66)) rotate(-34deg); }
+  4.2% { transform: translate(calc(var(--w) * -.5 + var(--r) * .35), calc(var(--r) * .24)) rotate(-22deg); }
+  7% { transform: translate(calc(var(--w) * -.5 + var(--r)), 0) rotate(0deg); }
+  40%, 50% { transform: translate(calc(var(--s) - var(--w) + var(--h) * .17), 0) rotate(0deg); }
+  93% { transform: translate(calc(100cqw - var(--w) * .5 - var(--r)), 0) rotate(0deg); }
+  95.8% { transform: translate(calc(100cqw - var(--w) * .5 - var(--r) * .35), calc(var(--r) * .24)) rotate(22deg); }
+  97.5% { transform: translate(calc(100cqw - var(--w) * .5), calc(var(--r) * .66)) rotate(34deg); }
+  100% { transform: translate(100cqw, var(--r)) rotate(34deg); }
+}
+
+/* Privacy: a card goes into a locker. --o is one guest's share of --t; 0% of it is their stop */
+.vsafe { --t: 40s; --n: 5; --o: calc(var(--t) / 5); --s: 45cqw; --case: #3b4a5a; --door: #5d7186; --bin: #5b3a22; }
+[data-theme="dark"] .vsafe { --case: #26313c; --door: #4b5d70; }
+.vsafe__case { left: calc(var(--s) + var(--h) * .03); width: calc(var(--h) * .958); }
+.vsafe__shred { left: calc(var(--s) + var(--h) * 1.75); width: calc(var(--h) * .587); }
+.vsafe__door { transform-origin: 0 0; animation: vsafe-door var(--o) ease-in-out infinite; }
+.fs-look.is-still .vsafe__card { animation: vsafe-in var(--t) linear var(--d) infinite both; }
+.vsafe__bar { animation: vsafe-bar var(--o) ease-in-out infinite; }
+.vsafe__lock { transform-origin: 310px 140px; animation: vsafe-snap var(--o) ease-out infinite; }
+.vsafe__tick { stroke-dasharray: 1; animation: vsafe-tick var(--o) ease-out infinite; }
+.vsafe__sparks { opacity: 0; transform-origin: 310px 130px; animation: vsafe-spark var(--o) ease-out infinite; }
+.vsafe__feed { animation: vsafe-feed 3.4s linear infinite; } .vsafe__strips path { animation: vsafe-strip 1.55s linear infinite; } .vsafe__lamp { animation: vsafe-lamp .8s step-end infinite; }
+@keyframes vsafe-door { 0%, 100% { transform: none; } 9%, 27% { transform: scaleX(.14); } 36% { transform: none; } }
+@keyframes vsafe-door-3 { 0%, 100% { transform: none; } 5.4%, 16.2% { transform: scaleX(.14); } 21.6% { transform: none; } }
+@keyframes vsafe-bar-3 { 0%, 1.2% { transform: none; } 4.8%, 21.6% { transform: translateY(-20px); } 23.4%, 100% { transform: none; } }
+@keyframes vsafe-snap-3 { 0%, 22.2% { transform: none; } 24% { transform: scale(1.14); } 26.4%, 100% { transform: none; } }
+@keyframes vsafe-tick-3 { 0%, 2.4% { stroke-dashoffset: 0; } 4.8%, 23.4% { stroke-dashoffset: 1; opacity: 0; } 23.46% { opacity: 1; } 27.6%, 100% { stroke-dashoffset: 0; } }
+@keyframes vsafe-spark-3 { 0%, 22.8% { opacity: 0; transform: scale(.8); } 25.2%, 28.8% { opacity: 1; } 33.6%, 100% { opacity: 0; transform: scale(1.12); } }
+@keyframes vsafe-in { 0%, 42% { transform: none; opacity: 1; animation-timing-function: cubic-bezier(.4, 0, .6, 1); } 45% { transform: translate(165px, -24px) rotate(360deg); opacity: 1; } 45.6%, 100% { transform: translate(165px, -24px) rotate(360deg) scale(.6); opacity: 0; } }
+@keyframes vsafe-bar { 0%, 2% { transform: none; } 8%, 36% { transform: translateY(-20px); } 39%, 100% { transform: none; } }
+@keyframes vsafe-snap { 0%, 37% { transform: none; } 40% { transform: scale(1.14); } 44%, 100% { transform: none; } }
+@keyframes vsafe-tick { 0%, 4% { stroke-dashoffset: 0; } 8%, 39% { stroke-dashoffset: 1; opacity: 0; } 39.1% { opacity: 1; } 46%, 100% { stroke-dashoffset: 0; } }
+@keyframes vsafe-spark { 0%, 38% { opacity: 0; transform: scale(.8); } 42%, 48% { opacity: 1; } 56%, 100% { opacity: 0; transform: scale(1.12); } }
+@keyframes vsafe-feed { 0% { transform: translateY(-70px); opacity: 0; } 12%, 30% { transform: none; opacity: 1; } 88% { transform: translateY(66px); opacity: 1; } 89%, 100% { transform: translateY(66px); opacity: 0; } }
+@keyframes vsafe-strip { from { transform: translateY(-30px); } to { transform: translateY(80px); } }
+@keyframes vsafe-lamp { 50% { fill: #e39a2d; } }
+
+/* Terms: a handshake at the desk, and one more tick on the board */
+.vdeal { --t: 27s; --n: 3; --o: calc(var(--t) / 3); --go: calc(var(--t) * -.6); --s: 43cqw; }
+.vdeal__desk { left: calc(var(--s) + var(--h) * .059); width: calc(var(--h) * .618); }
+.vdeal__board { left: calc(var(--s) + var(--h) * .8); width: calc(var(--h) * .464); }
+.vdeal__till { left: calc(var(--s) + var(--h) * 1.85); width: calc(var(--h) * .742); }
+.vdeal__yes { left: calc(var(--s) + var(--h) * .01); width: calc(var(--h) * .24); margin-bottom: calc(var(--h) * .72); opacity: 0; transform-origin: 40% 100%; animation: vdeal-yes var(--o) cubic-bezier(.3, 1.5, .5, 1) var(--go) infinite; }
+.vdeal__idle { animation: vdeal-idle var(--o) step-end var(--go) infinite; } .vdeal__shake { opacity: 0; animation: vdeal-shake var(--o) step-end var(--go) infinite; }
+.vdeal__desk :is(.fs-thigh, .fs-shin, .fs-arm), .vdeal__till :is(.fs-thigh, .fs-shin, .fs-arm), .vsafe__shred :is(.fs-thigh, .fs-shin, .fs-arm) { animation: none; }
+:is(.vdeal__desk, .vdeal__till, .vsafe__shred) .fs-bob { animation-duration: 1.6s; }
+.vdeal :is(.vdeal__shake, .is-still) .fs-reach { animation: vdeal-hand .42s ease-in-out infinite alternate; }
+.vdeal__tick { stroke-dasharray: 1; animation: vdeal-tick-1 var(--t) ease-out var(--go) infinite; } .vdeal__tick.is-2 { animation-name: vdeal-tick-2; } .vdeal__tick.is-3 { animation-name: vdeal-tick-3; }
+.vdeal__coin { animation: vdeal-coin 2.6s ease-in-out infinite; }
+@keyframes vdeal-idle { 0% { opacity: 0; } 30%, 100% { opacity: 1; } }
+@keyframes vdeal-shake { 0% { opacity: 1; } 30%, 100% { opacity: 0; } }
+@keyframes vdeal-hand { from { transform: rotate(-5deg); } to { transform: rotate(7deg); } }
+@keyframes vdeal-yes { 0%, 8% { opacity: 0; transform: scale(.2); } 13%, 34% { opacity: 1; transform: none; } 38%, 100% { opacity: 0; transform: scale(.7); } }
+@keyframes vdeal-tick-1 { 0%, 4% { stroke-dashoffset: 1; opacity: 0; } 4.1% { opacity: 1; } 7%, 96% { stroke-dashoffset: 0; opacity: 1; } 98%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes vdeal-tick-2 { 0%, 37% { stroke-dashoffset: 1; opacity: 0; } 37.1% { opacity: 1; } 40%, 96% { stroke-dashoffset: 0; opacity: 1; } 98%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes vdeal-tick-3 { 0%, 70% { stroke-dashoffset: 1; opacity: 0; } 70.1% { opacity: 1; } 73%, 96% { stroke-dashoffset: 0; opacity: 1; } 98%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes vdeal-coin { 0%, 8% { transform: translateX(-22px); opacity: 0; } 16% { opacity: 1; } 48% { transform: translate(18px, -14px); opacity: 1; } 78%, 100% { transform: translate(92px, 60px); opacity: 0; } }
+@media (max-width: 767px) {
+  .vsafe, .vdeal { --shop: calc(var(--h) * 1.4); --at: 6px; }
+  /* three guests, so nobody is in front of the lockers for long */
+  .vsafe { --t: 24s; --n: 3; --o: calc(var(--t) / 3); --s: calc(var(--h) * 1.62); }
+  .vsafe__one:nth-last-child(-n + 2) { display: none; }
+  .vsafe :is(.vsafe__door, .vsafe__bar, .vsafe__lock, .vsafe__tick, .vsafe__sparks) { animation-delay: calc(var(--t) * -.6); }
+  .vsafe__door { animation-name: vsafe-door-3; } .vsafe__bar { animation-name: vsafe-bar-3; } .vsafe__lock { animation-name: vsafe-snap-3; } .vsafe__tick { animation-name: vsafe-tick-3; } .vsafe__sparks { animation-name: vsafe-spark-3; }
+  .vdeal { --t: 22s; --s: calc(var(--h) * 1.6); }
+  :is(.vsafe, .vdeal) .fs-tree { display: none; }
+  .vsafe__shred { left: auto; right: 6px; } .vdeal__till { left: auto; right: 5px; width: calc(var(--h) * .6); }
+  .vdeal__board { width: calc(var(--h) * .4); left: calc(var(--s) + var(--h) * .68); }
+}
+
+/* less motion: everyone stands where they can be seen */
+@media (prefers-reduced-motion: reduce) {
+  .fscene * { animation: none !important; }
+  .vhouse__bit { opacity: 0; } .vhouse__bubbles circle { opacity: 1; }
+  .vride__who { opacity: 0; }
+  .vride__out { opacity: 1; transform: translateX(calc(var(--at) + var(--shop) * .5)); }
+  .vride__by { transform: translateX(calc(var(--at) - var(--l) + var(--h) * .04)); }
+  .vride__by:nth-last-child(-n + 2) { display: none; }
+  .vwed__after { opacity: 1; transform: translate(calc(var(--v) - var(--w) / 2), calc(var(--hall) * -.09)); }
+  .vwed__world { transform: translateX(calc(var(--pan) * -1)); }
+  .vwed__car { transform: translateX(var(--c1)); } .vwed__still { opacity: 1; } .vwed__going { opacity: 0; }
+  .vrun__look:has(~ .vrun__look ~ .vrun__look), .vrun__beat { opacity: 1; }
+  .vrun__look, .vrun__page { opacity: 0; } .vrun__beat.is-other { opacity: 0; }
+  .vyears__one { transform: translateX(calc(var(--m) / 2 + var(--i) * (50cqw - var(--m) / 2) * .667 - var(--w) / 2)); }
+  .vyears__one ~ .vyears__one ~ .vyears__one ~ .vyears__one, .vyears__puff { display: none; }
+  .vyears__age { opacity: 0; }
+  .vyears__one:nth-last-child(5) .is-1, .vyears__one:nth-last-child(4) .is-2, .vyears__one:nth-last-child(3) .is-3 { opacity: 1; }
+  :is(.vsafe__one, .vdeal__one) { transform: translateX(calc(var(--s) - var(--w) + var(--h) * .17)); }
+  :is(.vsafe__one, .vdeal__one) .is-with, :is(.vsafe__one, .vdeal__one):not(:nth-last-child(1 of .fs-walker)), .vsafe__feed { opacity: 0; }
+  :is(.vsafe__one, .vdeal__one) .is-still, .vdeal__shake, .vdeal__yes { opacity: 1; } .vdeal__idle { opacity: 0; }
+}

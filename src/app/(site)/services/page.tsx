@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { ServiceRooms } from '@/components/site/scenes/service-rooms';
 import { PriceList } from '@/components/site/price-list';
 import { getPublicSite } from '@/lib/public-site';
 import { t } from '@/lib/i18n/translations';
@@ -9,15 +10,15 @@ export const metadata: Metadata = {
 };
 
 export default async function ServicesPage() {
-  const { services, categories, locale, contact } = await getPublicSite();
-  return (
+  const { services, categories, locale } = await getPublicSite();
+  return <>
     <div className="vpage home-wrap">
       <header className="vpage__head vpage__head--split">
         <h1>{t('Services and prices', locale)}</h1>
-        <p>{t('Add up your visit and book it online, or just walk in. Pay at the salon afterwards.', locale)}</p>
+        <p>{t('Add up your visit and book it online, or just walk in. Your stylist confirms the price before starting, and you pay afterwards.', locale)}</p>
       </header>
-      <PriceList services={services} categories={categories} phone={contact.phonePrimary} locale={locale} />
-      <p className="vpage__fine">{t('Prices in LKR. Your stylist will confirm the final quote before starting.', locale)}</p>
+      <PriceList services={services} categories={categories} locale={locale} />
     </div>
-  );
+    <ServiceRooms />
+  </>;
 }

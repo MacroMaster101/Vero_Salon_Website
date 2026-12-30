@@ -2,6 +2,7 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getUser } from '@/lib/supabase/auth';
 import { getMyBookings } from '@/lib/queries';
+import { claimGuestBookings } from '@/lib/account/claim-bookings';
 import { toUtcInstant } from '@/lib/time';
 import { canModifyBooking } from '@/lib/account/booking-rules';
 import { getAvailability } from '@/app/book/actions';
@@ -22,16 +23,36 @@ export type MyBookingRow = {
   service_id: string;
   service_ids: string[] | null;
   stylist_id: string | null;
+  /** what they booked and with whom, by name */
+  services: string[];
+  stylist: string | null;
+  minutes: number;
+  /** the stars they gave this visit, once they have */
+  rated: number | null;
 };
 
 // The signed-in caller's booking history, for the bookings popup.
 export async function listMyBookings(): Promise<{ ok: true; bookings: MyBookingRow[] } | Err> {
   const user = await getUser();
   if (!user) return { ok: false, message: 'Please sign in.' };
+  await claimGuestBookings(user);
   const bookings = await getMyBookings(user.id, user.email ?? null);
+  const picked = (b: (typeof bookings)[number]) => (b.service_ids?.length ? b.service_ids : [b.service_id]);
+  // Names of services and stylists that are hidden by now still belong on an old booking.
+  const admin = createAdminClient();
+  const [{ data: services }, { data: stylists }, { data: ratings }] = bookings.length ? await Promise.all([
+    admin.from('services').select('id, name').in('id', [...new Set(bookings.flatMap(picked))]),
+    admin.from('stylists').select('id, name').in('id', [...new Set(bookings.flatMap((b) => b.stylist_id ?? []))]),
+    admin.from('stylist_reviews').select('booking_id, rating').in('booking_id', bookings.map((b) => b.id)),
+  ]) : [{ data: [] }, { data: [] }, { data: [] }];
+  const named = (rows: { id: string; name: string }[] | null, id: string | null) => rows?.find((r) => r.id === id)?.name ?? null;
   return {
     ok: true,
     bookings: bookings.map((b) => ({
+      services: picked(b).flatMap((id) => named(services, id) ?? []),
+      stylist: named(stylists, b.stylist_id),
+      rated: ratings?.find((r) => r.booking_id === b.id)?.rating ?? null,
+      minutes: Math.round((Date.parse(b.ends_at) - Date.parse(b.starts_at)) / 60_000),
       id: b.id, reference: b.reference, starts_at: b.starts_at, status: b.status,
       service_id: b.service_id, service_ids: b.service_ids, stylist_id: b.stylist_id,
     })),
@@ -113,7 +134,7 @@ export async function rescheduleMyBooking(
   // The new time must be a currently-open slot for the same stylist — this
   // reuses all of getAvailability's guards (business hours, busy intervals,
   // past-time filtering). The DB EXCLUDE constraint is the final race guard.
-  const { slots } = await getAvailability({ serviceIds, stylistId: booking.stylist_id, date });
+  const { slots } = await getAvailability({ serviceIds, stylistId: booking.stylist_id, date, moving: bookingId });
   if (!slots.includes(time)) {
     return { ok: false, message: 'That time isn’t available — pick another slot.' };
   }

@@ -1,4 +1,6 @@
 'use server';
+import { LIMITS, isRealDate, salonToday } from '@/lib/admin/form-limits';
+import { saveProblem } from '@/lib/admin/save-problem';
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { requireRole } from '@/lib/supabase/auth';
@@ -39,7 +41,7 @@ export async function syncHolidays(formData: FormData): Promise<{ error: string 
   const sb = await createClient();
   // Upsert by primary key (date); re-running is safe and refreshes names.
   const { error } = await sb.from('holidays').upsert(rows, { onConflict: 'date' });
-  if (error) return { error: error.message };
+  if (error) return { error: saveProblem(error) };
 
   revalidatePath(PATH);
   return { ok: true, count: rows.length };
@@ -50,7 +52,9 @@ export async function addManualHoliday(formData: FormData): Promise<{ error: str
   await requireRole(['receptionist', 'owner'], PATH);
   const date = String(formData.get('date') ?? '');
   const name = String(formData.get('name') ?? '').trim();
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { error: 'Pick a valid date.' };
+  if (!isRealDate(date)) return { error: 'Pick a valid date.' };
+  if (date < salonToday()) return { error: 'That day has passed. Pick today or later.' };
+  if (name.length > LIMITS.closure) return { error: 'That name is too long' };
   if (name.length < 2) return { error: 'Enter a name for the holiday.' };
 
   const sb = await createClient();
@@ -58,7 +62,7 @@ export async function addManualHoliday(formData: FormData): Promise<{ error: str
     { date, name, source: 'manual', is_closed: true, updated_at: new Date().toISOString() },
     { onConflict: 'date' },
   );
-  if (error) return { error: error.message };
+  if (error) return { error: saveProblem(error) };
   revalidatePath(PATH);
   return { ok: true };
 }
@@ -69,7 +73,7 @@ export async function deleteHoliday(formData: FormData): Promise<{ error: string
   if (!date) return { error: 'Missing holiday date' };
   const sb = await createClient();
   const { error } = await sb.from('holidays').delete().eq('date', date);
-  if (error) return { error: error.message };
+  if (error) return { error: saveProblem(error) };
   revalidatePath(PATH);
   return { ok: true };
 }

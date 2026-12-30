@@ -228,9 +228,6 @@
 @media (max-width: 767px) {
   .home.home--studio { --sec-gap: 80px; }
 }
-@media (min-width: 1921px) {
-  .home.home--studio { --sec-gap: calc(var(--u) * 184); }
-}
 /* the hero portrait used to stand on the grey story band; with one page
    colour its grey backdrop would end on a hard edge, so it fades out instead */
 @media (min-width: 1024px) {
@@ -325,12 +322,6 @@
    heading, and none of the older per-block paddings stacking on top */
 /* help boxes: a clear block of room above, no opener of their own */
 /* visit page: each salon gets its own opener and room */
-
-@media (min-width: 1921px) {
-  .home .section-mark__title { font-size: calc(var(--u) * 21); }
-  .home .section-mark__detail { font-size: calc(var(--u) * 14); }
-  .home .section-mark__icon { width: calc(var(--u) * 42); height: calc(var(--u) * 42); }
-}
 
 /* phones and tablets (stacked hero): label → headline → photo → description
    → buttons. The text block is unwrapped (display: contents) so the photo can
@@ -665,12 +656,11 @@
   :lang(si) .home.home--studio #visit .salon-visit-details { margin-top: 8px; padding-block: 8px; }
 }
 
-/* the shortest phones (iPhone SE size, ≤700px tall): the hero label, the
+/* the shortest phones (iPhone SE size, ≤700px tall): the
    how-it-works note, the service photos and the map step aside (Get
    directions still opens the map), and the lookbook photo is a little shorter */
 @media (max-width: 767px) and (max-height: 700px) {
-  .home.home--studio .home-hero__grid > .studio-hero-copy > .home-eyebrow, #how .how__note { display: none; }
-  .home.home--studio .home-hero__grid > .studio-hero-copy > .home-hero__display { margin-top: 16px; }
+  #how .how__note { display: none; }
   .home.home--studio #looks .salon-look-tile--feature .salon-look-tile__image { height: 150px; }
 }
 @media (max-width: 767px) and (max-height: 660px) {
@@ -678,6 +668,13 @@
   #how .how-step__media { height: 96px; }
   .home.home--studio #looks .salon-look-tile--feature .salon-look-tile__image { height: 128px; }
   .home.home--studio .section-mark { margin-bottom: 10px; }
+}
+/* narrow phones: the label stays on one line, the two buttons side by side */
+@media (max-width: 359px) {
+  .home.home--studio .home-hero__grid > .studio-hero-copy > .home-eyebrow { padding-inline: 11px; gap: 6px; font-size: 11px; letter-spacing: 0; }
+  .home.home--studio .home-hero__grid > .studio-hero-copy > .home-hero__actions { flex-wrap: nowrap; gap: 8px; }
+  .home.home--studio .home-hero__grid > .studio-hero-copy > .home-hero__actions > * { padding-inline: 14px; white-space: nowrap; }
+  :lang(si) .home.home--studio .home-hero__grid > .studio-hero-copy > .home-hero__actions > * { flex: 1 1 0; padding-inline: 10px; white-space: normal; text-align: center; line-height: 1.25; }
 }
 /* Sinhala on the shortest phones: the small line beside each section label
    wraps to two or three lines, so it steps aside, with the lookbook blurb
@@ -752,29 +749,6 @@
    address / phone labels and a smaller gap between the two salons. */
 
 
-/* ── 27. legal pages: key points up top, an icon per section, card sections ── */
-.legal-highlights { list-style: none; margin: 22px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
-.legal-highlights li {
-  display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px;
-  background: color-mix(in srgb, var(--accent) 10%, var(--bg)); color: var(--fg); font-size: var(--text-small, 13px); font-weight: 500;
-}
-.legal-highlights svg { color: var(--accent-text); }
-.legal-h { display: flex; align-items: center; gap: 14px; }
-.legal-h__icon {
-  flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px;
-  background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent-text);
-}
-.legal-section { padding: clamp(22px, 2.4vw, 34px); border-radius: 18px; background: var(--bg-2); transition: transform .3s cubic-bezier(.2,.7,.2,1); }
-.legal-section + .legal-section { margin-top: 14px; padding-top: clamp(22px, 2.4vw, 34px); border-top: 0; }
-.legal-section:target { outline: 2px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: 2px; }
-.legal-section .legal-prose { max-width: 70ch; }
-.legal-index__n { min-width: 22px; }
-@media (max-width: 767px) {
-  .legal-h { gap: 10px; }
-  .legal-h__icon { width: 36px; height: 36px; border-radius: 10px; }
-  .legal-section { padding: 20px; }
-}
-
 /* ── 28. sign-up: terms agreement ── */
 .auth__agree {
   display: flex; align-items: flex-start; gap: 10px; margin: 4px 0 16px; cursor: pointer;
@@ -821,44 +795,6 @@
 
 
 /* the filter pills already show each count, so the text count stays for screen readers only */
-
-/* ── 30. legal pages: animated icon art in the banner's right side ── */
-.legal-banner__grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(24px, 4vw, 80px); }
-.legal-art { --r: clamp(110px, 10vw, 165px); position: relative; width: calc(var(--r) * 2); aspect-ratio: 1; display: grid; place-items: center; margin-right: 22px; }
-.legal-art__ring {
-  position: absolute; inset: 0; border-radius: 50%;
-  border: 1px dashed color-mix(in srgb, var(--accent) 50%, transparent); animation: legal-spin 50s linear infinite;
-}
-.legal-art__ring--inner { inset: 24%; border-style: solid; border-color: color-mix(in srgb, var(--fg) 12%, transparent); animation-duration: 30s; animation-direction: reverse; }
-.legal-art__glow {
-  position: absolute; inset: 26%; border-radius: 50%; filter: blur(22px);
-  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 55%, transparent), transparent 70%);
-  animation: legal-pulse 4.5s ease-in-out infinite;
-}
-.legal-art__core {
-  position: relative; z-index: 1; display: grid; place-items: center; width: 34%; aspect-ratio: 1; border-radius: 30%;
-  background: linear-gradient(145deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #000)); color: #fff;
-  box-shadow: 0 22px 50px -18px color-mix(in srgb, var(--accent) 80%, transparent);
-  animation: legal-float 6s ease-in-out infinite;
-}
-.legal-art__orbit { position: absolute; inset: 0; animation: legal-spin 50s linear infinite; }
-.legal-art__chip { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: rotate(var(--a)) translateY(calc(var(--r) * -1)); }
-.legal-art__chip > span {
-  position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center;
-  background: var(--bg); border: 1px solid var(--line); color: var(--accent-text); transform: rotate(calc(var(--a) * -1));
-  box-shadow: 0 10px 24px -12px rgba(0,0,0,.5);
-}
-.legal-art__chip svg { animation: legal-spin 50s linear infinite reverse; }
-@keyframes legal-spin { to { transform: rotate(360deg); } }
-@keyframes legal-pulse { 50% { opacity: .55; transform: scale(.88); } }
-@keyframes legal-float { 50% { transform: translateY(-8px); } }
-@media (max-width: 767px) {
-  .legal-banner__grid { grid-template-columns: 1fr; }
-  .legal-art { display: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .legal-art__ring, .legal-art__glow, .legal-art__core, .legal-art__orbit, .legal-art__chip svg { animation: none; }
-}
 
 /* ── 31. inner-page headers: text left, photo collage right ── */
 @keyframes vero-head-in { from { opacity: 0; transform: translateY(18px) scale(.97); } }

@@ -1,0 +1,135 @@
+/* ── A corner of the salon under the visit card (components/booking/salon-corner.tsx) ── */
+.vsc, .vsc-pals, .vsc-people { display: none; }
+.vbk__side { display: contents; }
+.vsc, .vsc-pals, .vbk__top, .vbk__visit.is-open {
+  --wall: #fdeeea; --floor: #ead8cb; --wood: #b98d63; --frame: #2f2a2a; --mirror: #dcecf2; --cape: #fffaf3; --jar: #f2dcc0; --steel: #77787f; --pot: #c9a07c;
+}
+[data-theme="dark"] :is(.vsc, .vsc-pals, .vbk__top, .vbk__visit.is-open) { --wall: #221a20; --floor: #3a2e2f; --wood: #86633f; --frame: #0d0a0b; --mirror: #4b5a66; --cape: #efe6da; --jar: #d9bf9d; --steel: #c9cbd2; --pot: #8a6a50; }
+
+@media (min-width: 900px) {
+  .vbook .vbk__side { grid-area: visit; min-height: 0; display: flex; flex-direction: column; }
+  /* the picture gives up its height first, and goes when there is too little for it */
+  .vbook .vbk__side > .vbk__visit { flex: 0 1 auto; align-self: stretch; max-height: none; }
+  .vsc { --side: 36px; --pic: 188px; flex: 0 1000 var(--pic); min-height: 0; display: block; margin: 16px var(--side) 16px 0; container: corner / size; }
+}
+/* same edge as the card above it */
+@media (min-width: 1200px) { .vsc { --side: 56px; --pic: 202px; } }
+@media (min-width: 1200px) and (max-width: 1399px) { .vsc { --side: 40px; --pic: 186px; } }
+@media (max-width: 1023px) { .vsc { --side: 24px; --pic: 160px; } }
+/* how to pay, right under the picture; the help button and its bubble have the strip below to themselves */
+.vbook .vbk__side > .vbk__note { display: none; }
+@media (min-width: 900px) {
+  .vbook .vbk__side > .vbk__note { flex: none; display: grid; gap: 5px; margin: 0 0 88px; padding-left: 4px; }
+  .vbook .vbk__visit .vbk__note { display: none; }
+}
+@media (min-width: 900px) and (max-width: 1023px) { .vbook .vbk__side > .vbk__note { font-size: 12.5px; } }
+/* phones: the summary is a ticket, as tall as what is on it; the button is on the stub */
+.vbk__hello { display: none; }
+@media (max-width: 899px) {
+  .vbook .vbk__visit.is-open {
+    --edge: 12px; --hole: 11px; --top: 124px; --head: 80px; --paper: var(--bg);
+    inset: auto var(--edge) calc(var(--edge) + env(safe-area-inset-bottom)) auto; width: min(400px, 100vw - var(--edge) * 2); max-height: calc(100dvh - var(--edge) * 2 - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    border-radius: 0; background: none !important; box-shadow: none; overflow: visible;
+    & .vbk__lines { flex: 0 1 auto; padding: 24px 20px 18px; border-radius: 28px 28px 0 0; background: linear-gradient(var(--wall) calc(100% - 12px), var(--floor) 0) 0 0 / 100% var(--top) no-repeat var(--paper);
+      mask: radial-gradient(circle var(--hole) at 0 100%, #0000 96%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle var(--hole) at 100% 100%, #0000 96%, #000) 100% 0 / 51% 100% no-repeat; }
+    & .vbk__visit-top { min-height: 30px; }
+    & .vbk__visit-top h3 { font-size: 23px; }
+    & .vbk__visit-top .vbk__shut-panel { position: absolute; top: 14px; right: 14px; z-index: 2; margin: 0; background: var(--paper); }
+    /* "Clear all" is under the title */
+    & .vbk__visit-top button:not(.vbk__shut-panel) { position: absolute; top: 76px; left: 12px; margin: 0; min-height: 32px; padding-inline: 8px; color: var(--accent-text); }
+    & .vbk__hello { position: absolute; top: 12px; right: 70px; display: block; height: calc(var(--top) - 17px); pointer-events: none; & svg { display: block; height: 100%; width: auto; } }
+    /* when and with whom, then the services; a long list scrolls by itself */
+    & .vbk__lines dl { order: 1; display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; column-gap: 14px; margin: calc(var(--top) + 14px - var(--head)) 0 0; padding: 12px; border: 0; border-radius: 20px; background: var(--bg-2); }
+    & .vbk__lines dl .vbk__date { grid-row: 1 / 3; align-self: center; }
+    & .vbk__lines dl > div { display: block; padding: 0; line-height: 1.45; }
+    & .vbk__lines dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    & .vbk__lines dd { text-align: left; }
+    & .vbk__lines dl > div + div dd { color: var(--fg-2); font-weight: 400; }
+    & .vbk__lines > :is(ul, .vbk__hint) { order: 2; margin-top: calc(var(--top) + 14px - var(--head)); }
+    & .vbk__lines > ul { flex: 0 1 auto; min-height: 76px; margin-bottom: -18px; padding-bottom: 18px; overflow-y: auto; mask: linear-gradient(#000 calc(100% - 26px), #0000); } /* fades where more services follow */
+    & .vbk__lines:has(dl) > :is(ul, .vbk__hint) { margin-top: 16px; }
+    & .vbk__pay { position: relative; padding: 0 20px 20px; border-radius: 0 0 28px 28px; background: var(--paper);
+      mask: radial-gradient(circle var(--hole) at 0 0, #0000 96%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle var(--hole) at 100% 0, #0000 96%, #000) 100% 0 / 51% 100% no-repeat; }
+    & .vbk__pay::before { content: ""; position: absolute; top: 0; left: calc(var(--hole) + 7px); right: calc(var(--hole) + 7px); border-top: 2px dashed color-mix(in srgb, var(--fg) 20%, transparent); }
+    & .vbk__msg { margin-top: 16px; }
+    & .vbk__pay:not(:has(.vbk__total)) { padding-top: 20px; }
+    & .vbk__total { padding-block: 18px 12px; border: 0; }
+  }
+  [data-theme="dark"] .vbook .vbk__visit.is-open { --paper: #191919; & .vbk__lines dl { background: #242424; } }
+}
+/* sideways and very small phones: room for the services first */
+@media (max-width: 899px) and (max-height: 480px) {
+  .vbook .vbk__visit.is-open { --top: 60px; --head: 46px; & .vbk__lines { padding-top: 16px; } & .vbk__place { display: none; } & .vbk__lines dl .vbk__date { height: 46px; } & .vbk__lines dl { padding-block: 8px; } & .vbk__hello { display: none; } & .vbk__visit-top button:not(.vbk__shut-panel) { top: 16px; left: auto; right: 66px; } }
+}
+@media (max-width: 899px) and (max-height: 600px) { .vbook .vbk__visit.is-open .vbk__note { display: none; } }
+/* always as wide as the card, above the help button */
+@container corner (max-height: 84px) { .vsc__room { display: none; } }
+.vsc__room { height: 100%; border-radius: 26px; overflow: hidden; background: linear-gradient(var(--wall) 88.8%, var(--floor) 0); }
+.vsc__room svg { display: block; width: 100%; height: 100%; }
+/* shorter screens: only the services scroll, never the card around them */
+@media (min-width: 900px) and (max-height: 940px) {
+  .vbook .vbk__side .vbk__visit {
+    & .vbk__lines { padding-block: 20px 10px; }
+    & .vbk__total { padding-block: 13px; }
+    & .vbk__pay { padding-bottom: 20px; }
+    &:is(.is-many, :has(dl)) .vbk__place { display: none; }
+    & .vbk__photo { aspect-ratio: 5 / 2; }
+  }
+}
+
+/* a stylist, the pole and the trolley, under the categories */
+@media (min-width: 1200px) and (min-height: 840px) {
+  .vbook .vbk__cats { grid-area: 1 / 1; align-self: start; }
+  .vsc-pals { grid-area: 1 / 1; align-self: end; display: block; width: 190px; margin-bottom: 22px; pointer-events: none; }
+  .vsc-pals svg { display: block; width: 100%; overflow: visible; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vsc__room { animation: vsc-in .5s ease-out; }
+  .vsc-blink { animation: vsc-blink 4.6s infinite; transform-box: fill-box; transform-origin: center; }
+  .vsc-glow { animation: vsc-glow 4s ease-in-out infinite alternate; }
+  .vsc-lean { animation: vsc-lean 3.2s ease-in-out infinite alternate; transform-origin: 231px 188px; }
+  .vsc-cut { animation: vsc-cut 1.6s ease-in-out infinite alternate; transform-origin: 216px 92px; }
+  .vsc-blade { animation: vsc-snip .4s ease-in-out infinite alternate; }
+  .vsc-blade.is-low { animation-name: vsc-snip-low; }
+  .vsc-hair { animation: vsc-fall 2.7s ease-in infinite both; }
+  .vsc-hair.is-1 { animation-delay: .9s; } .vsc-hair.is-2 { animation-delay: 1.8s; }
+  .vsc-breathe { animation: vsc-breathe 2.4s ease-in-out infinite alternate; }
+  .vsc-tail { animation: vsc-tail 5s ease-in-out infinite; transform-origin: 18px -3px; }
+  .vsc-sway { animation: vsc-sway 3.6s ease-in-out infinite alternate; }
+  .vsc-minute { animation: vsc-round 12s linear infinite; }
+  .vsc-hour { animation: vsc-round 144s linear infinite; }
+  .vsc-nod { animation: vsc-nod 2.6s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+  .vsc-page { animation: vsc-page 5s ease-in-out infinite; transform-origin: 105px 140px; }
+  .vsc-kick { animation: vsc-kick .9s ease-in-out infinite alternate; transform-origin: 182px 156px; }
+  .vsc-kick.is-other { animation-delay: -.9s; transform-origin: 196px 156px; }
+  .vsc-wave { animation: vsc-wave .7s ease-in-out infinite alternate; transform-origin: 0 0; }
+  .vsc-write { animation: vsc-write .5s ease-in-out infinite alternate; }
+  .vsc-ring { animation: vsc-ring 4s ease-in-out infinite; transform-origin: 0 0; }
+  .vsc-ding { animation: vsc-ding 4s ease-out infinite; }
+  .vsc-booked { animation: vsc-booked 4s ease-out infinite; transform-origin: 255px 113px; }
+  .vsc-pole { animation: vsc-pole 2.4s linear infinite; }
+  .vsc-hello { animation: vsc-hello .8s ease-in-out infinite alternate; transform-origin: 0 0; }
+}
+@keyframes vsc-in { from { opacity: 0; } }
+@keyframes vsc-blink { 0%, 95%, 100% { transform: none; } 97.5% { transform: scaleY(.1); } }
+@keyframes vsc-glow { from { opacity: .7; } }
+@keyframes vsc-lean { to { transform: rotate(-2deg); } }
+@keyframes vsc-cut { to { transform: rotate(7deg) translateX(-3px); } }
+@keyframes vsc-snip { from { transform: rotate(14deg); } to { transform: rotate(-4deg); } }
+@keyframes vsc-snip-low { from { transform: rotate(-14deg); } to { transform: rotate(4deg); } }
+@keyframes vsc-fall { 0% { opacity: 0; transform: none; } 12% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(6px, 104px) rotate(35deg); } }
+@keyframes vsc-breathe { to { transform: scaleY(1.07); } }
+@keyframes vsc-tail { 0%, 60%, 100% { transform: none; } 75% { transform: rotate(-24deg); } 88% { transform: rotate(8deg); } }
+@keyframes vsc-sway { from { transform: rotate(-2deg); } to { transform: rotate(3deg); } }
+@keyframes vsc-round { to { transform: rotate(360deg); } }
+@keyframes vsc-nod { from { transform: rotate(-2.5deg); } to { transform: rotate(3.5deg); } }
+@keyframes vsc-page { 0%, 70%, 100% { transform: none; } 82% { transform: scaleX(.1) skewY(-12deg); } }
+@keyframes vsc-kick { from { transform: rotate(-16deg); } to { transform: rotate(20deg); } }
+@keyframes vsc-wave { from { transform: rotate(-10deg); } to { transform: rotate(18deg); } }
+@keyframes vsc-write { to { transform: translate(4px, 1px); } }
+@keyframes vsc-ring { 0%, 20%, 45%, 100% { transform: rotate(-9deg); } 30% { transform: rotate(5deg); } }
+@keyframes vsc-ding { 0%, 29% { opacity: 0; } 32% { opacity: 1; } 55%, 100% { opacity: 0; } }
+@keyframes vsc-booked { 0%, 38% { transform: scale(0); } 46% { transform: scale(1.18); } 52%, 94% { transform: none; } 100% { transform: scale(0); } }
+@keyframes vsc-pole { from { transform: none; } to { transform: translateY(-40px); } }
+@keyframes vsc-hello { from { transform: rotate(8deg); } to { transform: rotate(-14deg); } }

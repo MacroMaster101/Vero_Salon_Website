@@ -1,7 +1,6 @@
 import { redirect } from 'next/navigation';
 
-// The staff "Public card" page was retired: stylist cards are managed by the
-// owner/admin (Team / Stylists), and personal profile edits live on the site.
+// Old address of the staff member's public card.
 export default function StaffAccountPage() {
-  redirect('/staff');
+  redirect('/staff/card');
 }

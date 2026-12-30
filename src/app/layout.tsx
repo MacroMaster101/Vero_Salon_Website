@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from 'next';
-import Script from 'next/script';
 import { cookies } from 'next/headers';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { Analytics } from '@vercel/analytics/next';
 import { geist, manrope, sinhala } from '@/lib/fonts';
 import { env } from '@/lib/env';
 import { LocaleProvider } from '@/lib/i18n/locale-context';
+import { SplashIntro } from '@/components/site/splash';
 import { ViewAsBar } from '@/components/dev/view-as-bar';
 import './globals.css';
 import './redesign.css';
@@ -33,12 +33,37 @@ import './reviews-section.css';
 import './faq-section.css';
 import './visit-section.css';
 import './footer.css';
+import './splash.css';
+import './skeleton.css';
 import './nav.css';
 import './pages.css';
+import './story-page.css';
+import './team-page.css';
+import './reviews-page.css';
+import './visit-page.css';
+import './legal-pages.css';
+import './footer-scenes.css';
+import './price-list.css';
+import './salon-choice.css';
+import './look-wall.css';
 import './auth.css';
+import './account.css';
+import './booking.css';
+import './off-time.css';
+import './salon-street.css';
+import './booking-phone.css';
+import './booking-ticket.css';
+import './salon-corner.css';
+import './category-scenes.css';
+import './tablet.css';
+import './big-screens.css';
 
 // Runs before paint to set data-theme and avoid a flash (vero-theme key).
 const themeScript = `(function(){try{var t=localStorage.getItem('vero-theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();`;
+
+// Also before paint: the home splash is for opening the site or refreshing at the top.
+// A refresh further down, Back/Forward or a link to a section goes straight to the page.
+const splashScript = `(function(){try{var n=performance.getEntriesByType('navigation')[0],k=n&&n.type,y=+sessionStorage.getItem('vero-y')||0;if(location.hash||/[?&]account=/.test(location.search)||k==='back_forward'||(k==='reload'&&y>innerHeight/2)){document.documentElement.setAttribute('data-splash','off');}addEventListener('pagehide',function(){try{sessionStorage.setItem('vero-y',scrollY);}catch(e){}});}catch(e){}})();`;
 
 const TITLE = 'Vero Salon — Online Hair & Beauty Booking · Pasyala';
 const DESCRIPTION =
@@ -70,7 +95,7 @@ const STRUCTURED_DATA = JSON.stringify({
   priceRange: '$$',
   potentialAction: {
     '@type': 'ReserveAction',
-    target: `${env.siteUrl}/#services`,
+    target: `${env.siteUrl}/book`,
     'result': { '@type': 'Reservation', name: 'Hair & Beauty Appointment' },
   },
 });
@@ -119,7 +144,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={locale} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
-        <Script id="vero-theme" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {/* A plain script, not next/script: that one waits for Next's own code, after the first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript + splashScript }} />
         {/* Schema.org structured data — tells Google this is a salon booking application */}
         <script
           type="application/ld+json"
@@ -127,6 +153,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         />
       </head>
       <body className={`${geist.variable} ${manrope.variable} ${sinhala.variable}`}>
+        <SplashIntro />
         <LocaleProvider locale={locale}>{children}</LocaleProvider>
         <ViewAsBar />
         <SpeedInsights />

@@ -1,9 +1,6 @@
-'use client';
-import { useLocale } from '@/lib/i18n/locale-context';
-import { t } from '@/lib/i18n/translations';
+import { PageSkeleton } from '@/components/site/page-skeleton';
 
-// The shared site layout stays interactive while the next page streams in.
+// Moving between pages: the header stays and the next page's outline shows.
 export default function Loading() {
-  const locale = useLocale();
-  return <div className="home-wrap salon-page-loading" role="status" aria-label={t('Loading',locale)}><span>{t('Loading',locale)}</span><div aria-hidden="true"><i /><i /><i /></div></div>;
+  return <PageSkeleton />;
 }

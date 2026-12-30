@@ -26,9 +26,28 @@ export function fitsHours(hours: DayHours, startMin: number, endMin: number): bo
   return !br || !overlaps(startMin, endMin, br);
 }
 
+/**
+ * Can a visit of this length start then? It has to finish before the off time,
+ * but the last one may start right up to closing and run on into the night, as
+ * long as it is over when the salon opens again.
+ */
+export function fitsVisit(hours: DayHours, startMin: number, durationMin: number): boolean {
+  if (hours.is_closed || startMin < hours.open_minute || startMin > hours.close_minute) return false;
+  const end = startMin + durationMin, br = breakInterval(hours);
+  return end <= 1440 + hours.open_minute && !(br && overlaps(startMin, end, br));
+}
+
 /** true when the salon is open at this minute of the day (not in the break) */
 export function isOpenAt(hours: DayHours, minute: number): boolean {
   return fitsHours(hours, minute, minute + 1);
+}
+
+/** The longest visit that can fit without a break, in minutes, on the longest day of the week. */
+export function longestSession(week: DayHours[]): number {
+  return Math.max(0, ...week.filter((d) => !d.is_closed).flatMap((d) => {
+    const br = breakInterval(d);
+    return br ? [br.startMin - d.open_minute, d.close_minute - br.endMin] : [d.close_minute - d.open_minute];
+  }));
 }
 
 export type ComputeArgs = {
@@ -44,15 +63,14 @@ function overlaps(aStart: number, aEnd: number, b: Interval): boolean {
   return aStart < b.endMin && b.startMin < aEnd;
 }
 
-// Returns open start times as 'HH:MM' (24h). Pure + deterministic.
+// Returns open start times as 'HH:MM' (24h; midnight at closing is '24:00'). Pure + deterministic.
 export function computeOpenSlots(args: ComputeArgs): string[] {
   const { hours, durationMin, stepMin, busy } = args;
   if (hours.is_closed) return [];
   const out: string[] = [];
-  const br = breakInterval(hours);
-  for (let start = hours.open_minute; start + durationMin <= hours.close_minute; start += stepMin) {
+  for (let start = hours.open_minute; start <= hours.close_minute; start += stepMin) {
     const end = start + durationMin;
-    if (br && overlaps(start, end, br)) continue;
+    if (!fitsVisit(hours, start, durationMin)) continue;
     if (busy.some((b) => overlaps(start, end, b))) continue;
     const h = Math.floor(start / 60), m = start % 60;
     out.push(`${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`);

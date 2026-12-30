@@ -118,17 +118,10 @@ a,button,input { -webkit-tap-highlight-color:transparent; }
 .home-cta .home-btn--light { color:var(--fg); border-color:var(--line); }
 
 /* Account and workplace surfaces share Vero's softer materials and readable type. */
-.home-modal__panel { border-radius:24px; }
-.home-modal__title { font-family:var(--font-display); font-size:25px; font-weight:500; letter-spacing:-.04em; }
-.home-modal .book__aside { border-radius:16px; box-shadow:none; }
-.home-modal .choice,.home-modal .choice--card,.home-modal .choice--card .choice__photo { border-radius:12px; }
-.home-modal .choice.sel { box-shadow:0 0 0 1px var(--accent); }
 .side,.oside { box-shadow:none; border-right:1px solid var(--line); }
 .side__brand,.oside__brand { font-family:var(--font-display); font-weight:600; letter-spacing:-.04em; }
 .side__nav a,.oside__nav a { border-radius:10px; }
-.acard,.stat-tile,.otile,.sd-card { border-radius:16px; box-shadow:none; }
-.legal-banner { background:var(--bg-2); }
-.legal-title { font-family:var(--font-display); font-style:normal; font-weight:500; letter-spacing:-.05em; }
+.acard,.stat-tile,.sd-card { border-radius:16px; box-shadow:none; }
 .home-reveal { opacity:1; transform:none; filter:none; }
 [data-theme="dark"] .home-btn--primary,[data-theme="dark"] .btn--primary { background:var(--grad-gold); }
 @media(prefers-reduced-motion:no-preference) {

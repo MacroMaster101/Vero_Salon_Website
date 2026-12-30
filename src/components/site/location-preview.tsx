@@ -3,10 +3,10 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import type { BusinessHour } from '@/lib/supabase/types';
 import { locationDirections, type SalonLocation } from '@/lib/salon-locations';
-import { useBooking } from '@/components/booking/booking-provider';
+import { bookHref, useBookingEnabled } from '@/components/booking/booking-provider';
 import { WhatsAppIcon } from '@/components/ui/brand-icons';
 import { Icon } from '@/components/ui/icon';
-import { whatsappNumber } from '@/components/home/whatsapp-fab';
+import { whatsappNumber } from '@/lib/whatsapp';
 import { holidayName } from '@/lib/i18n/holiday-name';
 import { t } from '@/lib/i18n/translations';
 import { isOpenAt } from '@/lib/availability';
@@ -37,9 +37,9 @@ function useSalonNow() {
   return now;
 }
 
-/** "6 AM": the hour without ":00" (and Sinhala midnight as "night 12"), to keep the hours compact. */
+/** "6 AM": the hour without ":00", to keep the hours compact. */
 function shortTime(minutes: number, locale: string) {
-  return minutesToLabel(minutes, locale).replace(':00', '').replace(/^මධ්\u200d?යම /, '');
+  return minutesToLabel(minutes, locale).replace(':00', '');
 }
 
 type Span = [from: number, to: number];
@@ -85,7 +85,7 @@ export function LocationPreview({ locations, locale, bookingHours, phoneOther, c
   closures?: { date: string; name: string }[]; mark?: boolean;
 }) {
   const now = useSalonNow();
-  const { openBooking, enabled: bookingEnabled } = useBooking();
+  const bookingEnabled = useBookingEnabled();
   const waText = encodeURIComponent(t("Hi Vero Salon, I'd like to book an appointment!", locale));
   const closedOn = new Map(closures.map((c) => [c.date, holidayName(c.name, locale)]));
   // the next 7 days from today (salon time); before mount, Monday to Sunday without dates
@@ -159,7 +159,7 @@ export function LocationPreview({ locations, locale, bookingHours, phoneOther, c
                     {/* both salons take walk-ins; Pasyala also books online */}
                     <div className="vsalon__tags">
                       <span className="vsalon__tag"><Icon name="people" size={13} />{t('Walk-ins welcome', locale)}</span>
-                      {canBook && <button type="button" className="vsalon__tag is-book" onClick={openBooking}><Icon name="calendar" size={13} />{t('Book online', locale)}<Icon name="chevron" size={12} /></button>}
+                      {canBook && <Link href={bookHref()} className="vsalon__tag is-book"><Icon name="calendar" size={13} />{t('Book online', locale)}<Icon name="chevron" size={12} /></Link>}
                     </div>
                   </div>
 

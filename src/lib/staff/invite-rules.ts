@@ -3,6 +3,7 @@
 // and shapes the hidden shell stylist card. Unit-tested in staff-invite-rules.test.ts.
 import type { Role } from '@/lib/auth/roles';
 import { canSetRole } from '@/lib/auth/role-rules';
+import type { StylistLocation } from '@/lib/supabase/types';
 import { slugify } from '@/lib/admin/service-schema';
 
 export type InviteTarget = { id: string; role: Role; stylist_id: string | null } | null;
@@ -42,7 +43,7 @@ export function uniqueSlug(base: string, taken: string[]): string {
 }
 
 /** Hidden, empty card created at invite time so staff land linked on day one. */
-export function shellCardFromEmail(email: string, takenSlugs: string[], maxSort: number) {
+export function shellCardFromEmail(email: string, takenSlugs: string[], maxSort: number, location: StylistLocation = 'pasyala') {
   const name = nameFromEmail(email);
   return {
     name,
@@ -52,5 +53,6 @@ export function shellCardFromEmail(email: string, takenSlugs: string[], maxSort:
     avatar_url: null,
     sort_order: maxSort + 1,
     is_active: false,
+    location,
   };
 }

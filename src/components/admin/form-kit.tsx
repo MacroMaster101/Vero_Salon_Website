@@ -74,7 +74,7 @@ export function SubmitButton({ pending, children = 'Save', pendingLabel = 'Savin
 export function FormStatus({ state, okLabel = 'Saved.' }: { state: undefined | { error: string } | { ok: true }; okLabel?: string }) {
   const tr = useT();
   if (!state) return null;
-  if ('error' in state) return <p className="astatus astatus--err">{state.error}</p>;
+  if ('error' in state) return <p className="astatus astatus--err">{tr(state.error)}</p>;
   return <p className="astatus astatus--ok">{tr(okLabel)}</p>;
 }
 
@@ -125,23 +125,23 @@ export function DeleteForm({ action, id, name = 'id', label = 'Delete', confirm,
         </button>
       )}
       {state && 'error' in state && (iconOnly
-        ? <ErrorToast key={String(pendingCount)} message={state.error} />
-        : <p className="astatus astatus--err">{state.error}</p>)}
+        ? <Toast key={String(pendingCount)} message={tr(state.error)} bad />
+        : <p className="astatus astatus--err">{tr(state.error)}</p>)}
     </form>
   );
 }
 
-/** Floating error for icon-only deletes, so a refusal doesn't reflow the card. */
-function ErrorToast({ message }: { message: string }) {
+/** Floating message for what has no form to show it in, so the cards stay put. */
+export function Toast({ message, bad = false }: { message: string; bad?: boolean }) {
   const [show, setShow] = useState(true);
   useEffect(() => {
-    const id = window.setTimeout(() => setShow(false), 5000);
+    const id = window.setTimeout(() => setShow(false), bad ? 5000 : 2200);
     return () => window.clearTimeout(id);
-  }, []);
+  }, [bad]);
   if (!show) return null;
   return createPortal(
-    <div className="afm-toast afm-toast--err" role="alert">
-      <span className="afm-toast__ic"><Icon name="xmark" size={13} /></span>{message}
+    <div className={`afm-toast${bad ? ' afm-toast--err' : ''}`} role={bad ? 'alert' : 'status'}>
+      <span className="afm-toast__ic"><Icon name={bad ? 'xmark' : 'check'} size={13} /></span>{message}
     </div>,
     document.body,
   );

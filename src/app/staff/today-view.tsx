@@ -6,9 +6,8 @@ import {
   type StaffBooking, type AdminBookingStatus,
 } from '@/lib/staff/view';
 import { AdminTitle, AdminEmpty } from '@/components/admin/admin-title';
-import { useT } from '@/lib/i18n/locale-context';
-
-const timeFmt = new Intl.DateTimeFormat('en-LK', { timeZone: 'Asia/Colombo', hour: 'numeric', minute: '2-digit', hour12: true });
+import { useLocale, useT } from '@/lib/i18n/locale-context';
+import { clockText } from '@/lib/visit-time';
 
 export function TodayView({
   initialBookings, services, dayTitle,
@@ -18,6 +17,7 @@ export function TodayView({
   dayTitle: string;
 }) {
   const tr = useT();
+  const locale = useLocale();
   const [bookings, setBookings] = useState<StaffBooking[]>(initialBookings);
   const onLocalChange = (id: string, status: AdminBookingStatus) =>
     setBookings((list) => applyStatus(list, id, status));
@@ -33,7 +33,7 @@ export function TodayView({
   const rest = bookings.filter((b) => b.id !== next?.id);
   // "Now" divider position: after the last appointment that already started.
   const nowIndex = rest.filter((b) => new Date(b.starts_at).getTime() <= nowMs).length;
-  const nowLabel = `${tr('Now')} ${timeFmt.format(nowMs)}`;
+  const nowLabel = `${tr('Now')} ${clockText(nowMs, locale)}`;
   const nowMarker = (
     <div className="sd-now" role="separator" aria-label={nowLabel}>
       <span className="sd-now__label">{nowLabel}</span>
@@ -59,13 +59,13 @@ export function TodayView({
 
       {next ? (
         <section className="sd-next">
-          <h2 className="h-section sd-h">{tr('Up next')} · {timeFmt.format(new Date(next.starts_at))}</h2>
+          <h2 className="h-section sd-h">{tr('Up next')} · {clockText(next.starts_at, locale)}</h2>
           <StaffBookingCard
             booking={next} serviceName={serviceLabel(services, next.service_id)} hero
             onLocalChange={onLocalChange} onLocalReschedule={onLocalReschedule}
           />
         </section>
-      ) : (
+      ) : rest.length > 0 && (
         <section className="sd-next">
           <h2 className="h-section sd-h">{tr('All clear')}</h2>
           <p className="step__hint">{tr('No remaining confirmed appointments today.')}</p>

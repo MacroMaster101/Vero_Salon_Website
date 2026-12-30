@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
+import { LookRunway } from '@/components/site/scenes/look-runway';
 import Link from 'next/link';
 import { BookButton } from '@/components/site/book-button';
 import { LookWall } from '@/components/site/look-wall';
 import { getPublicSite } from '@/lib/public-site';
+import { getStoredLookCategories } from '@/lib/queries';
+import { lookCategories } from '@/lib/look-categories';
 import { t } from '@/lib/i18n/translations';
 
 export const metadata: Metadata = {
@@ -11,10 +14,10 @@ export const metadata: Metadata = {
 };
 
 export default async function LookbookPage() {
-  const { gallery, locale } = await getPublicSite();
-  return (
+  const [{ gallery, locale }, stored] = await Promise.all([getPublicSite(), getStoredLookCategories()]);
+  return <>
     <div className="vpage home-wrap">
-      <LookWall items={gallery} locale={locale}>
+      <LookWall items={gallery} categories={lookCategories(stored, gallery)} locale={locale}>
         <h1>{t('Find your next look', locale)}</h1>
         <p>{t('Tap a photo to see it larger.', locale)}</p>
       </LookWall>
@@ -23,5 +26,6 @@ export default async function LookbookPage() {
         <div className="vstrip__go"><BookButton>{t('Book a visit', locale)}</BookButton><Link className="home-btn home-btn--ghost" href="/services">{t('See prices', locale)}</Link></div>
       </section>
     </div>
-  );
+    <LookRunway />
+  </>;
 }

@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState, useTransition } from 'react';
+import { usePathname } from 'next/navigation';
 import { Icon } from '@/components/ui/icon';
 import { setViewAs } from '@/app/view-as-action';
 
@@ -12,11 +13,13 @@ const OPTIONS = [
 ] as const;
 
 /**
- * Floating "View as" pill, rendered only for the web developer. Picking a role
- * reloads the site as that role would see it, starting from where that role
- * lands after signing in.
+ * "View as", rendered only for the web developer. Picking a role reloads the
+ * site as that role would see it, starting from where that role lands after
+ * signing in. `docked`: a button in the admin sidebar and phone menu; elsewhere
+ * it floats, and in the admin only while another role is being viewed.
  */
-export function ViewAsSwitcher({ current }: { current: string }) {
+export function ViewAsSwitcher({ current, docked = false }: { current: string; docked?: boolean }) {
+  const inAdmin = usePathname()?.startsWith('/admin');
   const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -42,8 +45,9 @@ export function ViewAsSwitcher({ current }: { current: string }) {
     });
   };
 
+  if (!docked && inAdmin && !previewing) return null;
   return (
-    <div ref={ref} className={`viewas${previewing ? ' viewas--on' : ''}`} data-open={open || undefined}>
+    <div ref={ref} className={`viewas${docked ? ' viewas--dock' : ''}${previewing ? ' viewas--on' : ''}`} data-open={open || undefined}>
       {open && (
         <div className="viewas__menu" role="menu" aria-label="View the site as">
           <span className="viewas__head">View the site as</span>
@@ -58,7 +62,7 @@ export function ViewAsSwitcher({ current }: { current: string }) {
           {error && <span className="viewas__err" role="alert">{error}</span>}
         </div>
       )}
-      <button type="button" className="viewas__pill" aria-haspopup="menu" aria-expanded={open}
+      <button type="button" className="viewas__pill" aria-haspopup="menu" aria-expanded={open} data-tip={docked ? 'View as' : undefined}
         onClick={() => setOpen((v) => !v)} disabled={pending}>
         <Icon name="eye" className="ic" />
         <span>{pending ? 'Switching…' : previewing ? `Viewing as ${active.label}` : 'View as'}</span>

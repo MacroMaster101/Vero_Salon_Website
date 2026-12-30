@@ -1,0 +1,70 @@
+/* ── Loading outlines (components/site/page-skeleton.tsx) ──
+   Grey blocks in the shape of the page being opened. They wait a moment before
+   showing, so a page that is ready at once never flickers. */
+.sk { animation: sk-in .25s ease-out .12s both; }
+.sk i {
+  display: block; border-radius: 12px;
+  background:
+    linear-gradient(90deg, transparent 0, color-mix(in srgb, var(--fg) 6%, transparent) 50%, transparent 100%) 0 0 / 200% 100% no-repeat,
+    color-mix(in srgb, var(--fg) 7%, transparent);
+}
+@keyframes sk-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) { .sk i { animation: vauth-shimmer 1.4s ease-in-out infinite; } }
+
+.home .home-wrap.sk { display: grid; gap: clamp(24px, 3vw, 44px); min-height: 100dvh; padding-block: clamp(28px, 4vw, 64px); align-content: start; }
+.sk__title { display: grid; gap: 14px; }
+.sk__title i { width: min(560px, 88%); height: clamp(36px, 4.6vw, 70px); }
+.sk__title i + i { width: min(380px, 60%); }
+.sk__words { display: grid; gap: 18px; align-content: center; }
+.sk__line { width: min(440px, 92%); height: 16px; }
+.sk__line--short { width: min(300px, 64%); }
+.sk__btns { display: flex; gap: 14px; margin-top: 10px; }
+.sk__btns i { width: 148px; height: 52px; }
+.sk i.sk__photo { border-radius: 24px; min-height: 280px; }
+.sk__cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.sk__cards i { height: 108px; border-radius: 18px; }
+.sk__rows { display: grid; align-content: start; }
+.sk__rows > div { display: flex; justify-content: space-between; gap: 24px; padding-block: 24px; border-top: 1px solid var(--line); }
+.sk__rows i { width: 46%; height: 18px; }
+.sk__rows i + i { width: 84px; }
+
+@media (min-width: 768px) {
+  .home .home-wrap.sk--hero { grid-template-columns: 1fr 1fr; }
+  .sk--hero > .sk__photo { height: min(68vh, 640px); }
+  .home .home-wrap.sk--wall { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .sk--wall > .sk__photo { height: min(76vh, 720px); }
+  .home .home-wrap.sk--split { grid-template-columns: 1fr 1fr; }
+  .sk--split > .sk__title { grid-column: 1 / -1; }
+  .sk--split > .sk__photo { height: min(62vh, 600px); }
+  .sk--banner > .sk__photo { height: 56vh; }
+}
+@media (max-width: 767px) {
+  .sk__cards { grid-template-columns: 1fr 1fr; }
+  .sk--wall > .sk__photo { display: none; }
+  .sk--hero > .sk__photo { height: 46vh; }
+}
+
+/* the lookbook on phones: the round portraits and the wide first photo */
+@media (max-width: 599px) {
+  .sk--wall .sk__words { align-content: start; }
+  .sk--wall .sk__line { width: 100%; height: 66px; border-radius: 0; mask: radial-gradient(circle 33px at 33px 33px, #000 97%, transparent) 0 0 / 80px 66px repeat-x; }
+  .sk--wall .sk__words .sk__photo { height: 104vw; }
+}
+
+/* the header's place, before the real one is there */
+.home .sk-bar { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 78px; }
+.sk-bar__nav, .sk-bar__acts { display: flex; gap: 32px; }
+.sk-bar__nav i { width: 68px; height: 14px; }
+.sk-bar__acts { gap: 12px; }
+.sk-bar__acts i { width: 88px; height: 44px; }
+@media (max-width: 1023px) { .home .sk-bar { height: 76px; } .sk-bar__nav { display: none; } .sk-bar__acts i:last-child { width: 44px; } }
+
+/* dashboards */
+.sk--panel { display: grid; gap: 28px; align-content: start; width: 100%; padding-block: 12px; }
+.sk--panel .sk__title i { height: 34px; width: min(300px, 70%); }
+.sk--panel .sk__title i + i { height: 16px; width: min(460px, 90%); }
+.sk-dash { display: grid; grid-template-columns: 260px 1fr; gap: 40px; min-height: 100dvh; padding: 24px 40px 24px 20px; background: var(--bg); }
+.sk-dash__side { display: grid; gap: 14px; align-content: start; }
+.sk-dash__side i { height: 38px; }
+.sk-dash__side i:first-child { height: 52px; margin-bottom: 20px; }
+@media (max-width: 1023px) { .sk-dash { grid-template-columns: 1fr; padding: 20px; } .sk-dash__side { display: none; } }

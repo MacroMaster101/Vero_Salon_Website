@@ -1,14 +1,18 @@
 'use client';
+import { BLOCK_BOXES, type BlockKey } from '@/lib/content/blocks';
+import { Select, type SelectOption } from '@/components/admin/select';
 import type { ReactNode } from 'react';
 import { saveBlock } from './actions';
 import { saveHours } from './hours-actions';
 import { Field, TextInput, TextArea, Switch } from '@/components/admin/form-kit';
 import { FormModal, type ActionResult } from '@/components/admin/form-modal';
 import { Icon, type IconName } from '@/components/ui/icon';
-import type { QuoteContent, CtaContent, StoryContent, HeroContent, StatsContent, ContactContent } from '@/lib/content/blocks';
+import type { StoryContent, HeroContent, StatsContent, ContactContent } from '@/lib/content/blocks';
 import type { BusinessHour } from '@/lib/supabase/types';
-import { minutesToLabel, hoursRangeLabel } from '@/lib/format';
-import { useT } from '@/lib/i18n/locale-context';
+import { minutesToLabel } from '@/lib/format';
+import { breakInterval, type DayHours } from '@/lib/availability';
+import { Cup, shortTime } from '@/components/booking/off-time';
+import { useLocale, useT } from '@/lib/i18n/locale-context';
 
 /**
  * One homepage section: a preview of what's live now, and an Edit button that
@@ -44,6 +48,9 @@ function SectionCard({ icon, title, where, preview, action, blockKey, wide, chil
   );
 }
 
+/** maxLength and required of a box, the same as the server checks. */
+const box = (key: BlockKey, name: string) => ({ maxLength: BLOCK_BOXES[key][name]!.max, required: BLOCK_BOXES[key][name]!.required });
+
 const Empty = ({ v }: { v: string }) => {
   const tr = useT();
   return v ? <>{v}</> : <em className="acsec__blank">{tr('Not set')}</em>;
@@ -59,11 +66,11 @@ export function HeroForm({ content }: { content: HeroContent }) {
           <p className="acsec__text">{content.lead}</p>
         </>
       }>
-      <Field label="Eyebrow" optional><TextInput name="eyebrow" defaultValue={content.eyebrow} /></Field>
-      <Field label="Display line 1"><TextInput name="line1" defaultValue={content.line1} /></Field>
-      <Field label="Display line 2 (emphasized)"><TextInput name="line2Em" defaultValue={content.line2Em} /></Field>
-      <Field label="Display line 3"><TextInput name="line3" defaultValue={content.line3} /></Field>
-      <Field label="Lead paragraph"><TextArea name="lead" defaultValue={content.lead} rows={3} /></Field>
+      <Field label="Eyebrow" optional><TextInput name="eyebrow" {...box('hero', 'eyebrow')} defaultValue={content.eyebrow} /></Field>
+      <Field required label="Display line 1"><TextInput name="line1" {...box('hero', 'line1')} defaultValue={content.line1} /></Field>
+      <Field required label="Display line 2 (emphasized)"><TextInput name="line2Em" {...box('hero', 'line2Em')} defaultValue={content.line2Em} /></Field>
+      <Field optional label="Display line 3"><TextInput name="line3" {...box('hero', 'line3')} defaultValue={content.line3} /></Field>
+      <Field required label="Lead paragraph"><TextArea name="lead" {...box('hero', 'lead')} defaultValue={content.lead} rows={3} /></Field>
     </SectionCard>
   );
 }
@@ -72,7 +79,7 @@ export function StatsForm({ content }: { content: StatsContent }) {
   const tr = useT();
   const cards = [0, 1, 2, 3].map((i) => content.cards[i] ?? { value: '', label: '' });
   return (
-    <SectionCard icon="grid" title="Stats (4 cards)" where="Under the hero" blockKey="stats" wide
+    <SectionCard icon="grid" title="Stats (4 cards)" where="Our story page" blockKey="stats" wide
       preview={
         <div className="acsec__stats">
           {cards.map((c, i) => (
@@ -80,49 +87,13 @@ export function StatsForm({ content }: { content: StatsContent }) {
           ))}
         </div>
       }>
+      <p className="ahint">{tr('Leave a pair blank to hide that card.')}</p>
       {cards.map((c, i) => (
         <div key={i} className="atwo">
-          <Field label={`${tr('Value')} ${i + 1}`}><TextInput name={`value${i}`} defaultValue={c.value} placeholder="12+" /></Field>
-          <Field label={`${tr('Label')} ${i + 1}`}><TextInput name={`label${i}`} defaultValue={c.label} /></Field>
+          <Field label={`${tr('Value')} ${i + 1}`}><TextInput name={`value${i}`} {...box('stats', `value${i}`)} defaultValue={c.value} placeholder="12+" /></Field>
+          <Field label={`${tr('Label')} ${i + 1}`}><TextInput name={`label${i}`} {...box('stats', `label${i}`)} defaultValue={c.label} /></Field>
         </div>
       ))}
-    </SectionCard>
-  );
-}
-
-export function QuoteForm({ content }: { content: QuoteContent }) {
-  return (
-    <SectionCard icon="star" title="Testimonial quote" where="Homepage quote band" blockKey="quote"
-      preview={
-        <>
-          <span className="acsec__stars">{content.stars}</span>
-          <p className="acsec__quote">“{content.text}”</p>
-          <span className="acsec__by">— <Empty v={content.by} /></span>
-        </>
-      }>
-      <Field label="Stars"><TextInput name="stars" defaultValue={content.stars} /></Field>
-      <Field label="Quote"><TextArea name="text" defaultValue={content.text} rows={3} /></Field>
-      <Field label="Attribution" optional><TextInput name="by" defaultValue={content.by} /></Field>
-    </SectionCard>
-  );
-}
-
-export function CtaForm({ content }: { content: CtaContent }) {
-  return (
-    <SectionCard icon="phone" title="Call to action" where="Bottom of the homepage" blockKey="cta"
-      preview={
-        <>
-          <p className="acsec__h">{content.title}</p>
-          <p className="acsec__text">{content.sub}</p>
-          <span className="acsec__chip"><Icon name="phone" size={13} />{content.phoneLabel}</span>
-        </>
-      }>
-      <Field label="Title"><TextInput name="title" defaultValue={content.title} /></Field>
-      <Field label="Subtext" optional><TextArea name="sub" defaultValue={content.sub} rows={3} /></Field>
-      <div className="atwo">
-        <Field label="Phone button label"><TextInput name="phoneLabel" defaultValue={content.phoneLabel} /></Field>
-        <Field label="Phone link (tel:…)"><TextInput name="phoneHref" defaultValue={content.phoneHref} placeholder="tel:+94…" /></Field>
-      </div>
     </SectionCard>
   );
 }
@@ -133,16 +104,14 @@ export function StoryForm({ content }: { content: StoryContent }) {
     <SectionCard icon="pen" title="Story section" where="About the salon" blockKey="story" wide
       preview={
         <>
-          <span className="acsec__eyebrow"><Empty v={content.eyebrow} /></span>
           <p className="acsec__h">{content.heading}</p>
           <p className="acsec__text acsec__clamp">{content.paragraphs[0] ?? ''}</p>
           <span className="acsec__by">{content.paragraphs.length} {tr(content.paragraphs.length === 1 ? 'paragraph' : 'paragraphs')} · {content.sign}</span>
         </>
       }>
-      <Field label="Eyebrow" optional><TextInput name="eyebrow" defaultValue={content.eyebrow} /></Field>
-      <Field label="Heading"><TextInput name="heading" defaultValue={content.heading} /></Field>
-      <Field label="Paragraphs" hint="Leave a blank line between paragraphs."><TextArea name="paragraphs" defaultValue={content.paragraphs.join('\n\n')} rows={8} /></Field>
-      <Field label="Sign-off" optional><TextInput name="sign" defaultValue={content.sign} /></Field>
+      <Field required label="Heading"><TextInput name="heading" {...box('story', 'heading')} defaultValue={content.heading} /></Field>
+      <Field required label="Paragraphs" hint="Leave a blank line between paragraphs."><TextArea name="paragraphs" {...box('story', 'paragraphs')} defaultValue={content.paragraphs.join('\n\n')} rows={8} /></Field>
+      <Field label="Sign-off" optional><TextInput name="sign" {...box('story', 'sign')} defaultValue={content.sign} /></Field>
     </SectionCard>
   );
 }
@@ -157,19 +126,18 @@ export function ContactForm({ content }: { content: ContactContent }) {
           <li><Icon name="external" size={14} /><Empty v={content.facebookUrl} /></li>
         </ul>
       }>
-      <Field label="Address"><TextInput name="address" defaultValue={content.address} /></Field>
+      <Field required label="Address"><TextInput name="address" {...box('contact', 'address')} defaultValue={content.address} /></Field>
       <div className="atwo">
-        <Field label="Plus code" optional><TextInput name="plusCode" defaultValue={content.plusCode} /></Field>
-        <Field label="Primary phone"><TextInput name="phonePrimary" defaultValue={content.phonePrimary} /></Field>
+        <Field required label="Primary phone"><TextInput name="phonePrimary" {...box('contact', 'phonePrimary')} defaultValue={content.phonePrimary} /></Field>
+        <Field label="Other phones" optional><TextInput name="phoneOther" {...box('contact', 'phoneOther')} defaultValue={content.phoneOther} /></Field>
       </div>
-      <Field label="Other phones" optional><TextInput name="phoneOther" defaultValue={content.phoneOther} /></Field>
-      <Field label="Map embed URL" optional hint="Google Maps → Share → Embed a map, then paste the src link."><TextInput name="mapEmbedUrl" defaultValue={content.mapEmbedUrl} /></Field>
-      <Field label="Facebook URL" optional><TextInput name="facebookUrl" defaultValue={content.facebookUrl} /></Field>
+      <Field label="Map embed URL" optional hint="Google Maps → Share → Embed a map, then paste the src link."><TextInput name="mapEmbedUrl" {...box('contact', 'mapEmbedUrl')} defaultValue={content.mapEmbedUrl} /></Field>
+      <Field label="Facebook URL" optional><TextInput name="facebookUrl" {...box('contact', 'facebookUrl')} defaultValue={content.facebookUrl} /></Field>
       <div className="atwo">
-        <Field label="Google rating, Pasyala" optional hint="From the salon's Google listing, like 4.9. Shown with the home page reviews."><TextInput name="googleRatingPasyala" defaultValue={content.googleRatingPasyala} inputMode="decimal" /></Field>
-        <Field label="Google rating, Kaleliya" optional hint="Leave blank to show just a link to its Google reviews."><TextInput name="googleRatingKaleliya" defaultValue={content.googleRatingKaleliya} inputMode="decimal" /></Field>
+        <Field label="Google rating, Pasyala" optional hint="From the salon's Google listing, like 4.9. Shown with the home page reviews."><TextInput name="googleRatingPasyala" {...box('contact', 'googleRatingPasyala')} defaultValue={content.googleRatingPasyala} inputMode="decimal" /></Field>
+        <Field label="Google rating, Kaleliya" optional hint="Leave blank to show just a link to its Google reviews."><TextInput name="googleRatingKaleliya" {...box('contact', 'googleRatingKaleliya')} defaultValue={content.googleRatingKaleliya} inputMode="decimal" /></Field>
       </div>
-      <Field label="Footer blurb" optional><TextArea name="footerBlurb" defaultValue={content.footerBlurb} rows={2} /></Field>
+      <Field label="Footer blurb" optional><TextArea name="footerBlurb" {...box('contact', 'footerBlurb')} defaultValue={content.footerBlurb} rows={2} /></Field>
     </SectionCard>
   );
 }
@@ -180,21 +148,36 @@ const DAY_LABELS: { dow: number; label: string }[] = [
   { dow: 0, label: 'Sunday' },
 ];
 const TIME_OPTIONS: number[] = (() => { const o: number[] = []; for (let m = 0; m <= 1440; m += 30) o.push(m); return o; })();
+const TIMES: SelectOption[] = TIME_OPTIONS.map((m) => ({ value: String(m), label: minutesToLabel(m), minute: m, icon: 'clock' }));
+const noBreak: SelectOption = { value: '', label: 'No off time', icon: 'ban' };
 
-export function HoursForm({ hours }: { hours: BusinessHour[] }) {
+export function HoursForm({ hours, title = 'Booking hours' }: { hours: BusinessHour[]; title?: string }) {
   const tr = useT();
   const byDow = new Map(hours.map((h) => [h.day_of_week, h]));
-  const today = new Date().getDay();
+  const locale = useLocale();
+  const today = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Colombo', weekday: 'long' }).format(new Date());
   return (
-    <SectionCard icon="clock" title="Booking hours" where="Online booking calendar · Pasyala only" action={saveHours} wide
+    <SectionCard icon="clock" title={title} where="Online booking calendar · Pasyala only" action={saveHours} wide
       preview={
-        <ul className="acsec__hours">
+        <ul className="hweek">
           {DAY_LABELS.map(({ dow, label }) => {
-            const h = byDow.get(dow);
+            const h: DayHours = byDow.get(dow) ?? { open_minute: 600, close_minute: 1440 };
+            const br = breakInterval(h);
+            const on = (from: number, to: number) => (
+              <b className="hweek__on" style={{ flexGrow: to - from }}>{shortTime(from, locale)} – {shortTime(to, locale)}</b>
+            );
             return (
-              <li key={dow} className={dow === today ? 'is-today' : undefined}>
+              <li key={dow} className={label === today ? 'is-today' : undefined}>
                 <span>{tr(label)}</span>
-                {h?.is_closed ? <em>{tr('Closed')}</em> : <b>{hoursRangeLabel(h ?? { open_minute: 600, close_minute: 1440 })}</b>}
+                <div className="hweek__bar">
+                  {h.is_closed ? <b className="hweek__off">{tr('Closed')}</b> : br ? (
+                    <>
+                      {on(h.open_minute, br.startMin)}
+                      <b className="hweek__off" style={{ flexGrow: br.endMin - br.startMin }}><Cup />{tr('Off')}<span>{shortTime(br.startMin, locale)} – {shortTime(br.endMin, locale)}</span></b>
+                      {on(br.endMin, h.close_minute)}
+                    </>
+                  ) : on(h.open_minute, h.close_minute)}
+                </div>
               </li>
             );
           })}
@@ -205,21 +188,12 @@ export function HoursForm({ hours }: { hours: BusinessHour[] }) {
         return (
           <div key={dow} className="ahours-row">
             <span className="ahours-row__day">{tr(label)}</span>
-            <select className="ainput" name={`open_${dow}`} defaultValue={h?.open_minute ?? 600} aria-label={`${tr(label)} ${tr('opens')}`}>
-              {TIME_OPTIONS.map((m) => <option key={m} value={m}>{minutesToLabel(m)}</option>)}
-            </select>
-            <select className="ainput" name={`close_${dow}`} defaultValue={h?.close_minute ?? 1440} aria-label={`${tr(label)} ${tr('closes')}`}>
-              {TIME_OPTIONS.map((m) => <option key={m} value={m}>{minutesToLabel(m)}</option>)}
-            </select>
+            <Select name={`open_${dow}`} label={`${tr(label)} ${tr('opens')}`} defaultValue={h?.open_minute ?? 600} options={TIMES} />
+            <Select name={`close_${dow}`} label={`${tr(label)} ${tr('closes')}`} defaultValue={h?.close_minute ?? 1440} options={TIMES} />
             <Switch name={`closed_${dow}`} label="Closed" defaultChecked={h?.is_closed ?? false} />
-            <select className="ainput ahours-row__brk" name={`break_start_${dow}`} defaultValue={h?.break_start_minute ?? ''} aria-label={`${tr(label)} ${tr('break starts')}`}>
-              <option value="">{tr('No break')}</option>
-              {TIME_OPTIONS.map((m) => <option key={m} value={m}>{tr('Break from')} {minutesToLabel(m)}</option>)}
-            </select>
-            <select className="ainput" name={`break_end_${dow}`} defaultValue={h?.break_end_minute ?? ''} aria-label={`${tr(label)} ${tr('break ends')}`}>
-              <option value="">{tr('No break')}</option>
-              {TIME_OPTIONS.map((m) => <option key={m} value={m}>{tr('Break until')} {minutesToLabel(m)}</option>)}
-            </select>
+            <span className="ahours-row__brk"><Cup size={16} />{tr('Off time')}</span>
+            <Select name={`break_start_${dow}`} label={`${tr(label)} ${tr('off time starts')}`} defaultValue={h?.break_start_minute} options={[noBreak, ...TIMES]} />
+            <Select name={`break_end_${dow}`} label={`${tr(label)} ${tr('off time ends')}`} defaultValue={h?.break_end_minute} options={[noBreak, ...TIMES]} />
           </div>
         );
       })}

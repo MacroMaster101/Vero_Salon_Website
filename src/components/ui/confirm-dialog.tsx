@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useT } from '@/lib/i18n/locale-context';
 
-type Ask = { message: string; confirmLabel?: string; danger?: boolean };
+type Ask = { message: string; confirmLabel?: string; cancelLabel?: string; danger?: boolean };
 type Pending = Ask & { resolve: (ok: boolean) => void };
 
 /**
@@ -20,7 +20,7 @@ export function useConfirm(): [(a: Ask) => Promise<boolean>, ReactNode] {
   return [ask, req ? <ConfirmDialog key="confirm" {...req} onDone={done} /> : null];
 }
 
-function ConfirmDialog({ message, confirmLabel = 'Confirm', danger = true, onDone }: Ask & { onDone: (ok: boolean) => void }) {
+function ConfirmDialog({ message, confirmLabel = 'Confirm', cancelLabel = 'Cancel', danger = true, onDone }: Ask & { onDone: (ok: boolean) => void }) {
   const tr = useT();
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -42,7 +42,7 @@ function ConfirmDialog({ message, confirmLabel = 'Confirm', danger = true, onDon
       <div className="cdialog__card">
         <p id="cdialog-msg" className="cdialog__msg">{message}</p>
         <div className="cdialog__actions">
-          <button type="button" className="cdialog__btn" onClick={() => onDone(false)}>{tr('Cancel')}</button>
+          <button type="button" className="cdialog__btn" onClick={() => onDone(false)}>{tr(cancelLabel)}</button>
           <button type="button" className={`cdialog__btn ${danger ? 'cdialog__btn--danger' : 'cdialog__btn--primary'}`} onClick={() => onDone(true)} autoFocus>
             {tr(confirmLabel)}
           </button>

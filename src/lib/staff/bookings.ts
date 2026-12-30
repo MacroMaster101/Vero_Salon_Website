@@ -19,8 +19,9 @@ export async function getMyAssignedBookings(opts: {
     .from('bookings')
     .select(STAFF_BOOKING_COLUMNS)
     .eq('stylist_id', opts.stylistId)
-    .gte('starts_at', opts.from)
-    .lt('starts_at', opts.to)
+    // a visit at midnight belongs to the evening before
+    .gt('starts_at', opts.from)
+    .lte('starts_at', opts.to)
     .order('starts_at');
   return (data as StaffBooking[] | null) ?? [];
 }

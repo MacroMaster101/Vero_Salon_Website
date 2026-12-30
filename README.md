@@ -2,9 +2,11 @@
 
 # ✂️ Vero Salon
 
-### Hair & Beauty Unisex Salon · Pasyala, Sri Lanka 🇱🇰
+### Hair & Beauty Unisex Salons · Pasyala & Kaleliya, Sri Lanka 🇱🇰
 
-**A production salon website + booking platform** — polished marketing site, a five-step multi-service booking flow with a month calendar, race-proof availability, customer accounts (email/password + Google), and a role-based admin & staff dashboard.
+**A production salon website + booking platform** in English and Sinhala: public site, multi-service booking with race-proof availability, customer accounts (email/password + Google), and dashboards for the owner, front desk and stylists.
+
+🌐 [verosalon.lk](https://verosalon.lk)
 
 <br/>
 
@@ -14,7 +16,7 @@
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)
 
-![Framer Motion](https://img.shields.io/badge/Framer_Motion-0055FF?style=for-the-badge&logo=framer&logoColor=white)
+![Motion](https://img.shields.io/badge/Motion-0055FF?style=for-the-badge&logo=framer&logoColor=white)
 ![React Hook Form](https://img.shields.io/badge/React_Hook_Form-EC5990?style=for-the-badge&logo=reacthookform&logoColor=white)
 ![Zod](https://img.shields.io/badge/Zod-3E67B1?style=for-the-badge&logo=zod&logoColor=white)
 ![Resend](https://img.shields.io/badge/Resend-000000?style=for-the-badge&logo=resend&logoColor=white)
@@ -32,28 +34,18 @@
 
 | | Feature |
 |---|---|
-| 🎨 | **Warm Modern design system** — gold + warm-neutral palette, light/dark themes with no flash, Poppins |
-| 🌀 | **Rich motion** — parallax hero, 3D coverflow lookbook, pinned step-through (all reduced-motion aware) |
-| 📅 | **5-step booking** — service → stylist → date → time → details, with real server-side availability |
-| ➕ | **Multi-service booking** — bundle several services into one visit; combined duration + price reserve a single continuous slot |
-| 🗓️ | **Month calendar + SL holidays** — pick a date from a month grid; Sri Lankan public & poya holidays (synced from Google Calendar into a `holidays` table) are blocked as closed days |
+| 🌏 | **English and Sinhala** — every public page and dashboard, light and dark mode, phone / tablet / PC / TV layouts |
+| 📅 | **Booking** (`/book`) — services → day and time → details. Several services make one visit; their total time reserves one slot. Works with or without an account |
 | 🔒 | **Race-proof slots** — a Postgres `EXCLUDE` constraint makes double-booking impossible |
-| 🔑 | **Accounts & auth** — salon-mirror **login** + **signup** (email/password with live password-strength rules & show/hide reveal, or Google OAuth), **forgot/reset password**, and an in-app **Set / Change password** — Google-only users can add a password to also sign in by email (detected via a `has_password` metadata flag), available to **every** role |
-| ✉️ | **Cross-browser email links** — all auth emails (invite, recovery, signup, email-change) route through a single `/auth/confirm` route that verifies the emailed `token_hash` server-side, so links work in any browser/device (not just the one that requested them) |
-| 👤 | **Customer account — all in popups** — Edit profile (name, SL mobile number, avatar with DiceBear fallback), My bookings (reschedule · cancel · rate), Settings (change password, account deletion) — opened from the nav avatar menu or the mobile dock; no separate account page |
-| 📝 | **Booking prefill** — signed-in customers get name/phone/email pre-filled in the booking form from their profile |
-| ⭐ | **Ratings & reviews** — customers rate their own **completed** visits; the stylist's running average is recomputed app-side, and admins moderate reviews |
-| 🧑‍🤝‍🧑 | **Roles** — `user` / `staff` / `owner` / `admin`, enforced by Supabase RLS + a `protect_profile_privileges` trigger (staff can't self-promote or repoint their own chair); admins & owners manage roles and stylist links in **People** / **My team** |
-| 📨 | **Invite staff by email** — admins/owners invite an email as **staff** from People/Team; one action sends the Supabase invite, creates a hidden shell **stylist card**, and links it — all in the acting session (the privilege trigger blocks any other actor). The invitee sets a password and lands on the staff desk; deleting the person removes (or hides) their linked card too |
-| 💇 | **Self-serve stylist card** — invited staff complete their own public card (job title + specialties, name & photo synced from their profile) and flip a **“Show on website”** toggle when ready; a hidden card is invisible to the public until activated by the staff member, admin, or owner |
-| 🔁 | **Two-way identity sync** — a linked staff member's name & photo stay in sync between their `profiles` row and their `stylists` card, both directions, best-effort last-write-wins (`lib/identity/`) |
-| 📧 | **Notifications** — booking confirmations + cancel/reschedule notices via Resend (customer **and** salon inbox), staff cancels/reschedules email the customer, WhatsApp staff alerts via the Meta Cloud API, and a pluggable SMS stub |
-| ✍️ | **Editable site content** — homepage copy (and the **Google Maps embed** in the Visit section) lives in a `site_content` table, editable from the admin **Content** page (no redeploy needed) |
-| 🛠️ | **Admin dashboard** — sidebar shell with live bookings (Realtime), status controls, searchable/filterable lists, and full CRUD for **Services**, **Stylists**, **Gallery**, **Content**, **Reviews**, **People**, **Schedule**, **Blocked slots** & **Holidays** (sync from Google or add manual closures) |
-| 🧑‍🔧 | **Staff Desk** — a phone-first staff surface: **Today** (stat strip, “up next” hero card, timeline with a live *now* marker), **My week** (day-grouped, collapsible history), and **Account** (public-card editor). Complete / No-show / Cancel via in-app confirm sheets, plus full **Reschedule** against real availability — all RLS-scoped to the staff member's own chair. Staff can browse the site but **cannot book** (hidden UI + server-side `roleCanBook` guard) |
-| 🏪 | **Owner dashboard** — an owner role with its own `/owner` surface (Home, Bookings, My day, Team, Services, Photos, Reviews, Hours, Days off), reusing the admin components |
-| 🔏 | **Privacy-aware deletion** — account deletion anonymizes past bookings (strips PII, keeps business records) via a `security definer` DB function |
-| ✅ | **Tested** — Vitest unit + integration (availability, schemas, roles, reviews, …) and a Playwright end-to-end booking flow |
+| 🗓️ | **Hours and closed days** — opening hours with a daily break, Sri Lankan holidays (synced from Google Calendar), own closed days and blocked times |
+| 📍 | **Two salons** — Pasyala takes online bookings, Kaleliya is walk-in |
+| 🔑 | **Sign-in pop-up** — email/password or Google, sign-up and forgot password, all over the page you are on |
+| 👤 | **Account window** — profile and picture, bookings (move, cancel, rate), password, email, Google, signed-in devices, download my data, delete account |
+| ⭐ | **Reviews** — salon reviews from guests and customers (shown after approval), and ratings of completed visits |
+| 🛠️ | **Dashboards** — `/admin` for the front desk and web developer, `/owner` for the owner, `/staff` for stylists |
+| ⚙️ | **Web settings** — maintenance mode, customer sign-in on/off, booking open / opening soon / paused, and who gets alerts; no redeploy needed |
+| 📨 | **Notifications** — emails through Resend, WhatsApp alerts to the salon through the Meta Cloud API |
+| 🔏 | **Privacy** — deleting an account cancels coming visits and removes personal details; a monthly job removes them from bookings older than 24 months |
 
 ---
 
@@ -61,12 +53,12 @@
 
 - ⚡ **Next.js 16** — App Router, React 19, Server Actions
 - 🟦 **TypeScript** (strict mode)
-- 🎨 **Tailwind CSS v4** — custom Warm Modern (gold) tokens, light/dark, no-flash
-- 🌀 **Framer Motion + Lenis** — parallax, coverflow, pinned scroll
-- 📝 **React Hook Form + Zod** — typed, validated booking form
-- 🗄️ **Supabase** — Postgres · Auth · RLS · Realtime, via `@supabase/ssr`
-- 📨 **Resend** — transactional email (SMS behind a stubbed interface)
-- 🧪 **Vitest** + **Playwright** — unit, integration & e2e
+- 🎨 **Tailwind CSS v4** plus plain CSS files per section, light/dark with no flash
+- 🌀 **Motion** and CSS animations, all reduced-motion aware
+- 📝 **React Hook Form + Zod** — validated forms
+- 🗄️ **Supabase** — Postgres · Auth · RLS · Realtime · Storage, via `@supabase/ssr`
+- 📨 **Resend** — email
+- 🧪 **Vitest** + **Playwright**
 - ▲ **Vercel** — deployment
 
 ---
@@ -75,8 +67,8 @@
 
 ### 📋 Prerequisites
 
-- 🟢 Node.js 20+
-- 🗄️ A Supabase project (Postgres + Auth)
+- 🟢 Node.js 24 (22.22 or newer also works)
+- 🗄️ A Supabase project, **or** Docker to run Supabase on your own computer ([below](#-local-database-docker))
 - 📨 *(optional)* A Resend account for email confirmations
 
 ### 🔑 Environment variables
@@ -91,12 +83,13 @@ Copy `.env.example` → `.env` (or `.env.local`) and fill in:
 | `SUPABASE_DB_PASSWORD` | Supabase → Settings → Database → password | migrations/types |
 | `RESEND_API_KEY` | Resend dashboard | optional |
 | `RESEND_FROM_EMAIL` | A verified Resend sender, e.g. `Vero Salon <bookings@yourdomain>` | optional |
-| `SALON_NOTIFY_EMAIL` | Salon inbox for cancel/reschedule alerts | optional |
 | `WHATSAPP_ACCESS_TOKEN` | Meta app (WhatsApp product) → permanent System User token | optional |
 | `WHATSAPP_PHONE_NUMBER_ID` | Meta → WhatsApp → API Setup (numeric sender ID) | optional |
-| `WHATSAPP_SALON_NUMBER` | Salon WhatsApp number, digits only, e.g. `9477XXXXXXX` | optional |
 | `GOOGLE_CALENDAR_API_KEY` | Google Cloud → enable **Google Calendar API** → API key (restriction **None** — used server-side) | optional |
+| `REVIEW_HASH_SALT` | Any long random text; without it the service role key is used | optional |
 | `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` in dev; your domain in prod | ✅ |
+
+The salon's alert email and WhatsApp number, and whether booking is open, are set in the app: **Admin → Web settings**.
 
 > ⚠️ `.env` / `.env.local` are gitignored — **never commit real keys.** The `service_role` key bypasses RLS and stays server-only (read only in `lib/supabase/admin.ts`, never shipped to the browser).
 
@@ -108,24 +101,34 @@ npm install
 
 ### 🗄️ Database (schema + seed)
 
-Apply the migrations with the Supabase CLI using a direct DB connection string (no `supabase login` needed):
+`supabase/migrations/` holds the whole schema, `0001` to `0036`, each with a comment that says what it does. Apply them with the Supabase CLI (no `supabase login` needed):
 
 ```bash
-# 0001_init.sql           — core tables, RLS, the double-booking EXCLUDE constraint
-# 0002_realtime.sql       — adds `bookings` to the realtime publication
-# 0003_auth_roles.sql     — `profiles` table (role + stylist link) and role RLS
-# 0004_data_retention.sql — anonymize_user_bookings() for privacy-safe deletion
-# 0005_site_content.sql   — `site_content` key/value table for editable copy
-# 0006_service_image.sql  — per-service `image_url` for photo-led service cards
-# 0007_reviews_ratings.sql— `stylist_reviews` table + `stylists.rating`/`rating_count`
-# 0008_booking_multi_service.sql — `bookings.service_ids[]` for multi-service visits
-# 0009_holidays.sql        — `holidays` table (SL public/poya days + manual closures)
-# 0010_profile_phone.sql   — `profiles.phone` (self-editable contact number)
-# 0011_owner_role.sql      — `owner` role: profile RLS + privilege-trigger rules so owners manage the user/staff team
-npx supabase db push --db-url "postgresql://postgres:<DB_PASSWORD>@db.<ref>.supabase.co:5432/postgres"
+npx supabase db push --db-url "<connection string from Supabase → Connect>"
 ```
 
-Then seed the real Vero data (12 services · 4 stylists · business hours · gallery). `supabase/seed.sql` is the source of truth — run it via the Supabase SQL editor or any Postgres client.
+For a new, empty database, then run `supabase/seed.sql` (services, stylists, hours, gallery) in the SQL editor.
+
+`supabase/after-deploy/` holds SQL that removes columns the older site still reads. Run it only once the new code is live.
+
+### 🐳 Local database (Docker)
+
+With Docker running, you can develop without touching the live data:
+
+```bash
+npm run db:start    # start Supabase (API on 127.0.0.1:54321, mailbox on 127.0.0.1:54324)
+npm run db:reset    # empty it, then apply all migrations and the seed
+npm run db:stop
+```
+
+Put the local URL and keys (`npm run db:status`) in `.env.development.local`. `npm run dev` and the tests use that file; it wins over `.env`.
+
+Google sign-in is switched on in `supabase/config.toml`. Put the keys of a **separate test client** in `supabase/.env` (gitignored), with `http://127.0.0.1:54321/auth/v1/callback` as its redirect URI, or set `enabled = false` there:
+
+```
+SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID=
+SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_SECRET=
+```
 
 ### 📦 Storage buckets (required)
 
@@ -149,33 +152,28 @@ The booking calendar can block SL public & poya holidays. It reads them from the
 
 If the key is unset, the calendar still works — no dates get blocked as holidays.
 
-### 👑 First admin (bootstrap)
+### 👑 First web developer (bootstrap)
 
-The `profiles_protect_privileges` trigger (migration `0003`) blocks role changes unless the caller is already an admin — so a plain `UPDATE` from the SQL editor silently leaves `role = 'user'`. To create the very first admin, disable the trigger for that one statement:
+A database trigger (`profiles_protect_privileges`) stops anyone from raising their own role, and it also blocks a plain `UPDATE` in the SQL editor. For the very first account, sign up on the site, then switch the trigger off for that one statement:
 
 ```sql
 alter table profiles disable trigger profiles_protect_privileges;
-update profiles set role = 'admin' where id = '<your-auth-user-id>';
+update profiles set role = 'webdev' where id = '<your-auth-user-id>';
 alter table profiles enable trigger profiles_protect_privileges;
 ```
 
-Then log out and back in (the role is read into the session at login). After this, manage all other roles from **Admin → People**.
+After this, manage all other roles from **Admin → People**.
 
 ### 🧬 Generated types
 
-DB types live in `lib/supabase/types.ts` (hand-authored to match the migration). Regenerate from the live schema (needs Docker **or** an access token):
-
 ```bash
-# with a local Docker daemon:
-npx supabase gen types typescript --db-url "<connection-string>" > lib/supabase/types.ts
-
-# or with an access token + project ref:
-SUPABASE_ACCESS_TOKEN=... npx supabase gen types typescript --project-id <ref> > lib/supabase/types.ts
+npx supabase gen types typescript --local > src/lib/supabase/types.ts   # local database
+npm run db:types                                                        # linked project
 ```
 
 ### 🔑 Auth configuration (Supabase)
 
-Auth is handled by Supabase (`@supabase/ssr`). Sign-in and registration live at **`/login`** and **`/signup`** (email/password or Google). `/admin/login` simply redirects to `/login?next=/admin`.
+Auth is handled by Supabase (`@supabase/ssr`). Sign-in, registration and "forgot password" are one **pop-up** over the site (`components/auth/auth-popup.tsx`; email/password or Google). `signInPath()` builds the address that opens it (`/?account=login&next=/admin`); the old `/login`, `/signup`, `/forgot-password` and `/admin/login` addresses redirect there.
 
 In **Supabase → Authentication → URL Configuration**, set:
 
@@ -184,7 +182,7 @@ In **Supabase → Authentication → URL Configuration**, set:
 
 In **Authentication → Providers**:
 
-- **Email** → this project uses email + password (not OTP). "Confirm email" can stay OFF for instant signup, or ON once you've wired custom SMTP (below).
+- **Email** → this project uses email + password (not OTP). Keep **"Confirm email" ON** for the live site (it needs the custom SMTP below): when it is off, anyone can sign up with somebody else's address.
 - **Google** → optional. Leave disabled unless you create real OAuth credentials in Google Cloud Console (the **Client IDs** field needs a real `...apps.googleusercontent.com` ID + secret, not a project name) and add the Supabase callback URL as an authorized redirect URI.
 
 > 🔁 The code derives every redirect from `NEXT_PUBLIC_SITE_URL`, so that env var **must** match your deployed domain or OAuth/confirmation links will point at the wrong host.
@@ -209,14 +207,17 @@ Staff invites and password recovery send real emails, so Supabase needs **custom
    `/auth/confirm` verifies the `token_hash` server-side (via `verifyOtp`), so links work on any device — unlike `/auth/callback`'s PKCE exchange, which needs the same-browser cookie.
 4. *(Recommended)* In **Authentication → Emails → Security**, enable the **"Password changed"** notification so account owners are alerted on any password change.
 
-### 👤 Roles (user / staff / owner / admin)
+### 👤 Roles
 
-New sign-ups are `user` by default. To grant the **first admin**, follow the [First admin (bootstrap)](#-first-admin-bootstrap) steps above (a plain `UPDATE` is silently blocked by the privilege trigger). After that, manage everyone else from the in-app **Admin → People** (or **Owner → My team**) page. Two ways to add a team member:
+| Role | Lands on | May do |
+|---|---|---|
+| `user` | the site | book, manage their own account and visits |
+| `staff` | `/staff` | their own schedule and public card; can't place customer bookings |
+| `receptionist` | `/admin` | front desk: bookings, blocked times, closed days |
+| `owner` | `/owner` | runs the shop: team, services, photos, hours, reviews, bookings |
+| `webdev` | `/admin` | everything, including texts, People and Web settings; can view the site as another role |
 
-- **Invite by email** — type an email, click **Invite as staff**: sends the Supabase invite, creates a hidden shell stylist card, and links it in one step.
-- **Promote an existing account** — set the role and linked stylist on any existing person.
-
-Roles are enforced by RLS, the `protect_profile_privileges` trigger, and `requireRole(...)` route guards. `admin` → `/admin`, `owner` → `/owner`, `staff` → `/staff`, `user` → `/`. Staff can browse the public site but can't book.
+New accounts are `user`. A stylist is invited by email from their card or from the team page: they choose a password, then edit their own card. Roles are enforced three times: by RLS policies, by the `profiles_protect_privileges` trigger, and by `requireRole(...)` on every page and action.
 
 ---
 
@@ -228,60 +229,41 @@ npm run build      # 📦 production build
 npm run start      # ▶️  serve the production build
 npm run typecheck  # 🟦 tsc --noEmit
 npm run lint       # ✨ eslint .
-npm test           # 🧪 Vitest unit + integration (incl. live double-booking test)
-npm run e2e        # 🎭 Playwright e2e (run `npm run build` first)
+npm test           # 🧪 Vitest
+npm run e2e        # 🎭 Playwright (starts the dev server itself)
 ```
 
-> 🧠 `npm test` includes `tests/double-booking.test.ts`, which hits the real database via the service-role key to assert the overlap constraint — it needs a populated `.env`. The e2e creates and cleans up a real booking row, so it needs DB access and a prior `npm run build`.
+> 🧠 The tests are kept out of this repository. They add and delete real rows, so they only run against the local database and stop if `.env.development.local` points anywhere else.
 
 ---
 
 ## ⚙️ How it works
 
-- 🧮 **Availability** (`lib/availability.ts`) — a pure, unit-tested function: given business hours, a service duration, and busy intervals (confirmed bookings + blocked slots), it returns open start times. The `getAvailability` server action feeds it real data; for a multi-service booking it uses the **summed** duration, and "any stylist" unions every stylist's openings.
-- 🗓️ **Calendar & holidays** (`lib/lk-holidays.ts`, `components/booking/step-date.tsx`) — the Date step is a month calendar; the Time step lists that day's slots. Sri Lankan holidays live in a `holidays` DB table and are **blocked** as closed days. The public calendar reads holidays **only from the DB** (never Google at request time, so no rate limits); an admin **syncs** them once per year from Google's public SL holiday calendar via **Admin → Holidays**. Degrades gracefully to no blocking when `GOOGLE_CALENDAR_API_KEY` / the table are absent.
-- 🔒 **Double-booking protection** — enforced in Postgres by a GiST `EXCLUDE` constraint, so two confirmed bookings for the same stylist can't overlap. `createBooking` catches the violation (`23P01`) and returns a graceful "slot just taken." Price & duration are always re-derived from the DB — never trusted from the client.
-- 📨 **Notifications** (`lib/notify/`) — go through a `Notifier` interface with three events (confirmed / cancelled / rescheduled) across three channels: Resend email (confirmation to the customer; change notices to the customer **and** the `SALON_NOTIFY_EMAIL` inbox), a WhatsApp staff alert via the Meta Cloud API (pre-approved templates; see `lib/notify/whatsapp.ts` for the template contracts), and an SMS stub. Every channel no-ops safely when unconfigured, so bookings always succeed.
-- 🔑 **Auth & accounts** — `/login` and `/signup` use Supabase email/password or Google OAuth; both flow through `/auth/callback`. `/forgot-password` emails a recovery link and `/reset-password` sets the new password (the same action powers "Change password" in Settings). Signup enforces password rules (`lib/auth/password.ts`) on the client *and* server. `safeNext` sanitizes every post-login redirect; `roleDefaultPath` sends each role to its home. Account management happens in **popups** hosted on the home page (`components/account/account-modals.tsx`): Edit profile (name, phone, avatar), My bookings (reschedule/cancel/rate), Settings (change password, delete account). Avatars resolve via `lib/avatar.ts` — an uploaded photo wins, otherwise a deterministic DiceBear fallback seeded by email/name.
-- ⭐ **Ratings & reviews** (`lib/reviews.ts`, `account/review-actions.ts`) — a customer may review only their **own completed** booking; ownership and state are re-verified server-side. The stylist's running average is recomputed app-side (`computeUpdatedRating` / `computeRemovedRating`) on insert/delete (no DB trigger), and the pure helpers are unit-tested. The `stylist_reviews` table and `stylists.rating`/`rating_count` columns are created by migration `0007`.
-- ✍️ **Editable content** (`lib/content/`) — homepage copy is stored per-block in the `site_content` table; `blocks.ts` defines each block's shape, `get.ts` fetches, and `merge.ts` overlays saved values onto defaults so the site renders even before anything is edited. Admins edit it from **Admin → Content**.
-- 🔏 **Privacy & deletion** — deleting an account calls the `anonymize_user_bookings()` `security definer` function (migration `0004`), which strips PII from past bookings while keeping the rows for business records.
-- 🛠️ **Admin & owner** (`/admin`, `/owner`) — guarded by `requireRole`; a sidebar shell with role-scoped nav. Admins see all bookings (live via Supabase Realtime) with status controls and a searchable/filterable table, plus full management of **Services**, **Stylists**, **Gallery**, **Content**, **Reviews**, **People** (role + stylist links, invite by email), **Schedule** and **Blocked slots**. Owners get a parallel `/owner` surface (reusing the admin components) scoped to running the shop and team.
-- 🧑‍🔧 **Staff Desk** (`/staff`) — a phone-first surface, RLS-scoped to the staff member's own chair: **Today** (stat strip, "up next" card, timeline with a *now* marker), **My week** (day-grouped, collapsible history), and **Account** (self-serve public-card editor with a visibility toggle). Complete / No-show / Cancel via in-app confirm sheets and full **Reschedule** against live availability. Name & photo sync two-way with the stylist card (`lib/identity/`).
+- 🧮 **Availability** (`lib/availability.ts`) — a pure function: hours, break, total visit time and busy times in, open start times out. "Any stylist" joins every stylist's openings.
+- 🔒 **Double-booking** — `createBooking` catches the constraint violation (`23P01`) and offers another time. Price, length, hours, breaks and closed days are checked again on the server; nothing from the browser is trusted.
+- 🗓️ **Holidays** (`lib/lk-holidays.ts`) — read from the `holidays` table only. **Admin → Holidays → Sync** fills it once a year.
+- 🔑 **Sign-in** (`components/auth/`) — Google returns to `/auth/callback`, email links to `/auth/confirm`. `/reset-password` opens only from a fresh email link. `safeNext` cleans every "go to" address after sign-in.
+- ⏸️ **Switches** (`lib/settings/`) — with customer sign-in off, or in maintenance, customers count as signed out everywhere and the pop-up shows what they can do instead. The team always gets in.
+- 📥 **Guest bookings** — visits booked without an account join it later, once the same email address is proved (email link or Google).
+- 📨 **Notifications** (`lib/notify/`) — confirmed, cancelled and moved visits go to email and WhatsApp. Each channel is skipped when it isn't set up, so a booking never fails because of it.
+- ✍️ **Texts** (`lib/content/`, `lib/i18n/`) — homepage texts are edited in **Admin → Content**; all other texts have their Sinhala in `translations.ts`.
 
 ---
 
 ## 📂 Project structure
 
 ```
-app/                   # 🧭 routes: public page, /book actions
-  login/ · signup/     # 🔑 auth pages (email/password + Google, shared PasswordInput)
-  forgot-password/ · reset-password/  # 🔑 password recovery flow
-  account/             # 👤 account server actions + popup content (profile, bookings, delete)
-  admin/(protected)/   # 🛠️ role-guarded shell: dashboard, services, stylists, gallery,
-                       #     content, reviews, people (invite), schedule, blocked-slots, holidays
-  owner/(protected)/   # 🏪 owner surface: home, bookings, my-day, team, services, photos, reviews, hours, time-off
-  staff/               # 🧑‍🔧 staff desk: today, schedule (my week), account (public-card editor)
-  auth/callback/       # 🔁 OAuth + PKCE code-exchange handler
-  auth/confirm/        # ✉️ token_hash verifier for invite/recovery/signup email links (cross-browser)
-components/site/        # 🎨 marketing sections (hero, lookbook, services, …)
-components/booking/     # 📅 5-step wizard (service · stylist · date · time · details)
-components/account/     # 👤 account popups (profile / bookings / settings) + provider
-components/auth/        # 🔑 shared auth-page shell + PasswordInput (eye toggle)
-components/admin/       # 🛠️ bookings table, list-toolbar (search/filter), block/image forms
-components/staff/        # 🧑‍🔧 staff booking card, confirm sheet, reschedule modal
-components/reviews/     # ⭐ star row + review list
-components/ui/          # 🧩 shared primitives (size-constrained Icon, Modal, …)
-lib/                    # 🧰 availability, time, validators, queries, notify, supabase clients
-lib/auth/              # 🔐 password rules, redirect-safety (safeNext), roles, role-rules, routing
-lib/identity/           # 🔁 two-way profile ↔ stylist name/photo sync (patch + IO)
-lib/staff/              # 🧑‍🔧 pure view/action/invite/card rules for the staff desk (unit-tested)
-lib/notify/             # 📧 channels (Resend/WhatsApp/SMS stub) + shared change-payload builder
-lib/content/           # ✍️ editable site-content blocks (get / merge / shapes)
-lib/reviews.ts          # ⭐ pure rating-average helpers (unit-tested)
-supabase/migrations/    # 🗄️ schema + RLS + realtime + roles + retention + content + service-image + reviews + multi-service + holidays + profile-phone + owner-role (0001–0011)
-supabase/seed.sql       # 🌱 real Vero data
-tests/                  # 🧪 vitest unit/integration; tests/e2e Playwright
+src/app/
+  (site)/              # 🎨 public pages: home, services, lookbook, stylists, reviews, visit, about, bridal, legal
+  book/                # 📅 booking page and its server actions
+  account/ · auth/     # 👤 account and sign-in server actions, OAuth + email-link routes
+  join/ · reset-password/  # ✉️ where staff invites and password links land
+  admin/(protected)/   # 🛠️ front desk + web dev: schedule, services, stylists, gallery, content, people, settings, …
+  owner/(protected)/   # 🏪 owner: bookings, my day, team, accounts, services, photos, reviews, hours, time off
+  staff/               # 🧑‍🔧 stylists: today, my week, my card
+src/components/        # 🧩 by area: site, home, booking, account, auth, admin, staff, ui
+src/lib/               # 🧰 rules and data: availability, settings, notify, auth, account, i18n, supabase, …
+supabase/              # 🗄️ migrations, seed, local config, after-deploy clean-up
 ```
 
 ---
@@ -289,7 +271,7 @@ tests/                  # 🧪 vitest unit/integration; tests/e2e Playwright
 ## ▲ Deploy (Vercel)
 
 1. Import the repo into Vercel.
-2. Add the same environment variables (Project → Settings → Environment Variables). Mark `SUPABASE_SERVICE_ROLE_KEY` and `RESEND_API_KEY` as **secret**; set `NEXT_PUBLIC_SITE_URL` to your production domain (e.g. `https://saloon-vero.vercel.app`).
+2. Add the same environment variables (Project → Settings → Environment Variables). Mark `SUPABASE_SERVICE_ROLE_KEY` and `RESEND_API_KEY` as **secret**; set `NEXT_PUBLIC_SITE_URL` to your production domain (e.g. `https://verosalon.lk`).
 3. In **Supabase → Authentication → URL Configuration**, add `https://<your-domain>/**` to **Redirect URLs** (and set the **Site URL** to your prod domain), or Google sign-in and emailed invite/recovery links will fail in production. If you use staff invites, also configure custom SMTP + the `/auth/confirm` email templates (see [Transactional auth emails](#️-transactional-auth-emails-smtp--templates)).
 4. Deploy 🚀 — public pages are server-rendered and booking/auth run via Server Actions; no extra build config needed. Production deploys from the `main` branch.
 
@@ -301,9 +283,9 @@ tests/                  # 🧪 vitest unit/integration; tests/e2e Playwright
 
 **Vero Salon — Hair & Beauty Unisex**
 
-📌 Attanagalla Road, Pasyala *(plus code 545H+F6)*
+📌 **Pasyala** — Attanagalla Road *(545H+F6)* · 077 369 9620
+📌 **Kaleliya** — 68/S, Mallewa *(54M7+9C8)* · 071 094 4410
 🕙 Open daily 10:00 AM – 12:00 AM
-📞 077 369 9620 · 071 094 4410 · 075 095 3004
 ⭐ 4.9 on Google
 
 [![Facebook](https://img.shields.io/badge/Facebook-1877F2?style=for-the-badge&logo=facebook&logoColor=white)](https://www.facebook.com/SaloonRV/)

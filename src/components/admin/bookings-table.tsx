@@ -6,6 +6,8 @@ import { createClient } from '@/lib/supabase/client';
 import { setBookingStatus, type BookingStatus } from '@/app/admin/(protected)/booking-actions';
 import { ListToolbar, type FilterChip } from '@/components/admin/list-toolbar';
 import { useT } from '@/lib/i18n/locale-context';
+import type { IconName } from '@/components/ui/icon';
+import { useConfirm } from '@/components/ui/confirm-dialog';
 
 export interface BookingRow {
   id: string;
@@ -36,9 +38,10 @@ function StatusChip({ status }: { status: BookingStatus }) {
   return <span className={`tag ${STATUS_CLASS[status]}`}>{tr(STATUS_LABEL[status])}</span>;
 }
 
-export function BookingsTable({ bookings }: { bookings: BookingRow[] }) {
+export function BookingsTable({ bookings, empty }: { bookings: BookingRow[]; empty?: { icon?: IconName; title: string } }) {
   const tr = useT();
   const router = useRouter();
+  const [ask, dialog] = useConfirm();
   const [pending, startTransition] = useTransition();
   // Unique per instance: the admin page mounts this table more than once
   // (Today + Upcoming). Supabase reuses a channel by name, so a shared name
@@ -56,11 +59,16 @@ export function BookingsTable({ bookings }: { bookings: BookingRow[] }) {
     };
   }, [router, channelId]);
 
-  function onSet(id: string, status: BookingStatus) {
+  async function onSet({ id, reference, customerName }: BookingRow, status: BookingStatus) {
+    // cancelling frees the time for someone else, so it can't be a slip of the finger
+    if (status === 'cancelled' && !(await ask({
+      message: `${tr('Cancel booking {ref}?').replace('{ref}', reference)} (${customerName})`,
+      confirmLabel: 'Cancel booking', cancelLabel: 'Keep booking',
+    }))) return;
     startTransition(async () => {
       const res = await setBookingStatus(id, status);
       if ('error' in res) {
-        alert(`${tr('Could not update booking')}: ${res.error}`);
+        alert(`${tr('Could not update booking')}: ${tr(res.error)}`);
         return;
       }
       router.refresh();
@@ -75,15 +83,17 @@ export function BookingsTable({ bookings }: { bookings: BookingRow[] }) {
     { id: 'cancelled', label: 'Cancelled', match: (b) => b.status === 'cancelled' },
   ];
 
-  return (
+  return (<>
+    {dialog}
     <ListToolbar
       items={bookings}
       placeholder="Search customer, phone or ref…"
       searchText={(b) => `${b.customerName} ${b.customerPhone} ${b.reference}`}
       chips={chips}
+      empty={empty}
       emptyLabel="No bookings match your filters."
       render={(rows) => (
-        <div style={{ overflowX: 'auto' }}>
+        <div className="btable">
           <table className="data-table">
             <thead>
               <tr>
@@ -94,23 +104,22 @@ export function BookingsTable({ bookings }: { bookings: BookingRow[] }) {
             <tbody>
               {rows.map((b) => (
                 <tr key={b.id}>
-                  <td data-label={tr('When')}>{b.whenLabel}</td>
+                  <td className="btable__when" data-label={tr('When')}>{b.whenLabel}</td>
                   <td data-label={tr('Customer')}>
                     <div style={{ fontWeight: 600 }}>{b.customerName}</div>
-                    <div style={{ opacity: 0.65, fontSize: 12.5 }}>{b.customerPhone}</div>
+                    <div style={{ opacity: 0.65, fontSize: '0.7812rem' }}>{b.customerPhone}</div>
                   </td>
-                  <td data-label={tr('Service')}>{b.serviceName}</td>
-                  <td data-label={tr('Stylist')}>{b.stylistName}</td>
+                  <td data-label={tr('Service')}>{tr(b.serviceName)}</td>
+                  <td data-label={tr('Stylist')}>{tr(b.stylistName)}</td>
                   <td className="ref" data-label={tr('Ref')}>{b.reference}</td>
                   <td data-label={tr('Status')}><StatusChip status={b.status} /></td>
                   <td className="data-table__actions" style={{ textAlign: 'right' }}>
-                    {ACTIONS.filter((a) => a.status !== b.status).map((a) => (
+                    {b.status !== 'cancelled' && ACTIONS.filter((a) => a.status !== b.status).map((a) => (
                       <button
                         key={a.status}
-                        className="btn btn--ghost"
-                        style={{ padding: '6px 11px', fontSize: 12.5, marginLeft: 6 }}
+                        className="afm-soft"
                         disabled={pending}
-                        onClick={() => onSet(b.id, a.status)}
+                        onClick={() => onSet(b, a.status)}
                       >
                         {tr(a.label)}
                       </button>
@@ -123,5 +132,5 @@ export function BookingsTable({ bookings }: { bookings: BookingRow[] }) {
         </div>
       )}
     />
-  );
+  </>);
 }

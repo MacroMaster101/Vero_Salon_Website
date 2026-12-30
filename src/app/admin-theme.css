@@ -2,7 +2,7 @@
    Same tokens as the public pages (red accent gradient, Poppins, soft lifted
    cards, gradient eyebrow rule) plus a collapsible sidebar:
    [data-side="full" | "rail"] on .admin-x (admin-frame.tsx).
-   Desktop only (≥861px); phones keep the app bar + bottom nav. */
+   Desktop only (≥861px); phones keep the app bar with a menu. */
 
 .admin-x {
   --side-w: 272px;
@@ -108,7 +108,7 @@
     grid-template-columns: var(--side-w) minmax(0, 1fr);
     transition: grid-template-columns .32s var(--ax-ease);
   }
-  .admin-x .side__back, .admin-x .side__theme { display: none; }
+  .admin-x .side__back { display: none; }
   .admin-x .shell__side {
     position: sticky; top: 0; height: 100vh; height: 100svh; overflow-y: auto; overflow-x: hidden;
     scrollbar-width: none; transition: padding .32s var(--ax-ease);
@@ -163,7 +163,7 @@
 @media (max-width: 860px) {
   .admin-x__collapse, .admin-x .side__group-label, .admin-x .side__mail { display: none; }
   .admin-x .side__brand-role { display: inline-block; flex: none; }
-  .admin-x .shell__main { padding: 18px 16px calc(84px + env(safe-area-inset-bottom)); }
+  .admin-x .shell__main { padding: 18px 16px calc(28px + env(safe-area-inset-bottom)); }
   .admin-x .shell__side { background: color-mix(in srgb, var(--bg) 92%, transparent); padding: 10px 14px; }
   .admin-x .side__brand { padding: 0; margin: 0; }
   .admin-x .side__back { margin: 0; }
@@ -190,25 +190,10 @@
 .admin-x .btn--ghost { background: var(--surface); }
 .admin-x .btn--ghost:hover { border-color: var(--accent); color: var(--accent-text); }
 
-/* ── stat tiles ─────────────────────────────────────────── */
-.admin-x .adash__tiles { gap: 16px; margin: 6px 0 34px; }
-.admin-x .atile {
-  position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: var(--ax-radius);
-  padding: 20px 20px 18px; box-shadow: var(--ax-lift); background: var(--surface);
-  transition: transform .35s var(--ax-ease), box-shadow .35s var(--ax-ease), border-color .3s;
-}
-.admin-x .atile::after { content: ""; position: absolute; right: -40px; top: -40px; width: 140px; height: 140px; border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%);
-  transition: transform .5s var(--ax-ease); }
-.admin-x .atile:hover { transform: translateY(-4px); box-shadow: var(--ax-lift-hover); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
-.admin-x .atile:hover::after { transform: scale(1.35); }
-.admin-x .atile__icon { position: absolute; top: 18px; right: 18px; width: 38px; height: 38px; border-radius: 12px;
-  display: grid; place-items: center; background: var(--accent-tint); color: var(--accent-text); z-index: 1; }
-.admin-x .atile__n { font-size: 42px; font-variant-numeric: tabular-nums; }
 
 /* ── cards, lists, forms ────────────────────────────────── */
 .admin-x .acard { border: 1px solid var(--line); border-radius: var(--ax-radius); padding: 22px; box-shadow: var(--ax-lift); }
-.admin-x .ainput, .admin-x .atextarea, .admin-x select.ainput { border-radius: 14px; background: var(--bg-2); border-color: transparent; }
+.admin-x .ainput, .admin-x .atextarea { border-radius: 14px; background: var(--bg-2); border-color: transparent; }
 .admin-x .ainput:hover, .admin-x .atextarea:hover { border-color: var(--line); }
 .admin-x .ainput:focus, .admin-x .atextarea:focus { background: var(--surface); border-color: var(--accent); }
 .admin-x .search input { background: var(--surface); box-shadow: var(--shadow-sm); }
@@ -228,13 +213,13 @@
 
 /* staggered entrance for lists and grids */
 @media (prefers-reduced-motion: no-preference) {
-  .admin-x :is(.adash__tiles > *, .mgrid > *, .alist > *, .acat-grid > *) { animation: ax-rise .5s var(--ax-ease) backwards; }
-  .admin-x :is(.adash__tiles, .mgrid, .alist, .acat-grid) > :nth-child(2) { animation-delay: .05s; }
-  .admin-x :is(.adash__tiles, .mgrid, .alist, .acat-grid) > :nth-child(3) { animation-delay: .1s; }
-  .admin-x :is(.adash__tiles, .mgrid, .alist, .acat-grid) > :nth-child(4) { animation-delay: .15s; }
-  .admin-x :is(.adash__tiles, .mgrid, .alist, .acat-grid) > :nth-child(5) { animation-delay: .2s; }
-  .admin-x :is(.adash__tiles, .mgrid, .alist, .acat-grid) > :nth-child(6) { animation-delay: .25s; }
-  .admin-x :is(.adash__tiles, .mgrid, .alist, .acat-grid) > :nth-child(n+7) { animation-delay: .3s; }
+  .admin-x :is(.mgrid > *, .alist > *, .acat-grid > *) { animation: ax-rise .5s var(--ax-ease) backwards; }
+  .admin-x :is(.mgrid, .alist, .acat-grid) > :nth-child(2) { animation-delay: .05s; }
+  .admin-x :is(.mgrid, .alist, .acat-grid) > :nth-child(3) { animation-delay: .1s; }
+  .admin-x :is(.mgrid, .alist, .acat-grid) > :nth-child(4) { animation-delay: .15s; }
+  .admin-x :is(.mgrid, .alist, .acat-grid) > :nth-child(5) { animation-delay: .2s; }
+  .admin-x :is(.mgrid, .alist, .acat-grid) > :nth-child(6) { animation-delay: .25s; }
+  .admin-x :is(.mgrid, .alist, .acat-grid) > :nth-child(n+7) { animation-delay: .3s; }
 }
 @media (prefers-reduced-motion: reduce) {
   .admin-x, .admin-x .shell__side { transition: none; }
@@ -271,8 +256,6 @@
 .acat-card__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: auto; }
 .acat-card__actions form { margin: 0; }
 .acat-openbtn { padding: 9px 16px; font-size: 13px; }
-.acat-card__arrow { transform: rotate(180deg); transition: transform .25s cubic-bezier(.22,.61,.36,1); }
-.acat-openbtn:hover .acat-card__arrow { transform: rotate(180deg) translateX(-3px); }
 
 /* the opened category: photo banner header */
 .acat-hero { position: relative; min-height: 190px; border-radius: 24px; overflow: hidden; margin-bottom: 22px;
@@ -302,7 +285,7 @@
 /* == v3: floating dock =========================================
    The whole console floats on the page: a rounded glass sidebar ("dock")
    and a glass top bar on desktop; a glass app bar + floating tab dock on
-   phones (same shape as the public site's bottom nav). Same red/black
+   phones. Same red/black
    tokens as everywhere else. */
 .admin-x { min-height: 100vh; min-height: 100svh; background: var(--bg); --dock-gap: 14px;
   --glass: color-mix(in srgb, var(--surface) 80%, transparent);
@@ -334,69 +317,20 @@
   /* glass app bar floating under the status bar */
   .admin-x .shell__side { top: 10px; margin: 10px 10px 0; border-radius: 22px; padding: 8px 10px;
     border: 1px solid var(--glass-line); background: var(--glass); box-shadow: var(--glass-shadow); }
-  /* phone top bar = logo + name on the left, your avatar on the right.
-     Back-to-site, theme and the role tag live in the bottom nav's More menu. */
+  /* logo and name on the left, the menu button on the right; everything else is in the menu */
   .admin-x .side__back, .admin-x .side__brand-role, .admin-x .shell__side > .side__id { display: none !important; }
-  .admin-x .more-sheet__row .lang-toggle { height: 42px; flex: none; }
-  .admin-x .side__theme { display: block; flex: none; }
   .admin-x .shell__side { padding: 8px 8px 8px 12px; }
   /* "Back to dashboard" buttons are redundant next to the Home tab */
   .admin-x .ahead > a.btn[href="/admin"] { display: none; }
   .admin-x.admin-x .ahead { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-  .admin-x .ahead__title { font-size: 28px; white-space: nowrap; }
+  .admin-x .ahead__title { font-size: 28px; }
   .admin-x.admin-x .ahead > .btn { width: auto; flex: none; padding: 9px 14px; font-size: 12.5px; white-space: nowrap; }
   .admin-x .side__logo { width: 34px; height: 34px; border-radius: 10px; }
-  .admin-x .shell__main { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+  .admin-x .shell__main { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
   .admin-x .ahead__icon { width: 46px; height: 46px; border-radius: 15px; }
   .admin-x .ahead__icon svg { width: 20px; height: 20px; }
   .admin-x .aempty--x { min-height: 0; padding-block: 30px; }
 
-  /* floating tab dock: same pill as the public bottom nav */
-  .admin-x .bottom-nav--admin {
-    left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom));
-    max-width: 520px; margin-inline: auto; padding: 8px; gap: 4px;
-    border: 1px solid var(--glass-line); border-radius: 26px;
-    background: color-mix(in srgb, var(--surface) 94%, transparent);
-    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-    box-shadow: 0 18px 40px -16px color-mix(in srgb, var(--accent-dark) 50%, transparent), inset 0 1px 0 color-mix(in srgb, #fff 6%, transparent);
-  }
-  .admin-x .bottom-nav--admin .bottom-nav__tab { border-radius: 16px; padding: 8px 2px 7px; gap: 4px;
-    transition: background .2s, color .2s, transform .15s; }
-  .admin-x .bottom-nav--admin .bottom-nav__tab:active { transform: scale(.94); }
-  .admin-x .bottom-nav--admin .bottom-nav__tab.is-active { background: color-mix(in srgb, var(--accent) 13%, transparent); }
-
-  /* "More" becomes a floating card of icon tiles above the dock */
-  .admin-x .more-sheet { background: rgba(0,0,0,.5); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
-  .admin-x .more-sheet__panel { left: 12px; right: 12px; bottom: calc(92px + env(safe-area-inset-bottom));
-    max-width: 520px; margin-inline: auto; border-radius: 24px; padding: 12px 12px 14px;
-    border: 1px solid var(--glass-line); box-shadow: var(--glass-shadow);
-    transform: translateY(16px) scale(.97); opacity: 0; transition: transform .25s var(--ax-ease), opacity .2s; }
-  .admin-x .more-sheet.open .more-sheet__panel { transform: none; opacity: 1; }
-  .admin-x .more-sheet__grip { display: none; }
-  .admin-x .more-sheet__links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .admin-x .more-sheet__links a { display: grid; justify-items: center; gap: 8px; padding: 14px 6px 12px; border: 0;
-    border-radius: 16px; background: color-mix(in srgb, var(--fg) 4%, transparent);
-    font-size: 12.5px; font-weight: 600; color: var(--fg-2); text-decoration: none; text-align: center; }
-  .admin-x .more-sheet__links a:active { transform: scale(.96); }
-  .admin-x .more-sheet__ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 13px;
-    background: var(--accent-tint); color: var(--accent-text); }
-  .admin-x .more-sheet__ic .ic { width: 19px; height: 19px; }
-  .admin-x .more-sheet__links a.is-active { color: var(--fg); background: color-mix(in srgb, var(--accent) 12%, transparent); }
-  .admin-x .more-sheet__links a.is-active .more-sheet__ic { background: var(--grad-gold); color: #fff; }
-  .admin-x .more-sheet__row { margin-top: 10px !important; }
-  /* you, at the top of More: tap to edit your profile */
-  .admin-x .more-sheet__account { margin-bottom: 10px; }
-  .admin-x .more-sheet__me { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 12px; cursor: pointer;
-    border: 1px solid var(--glass-line); border-radius: 18px; background: color-mix(in srgb, var(--accent) 7%, var(--surface));
-    color: var(--fg); font: inherit; text-align: left; }
-  .admin-x .more-sheet__me .avatar { width: 44px; height: 44px; flex: none; border-radius: 50%; overflow: hidden;
-    box-shadow: 0 0 0 2px var(--accent); }
-  .admin-x .more-sheet__me .avatar img { width: 100%; height: 100%; object-fit: cover; }
-  .admin-x.admin-x .more-sheet__me .side__who { display: grid; gap: 3px; min-width: 0; flex: 1; }
-  .admin-x.admin-x .more-sheet__me .side__mail { display: block; }
-  .admin-x .more-sheet__me::after { content: "Edit"; flex: none; font-size: 12px; font-weight: 700; color: var(--accent-text);
-    padding: 6px 12px; border-radius: 999px; background: var(--accent-tint); }
-  .admin-x .more-sheet__row .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 }
 
 /* == sidebar footer: language + sign out ======================= */
@@ -554,7 +488,7 @@
 .acsec__quote { margin: 0; font-family: var(--font-display); font-style: italic; font-size: 16px; line-height: 1.45; color: var(--fg); }
 .acsec__chip { justify-self: start; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 999px;
   background: var(--grad-gold); color: #fff; font-size: 12.5px; font-weight: 600; }
-.acsec__stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.acsec__stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(96px, 20%), 1fr)); gap: 8px; }
 .acsec__stats span { display: grid; gap: 2px; padding: 10px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); text-align: center; }
 .acsec__stats b { font-size: 20px; color: var(--fg); }
 .acsec__stats small { font-size: 11px; color: var(--fg-muted); line-height: 1.3; }
@@ -563,7 +497,7 @@
 .acsec__facts .ic, .acsec__facts svg { flex: none; margin-top: 2px; color: var(--accent-text); }
 .acsec__hours { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .acsec__hours li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 10px; border-radius: 10px; font-size: 13px; color: var(--fg-2); }
-.acsec__hours li b { font-weight: 600; color: var(--fg); font-variant-numeric: tabular-nums; }
+.acsec__hours li b { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 16px; white-space: nowrap; font-weight: 600; color: var(--fg); font-variant-numeric: tabular-nums; }
 .acsec__hours li em { color: var(--error); font-style: normal; font-weight: 600; }
 .acsec__hours li.is-today { background: var(--accent-tint); color: var(--accent-text); font-weight: 700; }
 @media (prefers-reduced-motion: no-preference) {
@@ -593,7 +527,7 @@
   .admin-x .atool--bar .afm-trigger { width: auto; padding: 0 16px; }
   .admin-x .atool--bar { position: static; }
   .admin-x .alist .arow { padding: 12px 10px 12px 16px; }
-  .admin-x .alist .arow .afm-soft span { display: none; }
+  .admin-x .alist .arow .afm-soft span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .admin-x .alist .arow .afm-soft { width: 36px; padding: 0; justify-content: center; }
   .aperson { grid-template-columns: auto minmax(0, 1fr) auto; }
   .aperson__tags { grid-column: 2 / -1; grid-row: 2; justify-content: flex-start; }
@@ -609,7 +543,7 @@
 .admin-x .arow__thumb--round { border-radius: 50%; }
 .admin-x .arow__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .admin-x .alist .arow:has(.arow__thumb) { padding-left: 12px; }
-/* phones: language + sign out live in the More sheet, theme in the app bar */
+/* phones: language, theme and sign out are in the menu */
 @media (max-width: 860px) { .admin-x .side__foot { display: none; } }
 @media (max-width: 860px) {
   .admin-x .atool .search { order: 1; }
@@ -634,25 +568,8 @@
   .admin-x[data-side="rail"] .side__foot > .side__me { justify-content: center; padding: 4px 0; border-color: transparent; background: transparent; }
 }
 /* read-only "you" card: no Edit tag, no hover/click affordance */
-.admin-x .more-sheet__me.side__id--static::after { content: none; }
-.admin-x .side__id--static { cursor: default; }
-.admin-x .side__foot > .side__me.side__id--static:hover { background: var(--surface); }
-/* the public bottom nav swaps tabs 3/4 to centre its Book button; the
-   admin/staff bars keep their own order */
-.bottom-nav.bottom-nav--admin > * { order: 0; }
 
 /* ── owner home shortcuts, in the admin card style ── */
-.admin-x .ohome { grid-template-columns: minmax(0, 1fr) 340px; }
-.admin-x .otiles { grid-template-columns: 1fr; gap: 8px; }
-.admin-x .otile { flex-direction: row; align-items: center; gap: 12px; min-height: 0; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); font-weight: 650; }
-.admin-x .otile .ic { flex: none; width: 18px; height: 18px; padding: 9px; border-radius: 11px; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
-.admin-x .otile__txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.admin-x .otile__txt small { font-weight: 450; font-size: 12.5px; color: var(--fg-2); }
-.admin-x .otile__go { margin-left: auto; width: 16px; height: 16px; color: var(--fg-2); transition: transform .15s ease, color .15s ease; }
-.admin-x .otile:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); box-shadow: none; }
-.admin-x .otile:hover .otile__go { color: var(--accent); transform: translateX(2px); }
-@media (max-width: 1100px) { .admin-x .ohome { grid-template-columns: 1fr; } .admin-x .otiles { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 560px) { .admin-x .otiles { grid-template-columns: 1fr; } }
 
 .admin-x .asec-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
 .admin-x .asec-head .asec-title { margin: 0; }
@@ -660,24 +577,8 @@
 .admin-x .oday__card { border-radius: 14px; }
 .admin-x .oday__time { font-family: inherit; font-weight: 700; color: var(--accent); }
 
-/* owner pages: the sidebar / bottom nav already lead Home */
+/* owner pages: the menu already leads Home */
 .admin-x .oback { display: none; }
-
-/* ── Web settings ── */
-.admin-x .asettings { display: grid; gap: 18px; max-width: 760px; }
-.admin-x .asettings__card { padding: 20px 20px 8px; }
-.admin-x .asettings__card .asec-title { font-size: 16px; }
-.admin-x .aset { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); cursor: pointer; }
-.admin-x .asec-title + .aset { border-top: 0; padding-top: 4px; }
-.admin-x .aset__icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; color: var(--fg-2); background: color-mix(in srgb, var(--fg) 6%, transparent); transition: color .2s, background .2s; }
-.admin-x .aset.is-on .aset__icon { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
-.admin-x .aset--danger.is-on .aset__icon { color: #fff; background: var(--accent); }
-.admin-x .aset__txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
-.admin-x .aset__txt b { font-size: 15px; color: var(--fg); }
-.admin-x .aset__txt small { font-size: 13px; color: var(--fg-2); line-height: 1.45; }
-.admin-x .aset__switch { margin: 0; flex: none; }
-.admin-x .asettings__bar { display: flex; align-items: center; justify-content: flex-end; gap: 14px; position: sticky; bottom: 12px; padding: 12px 14px; border-radius: 16px; background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(10px); border: 1px solid var(--line); }
-@media (max-width: 860px) { .admin-x .asettings__bar { bottom: calc(84px + env(safe-area-inset-bottom)); } }
 
 /* Control room header buttons (Maintenance popup trigger + Blocked slots link): one size */
 .admin-x .abtn-row > .afm-soft, .admin-x .abtn-row > .afm-trigger, .admin-x .abtn-row > .btn { height: 42px; padding: 0 18px; font-size: 14px; font-weight: 600; justify-content: center; }
@@ -694,12 +595,11 @@
   .admin-x[data-side="full"] .side__nav {
     flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
     margin-inline: -6px; padding: 2px 6px 12px;
-    scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--fg) 18%, transparent) transparent;
+    scrollbar-width: none;
     /* soft fade where links slide under the pinned header / footer */
     mask-image: linear-gradient(to bottom, transparent 0, #000 10px, #000 calc(100% - 16px), transparent 100%);
   }
-  .admin-x[data-side="full"] .side__nav::-webkit-scrollbar { width: 6px; }
-  .admin-x[data-side="full"] .side__nav::-webkit-scrollbar-thumb { border-radius: 6px; background: color-mix(in srgb, var(--fg) 18%, transparent); }
+  .admin-x[data-side="full"] .side__nav::-webkit-scrollbar { display: none; }
   .admin-x[data-side="full"] .side__foot { padding-top: 10px; border-top: 1px solid var(--line); }
 }
 
@@ -743,22 +643,14 @@
   display: grid; place-items: center; font-size: 10px; font-weight: 700; font-style: normal; line-height: 1; color: #fff; background: var(--accent);
   border: 2px solid var(--surface); }
 .nav-dot { position: absolute; top: -2px; right: -4px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); border: 2px solid var(--surface); }
-.admin-x .more-sheet__ic, .bottom-nav--admin .bottom-nav__icon { position: relative; }
 
 /* owner home: "new reviews are waiting" */
-.admin-x .onotice { display: flex; align-items: center; gap: 14px; margin: 0 0 18px; padding: 14px 16px; border-radius: 16px; text-decoration: none; color: var(--fg);
-  background: color-mix(in srgb, var(--accent) 8%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line)); transition: border-color .2s, transform .2s; }
-.admin-x .onotice:hover { border-color: var(--accent); transform: translateY(-1px); }
-.admin-x .onotice__ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; flex: none; color: #fff; background: var(--grad-gold); }
-.admin-x .onotice__txt { display: grid; gap: 2px; min-width: 0; }
-.admin-x .onotice__txt b { font-size: 15px; }
-.admin-x .onotice__txt small { font-size: 12.5px; color: var(--fg-2); }
-.admin-x .onotice__go { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; color: var(--accent-text); white-space: nowrap; }
-@media (max-width: 600px) { .admin-x .onotice__txt small { display: none; } }
 
 /* salon reviews moderation: status tags, dimmed hidden rows */
 .sreview--pending { border-color: var(--accent) !important; }
 .sreview--hidden { opacity: .62; }
+.sreview__who { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; }
+.sreview__who .rface { margin-right: 4px; }
 .sreview--hidden:hover { opacity: 1; }
 .sreview__foot { flex-wrap: wrap; row-gap: 8px; }
 .sreview__btns { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px; }
@@ -768,3 +660,119 @@
 .sreview__tag--approved { background: color-mix(in srgb, #22a06b 14%, transparent); color: #1f8a5c; }
 [data-theme="dark"] .sreview__tag--approved { color: #4cc790; }
 .sreview__tag--blocked { background: color-mix(in srgb, var(--error, #d33) 14%, transparent); color: var(--error, #d33); }
+
+/* each admin page eases in; CSS, so the page shows even before its scripts load */
+@media (prefers-reduced-motion: no-preference) { .admin-x__page { animation: admin-page-in .38s cubic-bezier(.22, .61, .36, 1); } }
+@keyframes admin-page-in { from { opacity: 0; transform: translateY(14px); } }
+
+/* ── lookbook categories on the Photos page (gallery/look-categories.tsx) ── */
+.lcat__pic { width: 100%; height: 100%; object-fit: cover; object-position: 50% 16%; display: block; }
+.acat-card__icon:has(.lcat__pic), .acat-hero__icon:has(.lcat__pic) { width: 50px; height: 50px; padding: 0; border-radius: 50%; overflow: hidden; border: 2px solid #fff; }
+.acat-open--looks .acat-hero__img { object-position: 50% 24%; }
+.acat-grid--looks .acat-card__img { object-position: 50% 22%; }
+.atool--looks { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.atool--looks .acat-hint { flex: 1 1 260px; }
+
+/* ── dropdown (components/admin/select.tsx) ── */
+.asel { position: relative; min-width: 0; }
+.asel__btn { display: flex; align-items: center; gap: 10px; min-height: 46px; font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.asel__txt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.asel__ic { color: var(--accent-text); }
+.asel__img { flex: none; width: 24px; height: 24px; border-radius: 50%; overflow: hidden; background: var(--bg-2); }
+.asel__img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.asel__chev { color: var(--fg-muted); transform: rotate(90deg); transition: transform .2s; }
+.asel__btn[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-tint); }
+.asel__btn[aria-expanded="true"] .asel__chev { transform: rotate(-90deg); }
+.asel__list { position: fixed; inset: auto; box-sizing: border-box; margin: 0; padding: 6px; list-style: none; overflow-y: auto; overscroll-behavior: contain;
+  color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 24px 60px -18px rgba(0,0,0,.55);
+  scrollbar-width: thin; scrollbar-color: var(--line) transparent; font-size: 14px; animation: asel-in .16s ease-out; }
+@keyframes asel-in { from { opacity: 0; transform: translateY(-4px); } }
+.asel__list--2 { grid-template-columns: 1fr 1fr; gap: 2px; }
+.asel__list--2:popover-open { display: grid; }
+.asel__list li { display: flex; align-items: center; gap: 11px; min-height: 42px; padding: 0 11px; border-radius: 11px; cursor: pointer; }
+.asel__list li.is-at { background: var(--bg-2); }
+.asel__list li[aria-selected="true"] { background: var(--accent-tint); color: var(--accent-text); font-weight: 650; }
+.asel__list li[aria-selected="true"].is-at { box-shadow: inset 0 0 0 1.5px var(--accent); }
+@media (prefers-reduced-motion: reduce) { .asel__list { animation: none; } }
+
+/* pop-ups and the round button live here; in the shell's grid it took a second row as tall as the page */
+#admin-modals { position: absolute; }
+
+/* ── cards put in order by moving them (components/admin/drag-list.tsx) ── */
+.drag { position: relative; }
+.drag > li { cursor: grab; user-select: none; -webkit-user-select: none; }
+.drag:not(.drag--out) > li:only-child { cursor: auto; }
+.drag:not(.drag--out) > li:only-child .drag-handle { display: none; }
+.drag img { -webkit-user-drag: none; }
+.drag-handle { flex: none; display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 11px; background: none;
+  color: var(--fg-muted); cursor: grab; touch-action: none; transition: background .2s, color .2s; }
+.drag-handle:hover { background: var(--accent-tint); color: var(--accent-text); }
+.drag-handle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mcard__media .drag-handle, .acat-card > .drag-handle { position: absolute; top: 10px; right: 10px; z-index: 2; color: #fff; background: rgba(0,0,0,.55); }
+.mcard__media .drag-handle:hover, .acat-card > .drag-handle:hover { background: var(--accent); }
+.acat-card { position: relative; }
+.admin-x .acat-card .acat-card__flag { right: 54px; }
+.drag.is-dragging, .drag.is-dragging * { cursor: grabbing !important; }
+.admin-x .drag > li.is-held { position: relative; z-index: 6; transition: none; border-color: var(--accent); box-shadow: 0 26px 50px -16px rgba(0,0,0,.6); }
+
+/* ── phones: titles beside an icon-only site link, one hint per page, readable small text ── */
+@media (max-width: 860px) {
+  .admin-x.admin-x .ahead > .btn.ahead__site { width: 44px; height: 44px; padding: 0; justify-content: center; border-radius: 50%; }
+  .admin-x .ahead__site span { display: none; }
+  .admin-x .ahead:has(> .ahead__site) { flex-wrap: nowrap; }
+  /* the page's own line under the title already says it */
+  .admin-x .apage__lead ~ * .acat-hint { display: none; }
+  .admin-x .bk-card { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: 10px 12px; }
+  .admin-x .bk-card__del { grid-column: 3 / -1; justify-self: end; }
+  .admin-x .bk-card__time span { font-size: 12px; }
+  .admin-x .adrow__date :is(small, span) { font-size: 11.5px; }
+}
+@media (max-width: 860px) {
+  .admin-x .apage__lead ~ * .atool:has(> .acat-hint) { min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+  /* long (Sinhala) words wrap instead of leaving the screen */
+  .admin-x :lang(si) .ahead__title, :lang(si) .admin-x .ahead__title { font-size: 24px; line-height: 1.3; }
+  .admin-x .bk-list--grid { grid-template-columns: minmax(0, 1fr); }
+  .admin-x .ahead .btn, .admin-x .asec-head .btn, .admin-x .afm-trigger { white-space: normal; line-height: 1.25; }
+  .admin-x .abtn-row .afm-soft { min-width: 0; padding-inline: 10px; justify-content: center; white-space: normal; text-align: center; line-height: 1.2; }
+  :lang(si) .admin-x .abtn-row .afm-soft { font-size: 12px; }
+}
+@media (max-width: 400px) { :lang(si) .scard__actions .afm-soft svg { display: none; } }
+
+/* ── the page's add button: in its place on a computer, round and floating (.afm-fab) on a phone ── */
+@media (max-width: 860px) { .admin-x .btn.afm-trigger--pc { display: none; } }
+
+/* ── reviews: as many beside each other as fit, buttons along the bottom ── */
+.review-list--desk { grid-template-columns: repeat(auto-fill, minmax(min(100%, 370px), 1fr)); }
+.review-list--desk > .review { display: flex; flex-direction: column; min-width: 0; }
+.review-list--desk .review__foot { margin-top: auto; padding-top: 12px; }
+.admin-x .sreview__tag { white-space: nowrap; }
+@media (max-width: 860px) {
+  .sreview__btns .afm-soft { height: 40px; }
+  .sreview__btns .afm-icon { flex: none; width: 40px; height: 40px; }
+}
+/* small phones: the bin stays on the buttons' row */
+@media (max-width: 480px) {
+  .admin-x .sreview__btns { flex-wrap: nowrap; gap: 6px; width: 100%; }
+  .admin-x .sreview__btns .afm-soft { flex: 1 1 auto; min-width: 0; padding-inline: 8px; justify-content: center; line-height: 1.2; }
+  :lang(si) .admin-x .sreview__btns { flex-wrap: wrap; } /* longer words: they take a second row */
+}
+
+/* ── bookings table: the row's buttons side by side ── */
+.data-table__actions { white-space: nowrap; }
+.data-table__actions .afm-soft { margin-left: 6px; }
+@media (max-width: 860px) { .data-table__actions { white-space: normal; } }
+@media (max-width: 640px) {
+  .admin-x .data-table .data-table__actions { flex-wrap: nowrap; gap: 6px; }
+  .data-table__actions .afm-soft { flex: 1 1 auto; min-width: 0; height: auto; min-height: 40px; margin: 4px 0 0; padding: 4px 6px; justify-content: center; line-height: 1.2; white-space: normal; text-align: center; }
+  :lang(si) .data-table__actions .afm-soft { width: min-content; font-size: 12px; }
+}
+
+/* ── web dev: "View as" beside Sign out, and in the phone menu ── */
+.admin-x .side__foot > .viewas, .admin-x .side__foot > .viewas + form { flex: 1 1 calc(50% - 4px); }
+.admin-x .side__foot > .viewas + form .side__signout { padding: 0 6px; }
+@media (min-width: 861px) {
+  .admin-x[data-side="rail"] .side__foot > .viewas .viewas__pill { width: 40px; height: 40px; }
+  .admin-x[data-side="rail"] .side__foot > .viewas .viewas__pill span { display: none; }
+  .admin-x[data-side="rail"] .side__foot > .viewas .viewas__menu { left: calc(100% + 12px); bottom: 0; }
+}
+

@@ -7,7 +7,7 @@ export function money(n: number): string {
 // minutes-from-midnight → "10:00 AM" / "12:00 AM" (1440 = midnight)
 export function minutesToLabel(min: number, locale?: string): string {
   if (min === 1440 && locale === 'si') {
-    return 'මධ්‍යම රාත්‍රී 12:00';
+    return 'රෑ 12:00';
   }
   const m = min % 1440;
   const h24 = Math.floor(m / 60);
@@ -32,3 +32,6 @@ export function hoursRangeLabel(
     ? `${range(h.open_minute, bs)}, ${range(be, h.close_minute)}`
     : range(h.open_minute, h.close_minute);
 }
+
+/** A link that starts a call. */
+export const telHref = (phone: string) => `tel:${phone.replace(/\s/g, '')}`;

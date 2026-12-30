@@ -9,7 +9,9 @@ import { FormError } from '@/components/auth/form-error';
 import { SubmitButton } from '@/components/auth/submit-button';
 import { t } from '@/lib/i18n/translations';
 
-export function ResetForm({ email, locale = 'en' }: { email: string; locale?: string }) {
+/** `joining`: staff who were just invited; `staff` go on to their card. */
+export function ResetForm({ email, locale = 'en', staff = false, joining = false }: { email: string; locale?: string; staff?: boolean; joining?: boolean }) {
+  const [first] = useState(joining); // still so once it is saved
   const [state, action] = useActionState(updatePassword, undefined);
   const [pw, setPw] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -21,18 +23,18 @@ export function ResetForm({ email, locale = 'en' }: { email: string; locale?: st
   if (state && 'ok' in state) {
     return (
       <AuthShell back={{ href: '/', label: t('Back to home', locale) }} locale={locale}>
-          <span className="eyebrow">{t('Done', locale)}</span>
-          <h1 className="h-section auth__title">{t('Password', locale)} <em>{t('updated', locale)}</em></h1>
+          <h1 className="h-section auth__title">{first ? t('Password saved', locale) : <>{t('Password', locale)} <em>{t('updated', locale)}</em></>}</h1>
           <p className="auth__lead">{t("You're signed in and your new password is active.", locale)}</p>
-          <p className="auth__alt" style={{ textAlign: 'left' }}><Link href="/">← {t('Back to home', locale)}</Link></p>
+          {staff
+            ? <Link className="btn btn--primary btn--lg vjoin__go" href="/staff/card">{t(first ? 'Make your card' : 'Go to my card', locale)}</Link>
+            : <Link className="btn btn--primary btn--lg vjoin__go" href="/">{t('Back to home', locale)}</Link>}
       </AuthShell>
     );
   }
 
   return (
     <AuthShell back={{ href: '/', label: t('Back to home', locale) }} locale={locale}>
-        <span className="eyebrow">{t('Reset password', locale)}</span>
-        <h1 className="h-section auth__title">{t('Choose a new', locale)} <em>{t('password', locale)}</em></h1>
+        <h1 className="h-section auth__title">{first ? t('Choose a password', locale) : <>{t('Choose a new', locale)} <em>{t('password', locale)}</em></>}</h1>
         {email && <p className="auth__lead">{t('for', locale)} <b>{email}</b></p>}
 
         <form action={action}>

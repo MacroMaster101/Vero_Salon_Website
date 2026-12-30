@@ -1,0 +1,150 @@
+/* Our story (app/(site)/about/page.tsx): the team, a few words, one day from opening
+   to midnight (components/site/day-story.tsx) and a way in. */
+.home.home--studio main {
+  & .vabout { padding-top: 0; }
+
+  /* the team fills the first screen, the words lie on their aprons */
+  & .vabout__hero { position: relative; display: grid; height: calc(100svh - var(--bar, 88px)); min-height: 480px; max-height: 1100px; margin-inline: clamp(12px, 1.4vw, 24px); border-radius: 32px; overflow: hidden; background: #16110f; }
+  & .vabout__team, & .vabout__title { grid-area: 1 / 1; min-width: 0; min-height: 0; }
+  & .vabout__team { position: relative; }
+  & .vabout__team img { object-position: 50% 22%; }
+  & .vabout__title { position: relative; align-self: end; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: end; gap: 20px clamp(32px, 5vw, 96px); padding: clamp(110px, 17vw, 300px) max(96px, 3.4vw) clamp(26px, 3.2vw, 56px) clamp(24px, 3.4vw, 64px); background: linear-gradient(transparent, rgb(12 8 7 / .58) 46%, rgb(12 8 7 / .9)); }
+  & .vabout__title h1 { max-width: 13ch; font-size: clamp(40px, 5.8vw, 104px); line-height: 1; color: #fff; }
+  & .vabout__title p { max-width: 46ch; padding-bottom: .4em; font-size: clamp(16px, 1.2vw, 20px); color: rgb(255 255 255 / .88); }
+
+  & .vabout__words { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(260px, 1fr); gap: clamp(40px, 7vw, 128px); align-items: center; padding-block: clamp(64px, 8.5vw, 150px); }
+  & .vabout__words > :only-child { grid-column: 1 / -1; }
+  & .vabout__text { display: grid; gap: 24px; }
+  & .vabout__text p { font-size: clamp(25px, 2.75vw, 46px); font-weight: 500; line-height: 1.28; letter-spacing: -.03em; color: var(--fg); }
+  & .vabout__text .vabout__sign { font-size: 16px; font-weight: 400; letter-spacing: 0; color: var(--fg-2); }
+  & .vabout__facts > div { display: flex; flex-direction: row-reverse; align-items: baseline; justify-content: space-between; gap: 20px; padding-block: clamp(12px, 1.1vw, 20px); border-bottom: 1px solid var(--line); }
+  & .vabout__facts > div:last-child { border: 0; }
+  & .vabout__facts dd { font-size: clamp(27px, 2.3vw, 38px); font-weight: 600; line-height: 1.2; letter-spacing: -.045em; white-space: nowrap; color: var(--fg); }
+  & .vabout__facts dt { font-size: 15.5px; text-align: right; color: var(--fg-2); }
+
+  /* one day as a time-lapse: a rounded card that stays while the hours pass */
+  & .vlapse { position: relative; height: calc(100svh + (var(--n) - 1) * 62svh); --sky: rgb(38 122 196); --low: rgb(170 217 243); --sun: -30deg; --moon: -210deg; --night: 0; }
+  & .vlapse__stage { position: sticky; top: 0; display: grid; align-items: center; height: 100svh; min-height: 540px; }
+  & .vlapse__card { display: grid; grid-template: auto minmax(0, 1fr) auto auto / minmax(290px, 1fr) minmax(0, 2.35fr); gap: 0 clamp(22px, 2.2vw, 40px); height: min(calc(100svh - 48px), 62vw, 980px); min-height: 500px; padding: clamp(12px, 1vw, 18px); border-radius: 40px; background: var(--bg-2); }
+  & .vlapse h2 { padding: clamp(10px, 1vw, 18px) 0 clamp(14px, 1.3vw, 24px) clamp(8px, .9vw, 16px); font-size: clamp(30px, 3.1vw, 54px); line-height: 1.05; }
+  & .vlapse__sky { position: relative; grid-area: 2 / 1; min-height: 150px; border-radius: 28px; overflow: hidden; background: linear-gradient(var(--sky), var(--low)); isolation: isolate; }
+  & .vlapse__time { grid-area: 2 / 1; z-index: 1; place-self: start; margin: 16px 20px; font-size: clamp(24px, 1.9vw, 34px); font-weight: 600; line-height: 1.2; letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: #fff; text-shadow: 0 1px 10px rgb(0 0 0 / .3); }
+  /* the scene sits on the bottom edge and always shows from the midday sun down to the road */
+  & .vlapse__sky { container-type: size; font-family: var(--font-sans); --wall: color-mix(in srgb, #5d463f calc(var(--night) * 100%), #f4e7d8); --base: color-mix(in srgb, #40302b calc(var(--night) * 100%), #d8c5b0); --sign: #c40d0d; --frame: #2a2624; --warm: #ffdf9e; --glass: #ffeec9; --post: #8b8580; --pane: color-mix(in srgb, #ffe3a6 calc(var(--night) * 100%), #dff0f5); }
+  & .vlapse__sky > svg { position: absolute; bottom: 0; left: 50%; width: min(114%, 125cqh); height: auto; overflow: visible; transform: translateX(-50%); }
+  & .vlapse__sky .vst-shop { width: 100%; height: 100%; }
+  & .vlapse .is-clouds { fill: #fff; opacity: calc(.8 - var(--night) * .72); }
+  & .vlapse .is-stars { fill: #fff; opacity: var(--night); }
+  & .vlapse .is-path { fill: none; stroke: #fff; stroke-width: 1.5; stroke-dasharray: 2 8; stroke-linecap: round; opacity: .55; }
+  & .vlapse :is(.is-sun, .is-moon) { transform-origin: 200px 300px; }
+  & .vlapse .is-sun { fill: #ffd23f; rotate: var(--sun); & > :first-child { opacity: .3; } }
+  & .vlapse .is-moon { fill: #f4efdc; rotate: var(--moon); & > :not(:first-child) { fill: #d3ccb2; } }
+  & .vlapse .is-land { fill: color-mix(in srgb, #0d1124 calc(var(--night) * 100%), #28563f); }
+  & .vlapse .is-lot, & .vlapse .is-parked { filter: brightness(calc(1 - var(--night) * .42)); }
+  & .vlapse .is-glow { opacity: calc(var(--night) * .75); }
+  /* a vehicle drives along the front, then pulls into its bay; it leaves the same way */
+  & .vlapse .is-parked { transition: translate 1.3s cubic-bezier(.3,.1,.2,1); & > g { transition: translate .4s ease .95s; } }
+  & .vlapse .is-parked:is(.is-coming, .is-gone) { transition: translate 1.2s cubic-bezier(.6,0,.8,.5) .25s; & > g { translate: 0 24px; transition: translate .35s ease; } }
+  & .vlapse .is-coming { translate: -720px; } & .vlapse .is-gone { translate: 720px; }
+  & .vlapse__photos { position: relative; grid-area: 1 / 2 / 4 / 3; min-height: 0; border-radius: 28px; overflow: hidden; }
+  & .vlapse__photos figure { position: absolute; inset: 0; opacity: 0; transition: opacity .9s cubic-bezier(.45,0,.25,1); }
+  & .vlapse__photos figure.is-on { opacity: 1; }
+  & .vlapse__photos img { object-position: 50% 60%; }
+  & .vlapse ol { display: grid; padding: clamp(16px, 1.5vw, 28px) 0 clamp(6px, .6vw, 12px) clamp(8px, .9vw, 16px); grid-area: 3 / 1 / 5 / 2; }
+  & .vlapse li { grid-area: 1 / 1; opacity: 0; translate: 0 12px; transition: opacity .2s ease, translate .45s cubic-bezier(.16,1,.3,1); }
+  & .vlapse li.is-on { opacity: 1; translate: none; transition-delay: .14s; }
+  & .vlapse h3 { font: 600 clamp(26px, 2.35vw, 42px)/1.1 var(--font-sans); letter-spacing: -.035em; color: var(--fg); }
+  & .vlapse li p { margin-top: 8px; min-height: 4.5em; font-size: clamp(16px, 1.2vw, 20px); line-height: 1.5; color: var(--fg-2); }
+  & .vlapse nav { grid-area: 4 / 2; position: relative; display: flex; justify-content: space-between; margin: 16px 62px 0 8px; border-top: 3px solid color-mix(in srgb, var(--fg) 14%, transparent); }
+  & .vlapse nav::before { content: ""; position: absolute; top: -3px; left: 0; width: 100%; height: 3px; background: #e51212; transform: scaleX(var(--gone, 0)); transform-origin: 0 0; }
+  & .vlapse nav button { min-width: 44px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--fg-2); font: 500 15px/1.3 var(--font-sans); white-space: nowrap; cursor: pointer; transition: color .2s; }
+  & .vlapse nav button:first-child { text-align: left; } & .vlapse nav button:last-child { text-align: right; }
+  & .vlapse nav button:is(:hover, [aria-current]) { color: var(--fg); }
+  & .vlapse nav button[aria-current] { font-weight: 700; }
+
+  & .vabout__end { display: grid; justify-items: center; gap: clamp(22px, 2.2vw, 34px); padding-top: clamp(64px, 8vw, 132px); text-align: center; }
+  & .vabout__end h2 { max-width: 18ch; font-size: clamp(32px, 4.6vw, 80px); line-height: 1.05; }
+  & .vabout__end > div:last-child { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  & .vabout__faces { display: flex; }
+  & .vabout__faces span { width: clamp(68px, 6.4vw, 108px); aspect-ratio: 1; margin-left: -16px; border: 4px solid var(--bg); border-radius: 50%; overflow: hidden; background: var(--bg-2); }
+  & .vabout__faces span:first-child { margin-left: 0; }
+  & .vabout__faces :is(.img-slot, img) { object-position: 50% 12%; }
+
+  /* upright tablets: the whole team fits */
+  @media (max-aspect-ratio: 1/1) and (min-width: 768px) { & .vabout__hero { height: 90vw; } & .vabout__team img { object-position: 56% 22%; } }
+  @media (max-width: 1023px) { & .vabout__words { grid-template-columns: 1fr; gap: 36px; } }
+  /* upright tablets: the photo on top, sky and words side by side under it */
+  @media (max-aspect-ratio: 1/1) and (min-width: 768px) {
+    & .vlapse__card { grid-template: auto minmax(0, 1fr) auto auto / 1fr 1fr; height: min(calc(100svh - 48px), 125vw); }
+    & .vlapse h2 { grid-area: 1 / 1 / 2 / 3; }
+    & .vlapse__photos { grid-area: 2 / 1 / 3 / 3; }
+    & .vlapse nav { grid-area: 3 / 1 / 4 / 3; }
+    & .vlapse__sky { grid-area: 4 / 1; aspect-ratio: 1.7; margin-top: 14px; }
+    & .vlapse__time { grid-area: 1 / 2; place-self: center end; margin: 0 12px 0 0; color: var(--fg-2); text-shadow: none; }
+    & .vlapse ol { grid-area: 4 / 2; align-items: center; }
+    & .vlapse h3 { font-size: 32px; }
+    & .vlapse li p { min-height: 0; font-size: 18px; }
+  }
+  @media (max-width: 767px) {
+    /* heading, then everyone in one rounded photo, then the words: all on the page itself */
+    & .vabout { padding-top: 14px; }
+    & .vabout__hero { display: flex; flex-direction: column; gap: 18px; height: auto; min-height: 0; max-height: none; margin-inline: 0; padding-inline: 16px; border-radius: 0; background: none; overflow: visible; }
+    & .vabout__title { display: contents; }
+    & .vabout__title h1 { order: 1; max-width: none; font-size: clamp(36px, 11.6vw, 64px); color: var(--fg); }
+    & .vabout__team { order: 2; aspect-ratio: 1 / 1.02; border-radius: 28px; overflow: hidden; }
+    & .vabout__team img { object-position: 47% 0; }
+    & .vabout__title p { order: 3; padding: 0; font-size: 17px; line-height: 1.55; color: var(--fg-2); }
+    & .vabout__words { gap: 26px; padding-block: 44px 52px; }
+    & .vabout__text { gap: 14px; }
+    & .vabout__text p { font-size: clamp(22px, 6.2vw, 32px); }
+    & .vabout__facts { order: -1; display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 24px; }
+    & .vabout__facts > div { display: flex; flex-direction: column-reverse; align-items: flex-start; justify-content: flex-end; gap: 2px; padding: 14px 16px; }
+    & .vabout__facts > div:nth-child(odd) { border-right: 1px solid var(--line); }
+    & .vabout__facts > div:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
+    & .vabout__facts dt { text-align: left; font-size: 15px; }
+
+    /* the day: the same staying card, one under the other */
+    & .vlapse__stage { min-height: 0; padding-inline: 8px; }
+    & .vlapse__card { position: relative; display: flex; flex-direction: column; height: calc(100svh - 16px); min-height: 0; padding: 16px 10px 12px; border-radius: 32px; }
+    & .vlapse h2 { padding: 0 8px 10px; font-size: clamp(27px, 8vw, 46px); }
+    & .vlapse__time { position: absolute; top: 21px; right: 18px; margin: 0; font-size: clamp(18px, 5.2vw, 28px); color: var(--fg-2); text-shadow: none; }
+    & .vlapse__sky { flex: none; height: min(44vw, 23svh); min-height: 0; border-radius: 24px; }
+    & .vlapse__photos { flex: 1; margin-top: 8px; border-radius: 24px; }
+    & .vlapse nav { margin: 12px 6px 0; & button { min-width: 40px; min-height: 40px; font-size: 14px; } }
+    & .vlapse ol { order: 1; padding: 6px 84px 4px 8px; }
+    & .vlapse h3 { font-size: clamp(22px, 6.2vw, 32px); }
+    & .vlapse li p { min-height: 0; margin-top: 4px; font-size: 15.5px; line-height: 1.45; }
+
+    & .vabout__end { gap: 20px; padding-top: 56px; }
+    & .vabout__faces span { width: 21vw; max-width: 104px; }
+    & .vabout__end h2 { font-size: clamp(34px, 10.4vw, 56px); }
+    & .vabout__end > div:last-child { display: grid; justify-content: stretch; width: 100%; }
+  }
+  /* a phone on its side */
+  @media (max-height: 539px) {
+    & .vlapse__stage, & .vlapse__card { min-height: 0; }
+    & .vlapse__card { height: calc(100svh - 16px); border-radius: 28px; }
+    & .vlapse__sky { min-height: 0; }
+    @media (min-width: 768px) { & .vlapse__time { grid-area: 3 / 1 / 5 / 2; place-self: center end; margin: 6px 0 0; font-size: 18px; color: var(--fg-2); text-shadow: none; } }
+    @media (max-width: 767px) { & .vlapse__sky { display: none; } & .vlapse__photos { margin-top: 0; } & .vlapse__photos img { object-position: 50% 28%; } }
+    & .vlapse li p { display: none; }
+    & .vlapse nav { margin-top: 6px; }
+  }
+  @media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
+    @supports (animation-timeline: view()) {
+      & .vabout__text p > span > span { display: inline-block; animation: vabout-lit linear both; animation-timeline: view(); animation-range: cover 14% cover 40%; }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) { & .vlapse :is(li, figure, .is-parked, .is-parked > g) { transition: none; } & .vlapse__sky * { animation: none; } }
+}
+@keyframes vabout-lit { from { opacity: .28; } }
+.home.home--studio:lang(si) main {
+  & .vabout__title h1 { max-width: 20ch; font-size: clamp(29px, 4.2vw, 72px); line-height: 1.25; }
+  & .vabout__text p:not(.vabout__sign) { font-size: clamp(21px, 2.1vw, 34px); line-height: 1.5; letter-spacing: 0; }
+  & .vlapse h2 { font-size: clamp(27px, 2.6vw, 44px); line-height: 1.25; }
+  & .vlapse h3 { font-size: clamp(20px, 1.6vw, 28px); line-height: 1.35; letter-spacing: 0; }
+  & .vlapse li p { line-height: 1.6; }
+  & .vlapse nav button { font-size: 13px; }
+  @media (max-width: 767px) { & .vlapse h2 { font-size: clamp(19px, 5.7vw, 32px); } & .vlapse__time { top: 18px; font-size: clamp(16px, 4.6vw, 24px); } & .vlapse nav button { width: min-content; padding-top: 6px; white-space: normal; text-align: center; } }
+  & .vabout__end h2 { font-size: clamp(26px, 3.6vw, 60px); line-height: 1.3; }
+}

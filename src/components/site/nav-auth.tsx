@@ -3,16 +3,18 @@ import { useEffect, useRef, useState } from 'react';
 import { signOut } from '@/app/admin/actions';
 import type { Profile } from '@/lib/supabase/auth';
 import { avatarSrc, type UserMetadata } from '@/lib/avatar';
-import { useAccountModals } from '@/components/account/account-modals';
+import { useAccountModals, type AccountModal } from '@/components/account/account-modals';
 import { t } from '@/lib/i18n/translations';
 import { Icon, type IconName } from '@/components/ui/icon';
+import { useAuthPopup } from '@/components/auth/auth-popup';
+import { ROLE_NAMES } from '@/lib/auth/role-names';
+import { signInPath } from '@/lib/auth/sign-in-path';
 import { AvatarImg } from '@/components/account/avatar-img';
-
-const ROLE_NAMES: Record<string, string> = { webdev: 'Web dev', receptionist: 'Receptionist', owner: 'Owner', staff: 'Staff' };
 
 export function NavAuth({ profile, userMetadata, locale = 'en' }: { profile: Profile | null; userMetadata?: UserMetadata | null; locale?: string }) {
   const [open, setOpen] = useState(false);
   const { openModal } = useAccountModals();
+  const { open: openSignIn } = useAuthPopup();
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -29,7 +31,7 @@ export function NavAuth({ profile, userMetadata, locale = 'en' }: { profile: Pro
     };
   }, [open]);
 
-  if (!profile) return <a href="/login" className="nav__cta">{t('Sign in', locale)}</a>;
+  if (!profile) return <a href={signInPath()} className="nav__cta" onClick={openSignIn}>{t('Sign in', locale)}</a>;
 
   const isUser = profile.role === 'user';
   // Each elevated role has its own surface: console (front desk / web dev),
@@ -42,7 +44,7 @@ export function NavAuth({ profile, userMetadata, locale = 'en' }: { profile: Pro
   const seed = profile.email ?? profile.fullName ?? 'guest';
   const src = avatarSrc(userMetadata, seed);
 
-  function pick(modal: 'profile' | 'bookings' | 'settings') {
+  function pick(modal: AccountModal) {
     setOpen(false);
     openModal(modal);
   }
@@ -81,6 +83,9 @@ export function NavAuth({ profile, userMetadata, locale = 'en' }: { profile: Pro
         </button>
         <button type="button" role="menuitem" className="nav-profile__item" onClick={() => pick('bookings')}>
           <Icon name="calendar" size={15} className="nav-profile__ico" />{t('My bookings', locale)}
+        </button>
+        <button type="button" role="menuitem" className="nav-profile__item" onClick={() => pick('security')}>
+          <Icon name="shield" size={15} className="nav-profile__ico" />{t('Security', locale)}
         </button>
         <button type="button" role="menuitem" className="nav-profile__item" onClick={() => pick('settings')}>
           <Icon name="cog" size={15} className="nav-profile__ico" />{t('Settings', locale)}

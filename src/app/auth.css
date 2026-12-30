@@ -1,8 +1,8 @@
-/* ── Account pages: sign in, sign up, forgot and reset password ──
-   Phones and tablets (<900px): photo header with the form as a sheet over it.
-   Desktop: the photo fills the window, by day in light mode and in the evening
-   in dark mode, with the form on a card. Sign in and sign up share that card,
-   switched by the tabs at its top, over two different photos.
+/* ── Account forms ──
+   Sign in, sign up and "forgot password" open in a pop-up (at the end of this file).
+   One page is left, "choose a new password": on phones and tablets (<900px) a photo
+   header with the form as a sheet over it, on desktop the photo in a rounded frame
+   beside the form; by day in light mode and in the evening in dark mode.
    Markup: components/auth/auth-shell.tsx. */
 .vauth {
   --fs-label: clamp(12px, .2vw + 10.5px, 16px);
@@ -82,7 +82,6 @@
 }
 .vauth__form { width: 100%; max-width: var(--vauth-form); }
 .vauth__form, .vauth__fields { display: flex; flex-direction: column; }
-.vauth__card { display: none; } /* desktop only */
 
 /* form type and rhythm */
 .vauth .eyebrow {
@@ -117,10 +116,9 @@
 .vauth .auth__alt a { color: var(--accent-text); font-weight: 700; }
 .vauth .auth__alt a:hover { color: var(--accent-dark); }
 
-/* entrance: the form settles in once; the photo and tabs stay put */
+/* entrance: the form settles in once; the photo stays put */
 @media (prefers-reduced-motion: no-preference) {
-  /* not after a switch: that has its own movement, at the end of this file */
-  html:not([data-auth-switched]) .vauth__fields { animation: vauth-in .45s cubic-bezier(.16, 1, .3, 1) both; }
+  .vauth__fields { animation: vauth-in .45s cubic-bezier(.16, 1, .3, 1) both; }
 }
 @keyframes vauth-in { from { opacity: 0; transform: translateY(8px); } }
 
@@ -219,8 +217,6 @@
   .vauth-sk__divider { margin: 18px 0; }
   .vauth-sk__lead { margin-bottom: 20px; }
 }
-.vauth-sk__link { width: 110px; height: 11px; margin: 4px 0 21px auto; }
-@media (max-width: 599px) { .vauth-sk__link { margin-bottom: 25px; } }
 /* Sinhala text runs taller; tighten the desktop rhythm so sign up still fits the card */
 @media (min-width: 900px) {
   :lang(si) .vauth .auth__lead { margin-bottom: 16px; line-height: 1.45; }
@@ -235,7 +231,7 @@
 }
 @media (min-width: 900px) and (max-height: 760px) { :lang(si) .vauth .vauth__body { padding-bottom: 12px; } }
 /* the Sinhala intro runs to two lines */
-@media (min-width: 900px) and (max-height: 680px), (max-width: 899px) { :lang(si) .vauth--signup:has(.vauth__tabs) .auth__lead, :lang(si) .vauth--signin:has(.vauth__tabs) .auth__lead { display: none; } :lang(si) .vauth:has(.vauth__tabs) .auth__title { margin-bottom: 12px; } }
+@media (min-width: 900px) and (max-height: 680px), (max-width: 899px) { :lang(si) .vauth:has(.vauth__swap) .auth__lead { display: none; } :lang(si) .vauth:has(.vauth__swap) .auth__title { margin-bottom: 12px; } }
 
 /* ── 18c. phones and tablets (< 900px): photo header + form sheet ──
    The salon photo is a full-width header (a wide band of a portrait photo,
@@ -346,7 +342,7 @@
 /* very short phones (≤ 680px tall, e.g. 360×640): the one-line intro under
    the title goes and the header can shrink to just the pills */
 @media (max-width: 899px) and (max-height: 680px) {
-  .vauth .auth__lead { display: none; }
+  .vauth:has(form) .auth__lead { display: none; } /* above a form only: "we sent a link to …" must stay */
   .vauth .auth__title { margin-bottom: 12px; }
   .vauth__panel { min-height: 80px; }
 }
@@ -362,7 +358,7 @@
 }
 /* narrow desktop windows (900-1100px) in Sinhala: the form column is narrow, so the intro line goes */
 @media (min-width: 900px) and (max-width: 1100px) and (max-height: 760px) {
-  :lang(si) .vauth .auth__lead { display: none; }
+  :lang(si) .vauth:has(form) .auth__lead { display: none; }
   :lang(si) .vauth .auth__title { margin-bottom: 14px; }
 }
 /* caption: name and hours always start at the left edge (the old compact-row
@@ -376,21 +372,15 @@
    mode --font-display is empty: globals.css defines it in terms of itself.) */
 .vauth__caption > .vauth__brand { font-family: var(--font-manrope), Arial, sans-serif; font-weight: 600; }
 
-/* ── tabs, links and messages ── */
-.vauth__tabs {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0 0 20px; padding: 4px;
-  border-radius: 15px; background: color-mix(in srgb, var(--fg) 8%, transparent);
-}
-.vauth__tabs a {
-  position: relative; display: grid; place-items: center; min-height: 46px; border-radius: 11px;
-  color: var(--fg); font-size: 16px; font-weight: 600; text-decoration: none; transition: background .2s, color .2s;
-}
-.vauth__tabs a:hover { background: color-mix(in srgb, var(--fg) 8%, transparent); }
-.vauth__tabs a[aria-current] { color: #fff; }
-.vauth__pill { position: absolute; inset: 0; border-radius: inherit; background: #c80000; }
-.vauth__tab { position: relative; }
-.vauth__tabs a:focus-visible, .vauth__forgot:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
-.vauth__forgot { display: block; width: fit-content; margin: -8px 0 6px auto; padding: 9px 0; color: var(--accent-text); font-size: 15px; font-weight: 600; }
+/* ── links and messages ── */
+.vauth__swap { margin: 14px 0 0; text-align: center; color: var(--fg-muted); font-size: 15px; line-height: 1.4; }
+/* beside its label, but after the box in the tab order */
+/* Edge adds its own eye next to ours */
+.vauth input::-ms-reveal { display: none; }
+.vauth__pass { position: relative; }
+.vauth__pass + .vauth-submit { margin-top: 8px; }
+.vauth__forgot { border: 0; background: none; font-family: inherit; cursor: pointer; position: absolute; top: -14px; right: 0; padding: 14px 0 2px; color: var(--accent-text); font-size: 14px; font-weight: 600; line-height: 1.4; }
+.vauth :is(.vauth__swap button, .vauth__forgot):focus-visible { outline: 2px solid var(--accent-text); outline-offset: 0; border-radius: 6px; }
 .vauth__forgot:hover { text-decoration: underline; text-underline-offset: 3px; }
 .vauth__error {
   margin: 0 0 14px; padding: 11px 14px; border-radius: 12px; color: var(--fg); font-size: 15px; line-height: 1.45;
@@ -421,8 +411,7 @@
 .vauth .auth__agree input:checked { border-color: #c80000; background: #c80000; }
 .vauth .auth__agree input:checked::after { content: ""; width: 6px; height: 11px; margin-top: -3px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .vauth .auth__agree input:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
-.vauth__pair, .vauth--signup .vauth-sk__fields { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
-.vauth--signup .vauth-sk__field:nth-child(n+3) { grid-column: 1 / -1; }
+.vauth__pair { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
 /* both boxes share the label, box and hint rows, so a hint under one never moves the other */
 .vauth__pair .field { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; min-width: 0; }
 .vauth__pair .field label { align-self: end; }
@@ -445,14 +434,6 @@
 @media (max-height: 820px) { .vauth .field input { height: 46px; } }
 /* sign up leaves room for its checklist, so opening it does not start a scroll */
 @media (min-width: 900px) and (max-height: 980px) {
-  .vauth--signup .field input { height: 46px; }
-  .vauth--signup .field { margin-bottom: 10px; }
-  .vauth--signup .btn--lg { min-height: 46px; padding-block: 10px; }
-  .vauth--signup .auth__lead { margin-bottom: 14px; }
-  .vauth--signup .divider { margin: 11px 0; }
-  .vauth--signup .vauth__tabs { margin-bottom: 14px; }
-  .vauth--signup .vauth__top { padding-top: 16px; }
-  .vauth--signup .vauth__body { padding-bottom: 22px; }
 }
 
 /* the salon name and logo lead home */
@@ -463,28 +444,37 @@
 .vauth__photo img { position: absolute; inset: 0; }
 .vauth__photo .is-night, [data-theme="dark"] .vauth__photo .is-day { display: none; }
 [data-theme="dark"] .vauth__photo .is-night { display: block; }
-.vauth__photo .is-waiting { opacity: 0; }
 .vauth__line, .vauth__logo { display: none; }
 @media (max-width: 899px) {
   .vauth .vauth__photo .is-wide { display: none; }
-  .vauth__photo img { object-position: 50% 100%; }
-  .vauth--signup .vauth__photo img { object-position: 50% 45%; }
-  .vauth__tabs { margin-bottom: 14px; }
-  .vauth__tabs a { min-height: 44px; }
+  /* Square photos, heads a third of the way down: keep the faces just below the top
+     buttons, without leaving the photo's own edges. */
+  .vauth__photo img { object-position: 50% min(0px, max(64px - 33cqw, 100cqh - 100cqw)); }
+  .vauth__swap { margin-top: 6px; }
 }
+/* no room for faces there: the plants and window above them */
+@container vauth-head (max-height: 160px) { .vauth__photo img { object-position: 50% -6cqw; } }
+@media (min-width: 600px) and (max-width: 899px) { .vauth__panel { max-height: 58svh; } }
+/* a short message instead of a form: the photo takes the room */
+@media (max-width: 899px) { .vauth:not(:has(input:not([type="hidden"]))) .vauth__panel { max-height: none; } }
 
 @media (min-width: 900px) {
-  .vauth .vauth__photo .is-phone { display: none; }
   .vauth .eyebrow { display: none; }
   .vauth .auth__title { margin: 0 0 6px; font-size: clamp(30px, 2.2vw, 42px); }
   .vauth {
-    --card: clamp(440px, 37vw, 540px); --in: clamp(26px, 2.6vw, 40px);
-    grid-template-columns: minmax(0, 1fr) var(--card); grid-template-rows: 1fr auto auto 1fr; grid-template-areas: none;
-    padding: 16px clamp(24px, 4vw, 72px);
+    --gap: 14px; --vauth-form: clamp(380px, 29vw, 470px);
+    /* The two people fill the left 53% of the wide photos, so the frame must be
+       about as wide as it is tall to show both. The form keeps at least 430px. */
+    --photo: min(max(52%, (100svh - 2 * var(--gap)) * .96), 100% - 430px);
+    grid-template-columns: var(--photo) minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "panel top" "panel body";
+    padding: var(--gap);
   }
-  /* fixed, so the photo stays put if the card grows taller than the window */
-  .vauth .vauth__panel { position: fixed; inset: 0; margin: 0; padding: 0; border-radius: 0; background: #17120e; }
-  .vauth__panel, .vauth__panel::before, .vauth__panel::after { border: 0; }
+  /* the frame stays in view if the form grows taller than the window */
+  .vauth .vauth__panel {
+    position: sticky; top: var(--gap); display: block; height: calc(100svh - 2 * var(--gap)); overflow: hidden;
+    margin: 0; padding: 0; border: 0; border-radius: 28px; background: #17120e;
+    container: vauth-frame / size;
+  }
   .vauth .vauth__photo { position: absolute; inset: 0; width: auto; aspect-ratio: auto; border-radius: 0; }
   .vauth .vauth__photo img { object-position: 0 35%; }
   .vauth .vauth__panel::after {
@@ -492,65 +482,151 @@
     background: linear-gradient(to top, rgba(12,8,5,.78), rgba(12,8,5,0) 42%), linear-gradient(to bottom, rgba(12,8,5,.5), rgba(12,8,5,0) 20%);
   }
   .vauth .vauth__caption { display: contents; }
-  .vauth .vauth__caption > * { grid-area: auto; position: absolute; z-index: 2; left: clamp(22px, 2.2vw, 60px); color: #fff; }
-  .vauth .vauth__brand { display: flex; align-items: center; gap: 9px; top: 22px; font-size: clamp(19px, 1.55vw, 34px); } /* clear of the man's hair */
+  .vauth .vauth__caption > * { position: absolute; z-index: 2; left: clamp(20px, 1.7vw, 50px); color: #fff; }
+  .vauth .vauth__brand { display: flex; align-items: center; gap: 9px; top: 16px; font-size: clamp(16px, min(1.2vw, 2.2svh), 28px); } /* clear of the man's hair */
   .vauth__logo { display: block; width: 1.9em; height: 1.9em; }
   .vauth .vauth__line {
-    display: block; bottom: 66px; margin: 0;
-    font: 500 clamp(30px, 3.6vw, 72px)/1.1 var(--font-manrope), var(--font-sans), sans-serif; letter-spacing: -.05em;
+    display: block; right: 22px; bottom: 62px; margin: 0;
+    font: 500 clamp(30px, 3.4vw, 68px)/1.1 var(--font-manrope), var(--font-sans), sans-serif; letter-spacing: -.05em;
   }
-  .vauth .vauth__hours { bottom: 36px; color: rgba(255,255,255,.88); font-size: 15px; }
-  .vauth__card {
-    display: block; grid-column: 2; grid-row: 2 / 4; z-index: 1; border-radius: 28px; background: var(--surface);
-    box-shadow: 0 40px 90px -40px rgba(0,0,0,.6);
-  }
-  .vauth .vauth__top { grid-area: 2 / 2; z-index: 2; padding: calc(var(--in) * .7) var(--in) 0; }
-  .vauth .vauth__body { grid-area: 3 / 2; z-index: 2; padding: clamp(14px, 2.4vh, 26px) var(--in) var(--in); }
-  .vauth .vauth__form { max-width: none; }
+  .vauth .vauth__hours { bottom: 30px; color: rgba(255,255,255,.88); font-size: 15px; }
+  .vauth .vauth__top { padding: 10px clamp(16px, 2.4vw, 44px); }
+  .vauth .vauth__body { padding: 12px clamp(20px, 3vw, 56px) 20px; }
 }
-/* laptop windows */
+/* a frame too narrow for both people shows the photo taken from further back */
+@container vauth-frame (min-aspect-ratio: 94/100) { .vauth .vauth__photo .is-phone { display: none; } }
+@container vauth-frame (max-aspect-ratio: 9399/10000) {
+  .vauth .vauth__photo .is-wide { display: none; }
+  .vauth .vauth__photo img { object-position: 45% 50%; }
+}
+/* laptop windows: sign up has the most to fit */
 @media (min-width: 900px) and (max-height: 820px) {
-  .vauth { padding-block: 10px; }
-  .vauth__tabs { margin-bottom: 14px; }
-  .vauth__tabs a { min-height: 42px; }
-  .vauth .vauth__top { padding-top: 16px; }
-  .vauth .vauth__body { padding-bottom: 20px; }
-}
-/* smallest screens: sign up has the most to fit, so the tab alone names it */
-@media (min-width: 900px) and (max-height: 740px) { .vauth--signup:has(.vauth__tabs) .auth__lead { display: none; } }
-@media (min-width: 900px) and (max-height: 660px) { .vauth--signup .field input { height: 43px; } .vauth--signup .vauth__top { padding-top: 12px; } }
-@media (min-width: 900px) and (max-height: 710px), (max-width: 899px) and (max-height: 760px) {
-  .vauth--signup:has(.vauth__tabs) .auth__lead { display: none; }
-  .vauth--signup:has(.vauth__tabs) .auth__title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .vauth .vauth__top { padding-block: 4px; }
+  .vauth .vauth__body { padding-block: 4px 8px; }
+  .vauth__swap { margin-top: 6px; }
 }
 
 /* above 1920px everything grows with the window, like the rest of the site */
-@media (min-width: 1921px) {
-  .vauth { --u: calc(.25px + 100vw * .75 / 1920); --card: calc(var(--u) * 570); --in: calc(var(--u) * 46); }
-  .vauth .auth__title { font-size: calc(var(--u) * 46); }
-  .vauth :is(.auth__lead, .auth__alt, .field input, .btn--lg), .vauth__tabs a { font-size: calc(var(--u) * 17); }
-  .vauth .field label, .vauth__forgot, .vauth__error { font-size: calc(var(--u) * 15); }
-  .vauth .field input { height: calc(var(--u) * 50); }
-  .vauth .btn--lg, .vauth__tabs a { min-height: calc(var(--u) * 50); }
+/* ── In a pop-up over another page (components/auth/auth-popup.tsx) ── */
+.vauth.vauth-pop {
+  display: block; position: fixed; inset: 0; width: min(460px, 100vw - 32px); height: fit-content; min-height: 0; max-height: calc(100dvh - 32px); margin: auto; padding: 0;
+  border: 1px solid var(--line); border-radius: 26px; overflow: hidden auto; overscroll-behavior: contain; box-shadow: 0 40px 90px -30px rgb(0 0 0 / .55);
 }
+.vauth-pop::backdrop { background: rgb(8 8 8 / .5); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+@media (max-width: 1023px) { html:has(.vauth-pop[open]) { overflow: hidden; } } /* a swipe on the form must not move the page behind */
+.vauth-pop__in { position: relative; outline: 0; }
+.vauth-pop .vauth__fields { padding: 28px 30px 26px; }
+/* the photo of the sign-in page: on the left for sign in, on the right for sign up, and across the top of a tall phone */
+.vauth-pop__side { position: relative; display: none; height: 150px; overflow: hidden; background: #17120e; }
+.vauth.vauth-pop .vauth__photo { position: absolute; inset: 0; width: auto; height: auto; aspect-ratio: auto; border-radius: 0; }
+.vauth.vauth-pop .vauth__photo img { object-position: 0 6%; }
+.vauth-pop__side p { display: none; }
+/* tall frame: the photo from further back, with both people whole. Low strip: the close one */
+@media (min-width: 900px) { .vauth.vauth-pop .vauth__photo img.is-wide { display: none; } }
+@media (max-width: 899px) {
+  .vauth.vauth-pop .vauth__photo img.is-phone { display: none; }
+  :root:not([data-theme="dark"]) .vauth.vauth-pop .vauth__photo img.is-wide.is-day, [data-theme="dark"] .vauth.vauth-pop .vauth__photo img.is-wide.is-night { display: block; }
+}
+@media (min-width: 900px) {
+  .vauth.vauth-pop { width: min(900px, 100vw - 32px); }
+  .vauth-pop__two { display: grid; grid-template-columns: minmax(0, 1fr) 460px; }
+  .vauth-pop__two.is-signup { grid-template-columns: 460px minmax(0, 1fr); }
+  .vauth-pop__two.is-signup .vauth-pop__side { order: 1; }
+  .vauth-pop__two .vauth__fields { align-self: center; }
+  .vauth-pop__side { display: block; height: auto; min-height: 560px; }
+  .vauth.vauth-pop .vauth__photo img { object-position: 45% 50%; }
+  .vauth-pop__side::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgb(12 8 5 / .78), rgb(12 8 5 / 0) 42%); }
+  .vauth-pop__side p { position: absolute; z-index: 1; inset: auto 26px 26px; display: block; color: #fff; font: 500 34px/1.1 var(--font-manrope), var(--font-sans), sans-serif; letter-spacing: -.045em; }
+}
+@media (max-width: 899px) and (min-height: 800px) {
+  .vauth-pop__side { display: block; }
+  .vauth-pop .vauth__fields { padding-top: 22px; }
+}
+.vauth-pop .auth__title { margin: 0 44px 4px 0; font-size: 34px; }
+.vauth-pop .auth__lead { margin-bottom: 18px; }
+.vauth-pop__x { position: absolute; z-index: 1; top: 18px; right: 18px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--fg) 8%, transparent); color: var(--fg); cursor: pointer; transition: background-color .2s; }
+.vauth-pop__x:hover { background: color-mix(in srgb, var(--fg) 16%, transparent); }
+/* on the photo */
+@media (min-width: 900px) { .vauth-pop__in:has(.is-signup) .vauth-pop__x { background: rgb(12 8 5 / .55); color: #fff; &:hover { background: rgb(12 8 5 / .8); } } }
+/* language and theme: beside the X; on a photo they turn dark like it does */
+.vauth-pop .vauth-pop__prefs { position: absolute; z-index: 1; top: 18px; right: 70px; height: 44px; }
+.vauth-pop .vauth-pop__prefs .theme-toggle { width: 44px; height: 44px; margin: 0; border: 0; background: color-mix(in srgb, var(--fg) 8%, transparent); color: var(--fg); }
+.vauth-pop .vauth-pop__prefs .vauth__lang { border: 0; background: color-mix(in srgb, var(--fg) 8%, transparent); }
+.vauth-pop .vauth-pop__prefs .lang-toggle__btn { min-height: 38px; }
+.vauth-pop .vauth-pop__prefs .vauth__lang .lang-toggle__btn:not([aria-pressed="true"]) { color: var(--fg); }
+@media (min-width: 900px) {
+  .vauth-pop__in:has(.is-signup) .vauth-pop__prefs { --fg: #fff; }
+  .vauth-pop__in:has(.is-signup) .vauth-pop__prefs :is(.theme-toggle, .vauth__lang) { background: rgb(12 8 5 / .55); }
+}
+@media (max-width: 899px) and (min-height: 800px) {
+  /* low on the photo, clear of the faces */
+  .vauth-pop .vauth-pop__prefs { --fg: #fff; top: 94px; right: 18px; }
+  .vauth-pop .vauth-pop__prefs :is(.theme-toggle, .vauth__lang) { background: rgb(12 8 5 / .6); }
+}
+@media (max-width: 899px) and (max-height: 799px) {
+  /* no photo: a row of their own above the form */
+  .vauth-pop .vauth-pop__prefs { top: 14px; right: auto; left: 18px; }
+  .vauth-pop .vauth-pop__x { top: 14px; }
+  .vauth-pop .vauth-pop__in .vauth__fields { padding-top: 64px; }
+}
+/* tablets */
+@media (min-width: 700px) and (max-width: 899px) and (min-height: 900px) {
+  .vauth.vauth-pop { width: 620px; }
+  .vauth-pop__side { height: 230px; }
+  .vauth-pop .vauth-pop__prefs { top: 172px; }
+  .vauth-pop .vauth__fields { padding: 32px 48px 36px; }
+}
+/* laptops: wide but not tall */
+@media (min-width: 1200px) and (max-height: 779px) {
+  .vauth.vauth-pop { width: 1060px; max-height: calc(100dvh - 16px); }
+  .vauth-pop__two, .vauth-pop__two.is-signup { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .vauth-pop .vauth__fields { padding: 18px 44px 16px; }
+  .vauth-pop__two:not(.is-signup) .vauth__fields { padding-top: 72px; }
+}
+/* bigger windows get a bigger pop-up: wider, taller, with a roomier form */
+@media (min-width: 1200px) and (min-height: 780px) {
+  .vauth.vauth-pop { width: clamp(1040px, 80vw, 1360px); }
+  .vauth-pop__two, .vauth-pop__two.is-signup { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .vauth-pop__side { min-height: clamp(660px, 84dvh, 900px); }
+  .vauth-pop .vauth__fields { width: 100%; max-width: 580px; margin-inline: auto; padding: 32px clamp(40px, 3.4vw, 60px); }
+  .vauth-pop .auth__title { font-size: clamp(42px, 3vw, 52px); }
+  .vauth-pop .auth__lead { margin-bottom: 24px; font-size: 16px; }
+  .vauth-pop__side p { inset: auto 36px 34px; font-size: clamp(40px, 3vw, 52px); }
+}
+@media (max-width: 899px) and (min-height: 800px) { .vauth-pop__in .vauth-pop__x { background: rgb(12 8 5 / .55); color: #fff; &:hover { background: rgb(12 8 5 / .8); } } }
+.vauth-pop .vauth__swap button { padding: 6px 2px; border: 0; background: none; color: var(--accent-text); font: inherit; font-weight: 700; cursor: pointer; }
+.vauth-pop .vauth__swap button:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 599px) {
+  .vauth.vauth-pop { width: 100vw; max-width: none; max-height: calc(100dvh - 20px); margin: auto 0 0; border-width: 1px 0 0; border-radius: 26px 26px 0 0; }
+  .vauth-pop .vauth__fields { padding: 20px 18px max(18px, env(safe-area-inset-bottom)); }
+  .vauth-pop .auth__title { font-size: 29px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vauth-pop { animation: vauth-pop .32s cubic-bezier(.16, 1, .3, 1); }
+  .vauth-pop::backdrop { animation: vauth-dim .25s ease-out; }
+  html .vauth-pop .vauth__fields { animation: vauth-in .3s cubic-bezier(.16, 1, .3, 1); }
+}
+@keyframes vauth-pop { from { opacity: 0; transform: translateY(22px) scale(.98); } }
+@keyframes vauth-dim { from { opacity: 0; } }
 
-/* ── switching between Sign in and New here: the pill slides across, the photo
-   blends, the card grows or shrinks, and the form moves the same way as the pill ── */
-::view-transition { pointer-events: none; }
-::view-transition-group(.auth-next), ::view-transition-group(.auth-prev) { animation-duration: .5s; animation-timing-function: cubic-bezier(.3, .9, .3, 1); }
-::view-transition-old(.auth-next), ::view-transition-new(.auth-next) { --way: 1; animation-duration: .5s; }
-::view-transition-old(.auth-prev), ::view-transition-new(.auth-prev) { --way: -1; animation-duration: .5s; }
-/* the tab names stay readable above the moving pill, whichever way it goes */
-::view-transition-group(auth-label-signin), ::view-transition-group(auth-label-signup) { z-index: 1; }
-/* plain surfaces stretch with the card; everything else keeps its own shape */
-::view-transition-old(auth-card), ::view-transition-new(auth-card), ::view-transition-old(auth-sheet), ::view-transition-new(auth-sheet) { height: 100%; }
-/* the old words are gone before the new ones show, so they never overlap */
-::view-transition-old(auth-form), ::view-transition-old(auth-line) { animation: vauth-leave .14s ease-in both; }
-::view-transition-new(auth-form), ::view-transition-new(auth-line) { animation: vauth-arrive .38s cubic-bezier(.16, 1, .3, 1) .13s both; }
-@keyframes vauth-leave { to { opacity: 0; transform: translateX(calc(var(--way) * -32px)); } }
-@keyframes vauth-arrive { from { opacity: 0; transform: translateX(calc(var(--way) * 32px)); } }
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(.auth-next), ::view-transition-group(.auth-prev),
-  ::view-transition-old(.auth-next), ::view-transition-old(.auth-prev), ::view-transition-old(auth-form), ::view-transition-old(auth-line),
-  ::view-transition-new(.auth-next), ::view-transition-new(.auth-prev), ::view-transition-new(auth-form), ::view-transition-new(auth-line) { animation: none; }
-}
+/* customers can't sign in right now (paused-panel.tsx): what they can do instead, as big blocks */
+.vpause { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.vpause > p { grid-column: 1 / -1; margin: 12px 0 0; color: var(--fg); font-size: 15px; font-weight: 600; }
+.vpause__go { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 76px; padding: 14px 16px; border: 0; border-radius: 20px; background: color-mix(in srgb, var(--fg) 7%, transparent); color: var(--fg); font: inherit; text-align: left; text-decoration: none; cursor: pointer; transition: background-color .2s; }
+.vpause__go:hover { background: color-mix(in srgb, var(--fg) 13%, transparent); }
+.vpause__go:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.vpause__go svg { flex: none; color: var(--accent-text); }
+.vpause__go.is-wa svg { color: #1fa855; }
+.vpause__go span { display: grid; gap: 2px; min-width: 0; }
+.vpause__go b { font-size: 16px; line-height: 1.3; }
+.vpause__go small { color: var(--fg-muted); font-size: 14px; line-height: 1.35; }
+.vpause__go.is-main { grid-column: 1 / -1; min-height: 92px; padding: 18px 20px; gap: 16px; background: var(--accent-dark); color: #fff; &:hover { background: color-mix(in srgb, var(--accent-dark) 86%, #000); } & :is(svg, small) { color: #fff; } & b { font-size: 18px; } }
+.vauth-pop .vauth__fields:has(.vpause) .auth__lead { display: block; margin-bottom: 20px; }
+.vauth-pop .vauth__fields:has(.vpause) .auth__title em, .vpause__go[href^="tel:"] small { white-space: nowrap; }
+@media (max-width: 379px) { .vpause__go:not(.is-main) { gap: 9px; padding-inline: 12px; } }
+
+/* a staff invite (join/page.tsx) */
+.vjoin { display: grid; gap: 10px; margin: 0 0 22px; padding: 0; list-style: none; }
+.vjoin li { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 12px; padding: 9px; border-radius: 18px; background: color-mix(in srgb, var(--accent) 11%, var(--bg)); font-size: 16px; line-height: 1.4; color: var(--fg); }
+.vjoin svg { box-sizing: border-box; width: 44px; height: 44px; padding: 12px; border-radius: 13px; background: var(--accent-dark); color: #fff; }
+.vjoin__go { width: 100%; justify-content: center; }

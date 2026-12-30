@@ -9,12 +9,9 @@ import { deleteBlock } from './block-actions';
 import { AdminTitle, AdminEmpty } from '@/components/admin/admin-title';
 import { getLocale } from '@/app/locale-action';
 import { t } from '@/lib/i18n/translations';
+import { clockText, dateText } from '@/lib/visit-time';
 
 const TZ = 'Asia/Colombo';
-const timeFmt = new Intl.DateTimeFormat('en-LK', { timeZone: TZ, hour: 'numeric', minute: '2-digit', hour12: true });
-const dayFmt = new Intl.DateTimeFormat('en-LK', { timeZone: TZ, day: 'numeric' });
-const monFmt = new Intl.DateTimeFormat('en-LK', { timeZone: TZ, month: 'short' });
-const wdFmt = new Intl.DateTimeFormat('en-LK', { timeZone: TZ, weekday: 'long' });
 const ymdFmt = new Intl.DateTimeFormat('en-CA', { timeZone: TZ });
 
 type Row = BlockedSlot & { stylists: { name: string } | null };
@@ -58,12 +55,12 @@ export default async function BlockedSlotsPage() {
               const sameDay = ymdFmt.format(start) === ymdFmt.format(end);
               return (
                 <li key={b.id} className="adrow">
-                  <span className="adrow__date"><b>{dayFmt.format(start)}</b><small>{monFmt.format(start)}</small></span>
+                  <span className="adrow__date"><b>{dateText(start, locale, { day: 'numeric' })}</b><small>{dateText(start, locale, { month: 'short' })}</small></span>
                   <div className="adrow__main">
                     <b className="adrow__name">{b.stylists?.name ?? t('Whole salon', locale)}</b>
                     <span className="adrow__meta">
-                      <span>{wdFmt.format(start)}</span>
-                      <span>{timeFmt.format(start)} – {sameDay ? timeFmt.format(end) : `${dayFmt.format(end)} ${monFmt.format(end)}, ${timeFmt.format(end)}`}</span>
+                      <span>{dateText(start, locale, { weekday: 'long' })}</span>
+                      <span>{clockText(start, locale)} – {sameDay ? clockText(end, locale) : `${dateText(end, locale, { day: 'numeric' })} ${dateText(end, locale, { month: 'short' })}, ${clockText(end, locale)}`}</span>
                       {b.reason && <span>{b.reason}</span>}
                     </span>
                   </div>

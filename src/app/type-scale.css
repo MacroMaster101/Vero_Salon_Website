@@ -59,9 +59,6 @@
   .home .home-header .home-brand__name b { font-size: clamp(22px, .4vw + 15px, 28px); }
 }
 
-/* ── legal pages ── */
-.home .legal-h { font-size: var(--fs-h2-sub); }
-.home .legal-index a { font-size: var(--text-small); }
 
 @media (max-width: 767px) {
   /* keep the header row on one line on 360px phones */
@@ -76,79 +73,6 @@
 
 /* Sinhala dock labels were forced to 8.5–9.5px (!important in globals.css) */
 /* the Sinhala label takes two lines: smaller text and icon so both fit inside the round button */
-
-/* ═════════════════════════════════════════════════════════════════════════════
-   BIG SCREENS (> 1920px): scale the 1920px design up in proportion.
-   --u is a "design pixel": 1px at 1920 → 1.25px at 2560 → 1.75px at 3840 (4K).
-   Text, header, buttons, spacing and media heights all grow by the same factor,
-   and content is capped at the scaled 1920 width, so every section keeps the
-   proportions (and the screen-height fit) it has on a regular monitor.
-   (CSS `zoom` was tried and rejected: it double-scales vw units and overflows.)
-   ═════════════════════════════════════════════════════════════════════════════ */
-@media (min-width: 1921px) {
-  .home, :lang(si) .home {
-    --u: calc(.25px + 100vw * .75 / 1920);
-    --fs-label: calc(var(--u) * 14.3);
-    --text-small: calc(var(--u) * 15.2);
-    --text-body: calc(var(--u) * 18.3);
-    --text-card: calc(var(--u) * 28.2);
-    --fs-h3: calc(var(--u) * 24.6);
-    --fs-h2-sub: calc(var(--u) * 40);
-    --fs-h2: calc(var(--u) * 49.3);
-    --home-edge: calc(var(--u) * 57.6);
-    --home-pad: calc(var(--u) * 100);
-    --home-gap: calc(var(--u) * 22);
-    --home-gap-lg: calc(var(--u) * 64);
-  }
-  :lang(si) .home {
-    --fs-h3: calc(var(--u) * 22);
-    --fs-h2-sub: calc(var(--u) * 33);
-    --fs-h2: calc(var(--u) * 41);
-  }
-
-  /* content width: the 1920 layout, scaled, centred */
-  .home .home-wrap,
-  .home .legal-wrap,
-  .home .home-header .home-header__inner,
-  .home .home-header.is-scrolled .home-header__inner { max-width: calc(var(--u) * 1912); margin-inline: auto; }
-
-  /* header */
-  .home .home-header .home-header__inner,
-  .home .home-header.is-scrolled .home-header__inner { height: calc(var(--u) * 78); }
-  .home .home-brand__mark, .home .home-header.is-scrolled .home-brand__mark { width: calc(var(--u) * 43); height: calc(var(--u) * 43); }
-  .home .home-brand__mark svg { width: 60%; height: 60%; }
-  .home .home-header .home-brand__name b { font-size: calc(var(--u) * 24); }
-  .home .home-header :is(.home-btn, .nav__cta, .lang-toggle button) { font-size: calc(var(--u) * 14.8); }
-  .home .home-header .theme-toggle { width: calc(var(--u) * 42); height: calc(var(--u) * 42); }
-
-  /* buttons and text links */
-  .home.home--studio .home-btn { font-size: calc(var(--u) * 15.8); padding: calc(var(--u) * 16) calc(var(--u) * 23); border-radius: calc(var(--u) * 10); min-height: calc(var(--u) * 44); }
-  .home.home--studio :is(.home-link, .salon-section-link) { font-size: calc(var(--u) * 15.5); }
-
-  /* page titles */
-  .home .home-hero__display { font-size: calc(var(--u) * 109.4); }
-  :lang(si) .home .home-hero__display { font-size: calc(var(--u) * 65); }
-  .home .legal-title { font-size: calc(var(--u) * 64); }
-
-  /* fixed-size details */
-  .home .salon-visit-details > div > a { font-size: var(--text-body); }
-  .home .legal-help__call { font-size: calc(var(--u) * 20); }
-  .home .salon-home-reviews .salon-google-reviews strong { font-size: calc(var(--u) * 80); }
-  .home .salon-google-reviews strong span { font-size: calc(var(--u) * 18); }
-  .home :is(.live-status-badge span, .legal-kicker, .legal-help__sub) { font-size: calc(var(--u) * 13); }
-
-  /* section rhythm */
-  .home--studio #services.salon-home-services { padding-block: calc(var(--u) * 84); }
-  .salon-home-services .home-head { margin-bottom: calc(var(--u) * 48); }
-
-  /* media heights that were capped for 1920-wide layouts */
-  .home .home-hero__grid { min-height: min(calc(var(--u) * 986), calc(100svh - var(--u) * 78)); }
-  .home .salon-look-tile--feature { min-height: calc(var(--u) * 806); }
-
-  /* floating WhatsApp button */
-  .home .wa-fab { width: calc(var(--u) * 56); height: calc(var(--u) * 56); }
-  .home .wa-fab svg { width: 50%; height: 50%; }
-}
 
 /* ── WhatsApp button ──
    • rings keep pulsing (transform + opacity only, so it stays cheap)

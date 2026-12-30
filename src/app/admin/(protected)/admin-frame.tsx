@@ -10,10 +10,10 @@ const KEY = 'vero-admin-side';
 /**
  * The admin console frame: sidebar + page (no top bar). One button in the
  * sidebar header (or Ctrl/⌘+B) collapses the sidebar to an icon rail and back;
- * the choice is remembered on this device. Phones keep their own app bar and
- * bottom nav, so collapsing only applies from 861px up (admin-theme.css).
+ * the choice is remembered on this device. Phones have an app bar with a
+ * menu (admin-menu.tsx), so collapsing only applies from 861px up (admin-theme.css).
  */
-export function AdminFrame({ side, children, bottomNav }: { side: ReactNode; children: ReactNode; bottomNav: ReactNode }) {
+export function AdminFrame({ side, children }: { side: ReactNode; children: ReactNode }) {
   const tr = useT();
   const [mode, setMode] = useState<SideMode>('full');
 
@@ -53,7 +53,6 @@ export function AdminFrame({ side, children, bottomNav }: { side: ReactNode; chi
       <div className="admin-x__main">
         <main className="shell__main">{children}</main>
       </div>
-      {bottomNav}
       <div id="admin-modals" />
     </div>
   );

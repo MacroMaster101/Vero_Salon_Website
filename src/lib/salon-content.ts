@@ -5,16 +5,10 @@ export const STORY_VALUES = [
   { icon: 'tag', h: 'Clear prices', p: 'Prices are shown up front and confirmed before we start.' },
 ] as const;
 
-export const STEPS = [
-  { h: 'Book a slot', p: process.env.NEXT_PUBLIC_COMING_SOON === 'true' ? 'Call or message us to arrange your service and time. Walk-ins welcome too.' : 'Pick a service, a stylist and a time online — in under a minute. Walk-ins welcome too.' },
-  { h: 'Consultation', p: 'Show a photo or describe the look. We advise what suits your hair, face and budget.' },
-  { h: 'Sit back', p: 'A relaxing wash and prep gets you comfortable before your stylist begins.' },
-  { h: 'Style & finish', p: 'A final styling, a mirror check from every angle, and you walk out looking your best.' },
-];
-
-export const FAQS = [
+/** `canBook`: online booking is open (Web settings), so the answers may send people there. */
+export const faqs = (canBook: boolean) => [
   { q: 'Do you take walk-ins?', a: 'Yes — walk-ins are always welcome. Booking ahead just guarantees your preferred stylist and time.' },
-  { q: 'Is a deposit required to book?', a: process.env.NEXT_PUBLIC_COMING_SOON === 'true' ? 'No deposit is needed. Call or message us to arrange your appointment.' : 'No deposit and no account needed. Just pick a service, a stylist and a time.' },
+  { q: 'Is a deposit required to book?', a: canBook ? 'No deposit and no account needed. Just pick a service, a stylist and a time.' : 'No deposit is needed. Call or message us to arrange your appointment.' },
   { q: 'Where can I park?', a: 'Our Pasyala salon has its own parking space for guests. In Kaleliya there is street parking right by the salon.' },
   { q: 'Do you do bridal and party makeup?', a: 'Yes — we offer full bridal hair and makeup as well as occasion styling. Ask at your consultation.' },
   { q: 'What are your opening hours?', a: 'We are open daily from 10 AM until midnight. See the Visit section for the full week.' },

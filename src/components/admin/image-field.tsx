@@ -1,7 +1,9 @@
 'use client';
 import { useRef, useState, useTransition } from 'react';
 import { uploadImage } from '@/lib/admin/upload';
+import { shrinkPhoto } from '@/lib/shrink-photo';
 import { useT } from '@/lib/i18n/locale-context';
+import { useWebDev } from '@/components/admin/use-web-dev';
 import { Icon } from '@/components/ui/icon';
 
 // Only preview typed values that are a site-relative path or an http(s) URL.
@@ -17,7 +19,8 @@ function previewSrc(value: string): string | null {
   }
 }
 
-export function ImageField({ name, label = 'Image', defaultValue = '', required = false }: { name: string; label?: string; defaultValue?: string | null; required?: boolean }) {
+/** The upload behind every photo box: picks a file, makes it smaller, sends it, keeps the address. */
+export function useImageUpload(defaultValue?: string | null) {
   const tr = useT();
   const [url, setUrl] = useState(defaultValue ?? '');
   const [error, setError] = useState<string | null>(null);
@@ -28,16 +31,30 @@ export function ImageField({ name, label = 'Image', defaultValue = '', required 
     const file = fileRef.current?.files?.[0];
     if (!file) return;
     setError(null);
-    const fd = new FormData();
-    fd.set('file', file);
     start(async () => {
-      const res = await uploadImage(fd);
-      if ('error' in res) setError(res.error);
+      const fd = new FormData();
+      fd.set('file', await shrinkPhoto(file));
+      const res = await uploadImage(fd).catch(() => ({ error: 'Upload failed. Please try again.' }));
+      if ('error' in res) setError(tr(res.error));
       else setUrl(res.url);
     });
   }
+  const clear = () => { setUrl(''); if (fileRef.current) fileRef.current.value = ''; };
+  return { url, setUrl, clear, error, pending, input: { ref: fileRef, type: 'file', accept: 'image/*', onChange: onPick, disabled: pending } as const };
+}
 
+/** While the photo is on its way the form can't be saved without it. */
+export function UploadGuard() {
+  const tr = useT();
+  return <input className="sr-only" tabIndex={-1} aria-hidden="true" required value="" onChange={() => {}}
+    ref={(el) => el?.setCustomValidity(tr('The photo is still uploading. Please wait a moment.'))} />;
+}
+
+export function ImageField({ name, label = 'Image', defaultValue = '', required = false }: { name: string; label?: string; defaultValue?: string | null; required?: boolean }) {
+  const tr = useT();
+  const { url, setUrl, clear, error, pending, input } = useImageUpload(defaultValue);
   const preview = previewSrc(url);
+  const dev = useWebDev();
 
   return (
     <div className="afield aimg">
@@ -53,18 +70,22 @@ export function ImageField({ name, label = 'Image', defaultValue = '', required 
             <label className="afm-soft aimg__pick">
               <Icon name="image" size={15} />
               <span>{pending ? tr('Uploading…') : tr(preview ? 'Replace photo' : 'Upload photo')}</span>
-              <input ref={fileRef} type="file" accept="image/*" onChange={onPick} disabled={pending} />
+              <input {...input} />
             </label>
             {url && (
-              <button type="button" className="afm-icon afm-icon--danger" onClick={() => { setUrl(''); if (fileRef.current) fileRef.current.value = ''; }}
+              <button type="button" className="afm-icon afm-icon--danger" onClick={clear}
                 aria-label={tr('Remove photo')} title={tr('Remove photo')}>
                 <Icon name="trash" size={15} />
               </button>
             )}
           </div>
-          <input className="ainput aimg__url" name={name} value={url} onChange={(e) => setUrl(e.target.value)} placeholder={tr('or paste an image link (https://…)')} />
+          <p className="aimg__hint">{tr('Any photo from your phone works. It is made smaller by itself.')}</p>
+          {dev
+            ? <input className="ainput aimg__url" name={name} value={url} onChange={(e) => setUrl(e.target.value)} aria-label={tr('Image link')} placeholder={tr('or paste an image link (https://…)')} />
+            : <input type="hidden" name={name} value={url} />}
         </div>
       </div>
+      {pending && <UploadGuard />}
       {error && <p className="astatus astatus--err">{error}</p>}
     </div>
   );

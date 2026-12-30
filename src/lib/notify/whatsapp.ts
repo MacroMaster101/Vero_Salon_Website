@@ -6,6 +6,7 @@
 import 'server-only';
 import type { Notifier, BookingConfirmation, BookingChange } from './types';
 import { env } from '@/lib/env';
+import { getAlertTargets } from '@/lib/settings/alerts';
 
 // Template names must match the approved templates in Meta Business Manager,
 // including the number and order of their {{n}} body variables (see the
@@ -39,8 +40,8 @@ export class WhatsAppNotifier implements Notifier {
   private async sendTemplate(reference: string, templateName: string, params: string[]): Promise<void> {
     const token = env.whatsappAccessToken;
     const phoneNumberId = env.whatsappPhoneNumberId;
-    const salonNumber = env.whatsappSalonNumber;
-    if (!token || !phoneNumberId || !salonNumber) {
+    const salonNumber = token && phoneNumberId ? (await getAlertTargets()).whatsapp : '';
+    if (!salonNumber) {
       console.info(`[whatsapp] not configured — skipping alert for booking ${reference}`);
       return;
     }

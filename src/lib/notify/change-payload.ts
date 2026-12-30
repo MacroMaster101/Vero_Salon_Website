@@ -1,16 +1,11 @@
 import 'server-only';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { visitWhen } from '@/lib/visit-time';
 import type { BookingChange } from './types';
 
 // Shared builder for customer cancel/reschedule notifications, used by both the
 // account (customer) and staff booking actions. Best-effort: the caller wraps
 // notify sends in try/catch so a failure here never blocks the mutation.
-
-const TZ = 'Asia/Colombo';
-export const whenFmt = new Intl.DateTimeFormat('en-LK', {
-  timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short',
-  hour: 'numeric', minute: '2-digit', hour12: true,
-});
 
 // The minimal booking shape both callers already satisfy (their fuller row
 // types are structurally compatible).
@@ -44,7 +39,7 @@ export async function buildBookingChange(
     customerPhone: booking.customer_phone,
     serviceName: (services ?? []).map((s) => s.name).join(', ') || 'Service',
     stylistName: stylist?.name ?? 'Any stylist',
-    whenLabel: whenFmt.format(new Date(booking.starts_at)),
-    newWhenLabel: newStartsAt ? whenFmt.format(new Date(newStartsAt)) : undefined,
+    whenLabel: visitWhen(booking.starts_at),
+    newWhenLabel: newStartsAt ? visitWhen(newStartsAt) : undefined,
   };
 }

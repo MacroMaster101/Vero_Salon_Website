@@ -1,3 +1,7 @@
+import { t } from '@/lib/i18n/translations';
+import { holidayName } from '@/lib/i18n/holiday-name';
+import { clockText, dateText } from '@/lib/visit-time';
+import { getLocale } from '@/app/locale-action';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { requireRole } from '@/lib/supabase/auth';
@@ -14,22 +18,17 @@ import { Icon } from '@/components/ui/icon';
 import { AdminTitle, AdminEmpty } from '@/components/admin/admin-title';
 
 const TZ = 'Asia/Colombo';
-const fullFmt = new Intl.DateTimeFormat('en-LK', { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-const timeFmt = new Intl.DateTimeFormat('en-LK', { timeZone: TZ, hour: 'numeric', minute: '2-digit', hour12: true });
-const dayFmt = new Intl.DateTimeFormat('en-LK', { timeZone: TZ, day: 'numeric' });
-const monFmt = new Intl.DateTimeFormat('en-LK', { timeZone: TZ, month: 'short' });
-const wdFmt = new Intl.DateTimeFormat('en-LK', { timeZone: TZ, weekday: 'long' });
 const ymdFmt = new Intl.DateTimeFormat('en-CA', { timeZone: TZ });
 
-function holidayParts(ymd: string) {
-  const [y, m, d] = ymd.split('-').map(Number) as [number, number, number];
-  const dt = new Date(y, m - 1, d);
-  return { day: String(d), mon: dt.toLocaleString('en-LK', { month: 'short' }), full: fullFmt.format(dt) };
+function holidayParts(ymd: string, locale: string) {
+  const at = `${ymd}T06:00:00Z`; // the same day in Sri Lanka
+  return { day: String(Number(ymd.slice(8))), mon: dateText(at, locale, { month: 'short' }), full: dateText(at, locale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) };
 }
 
 type BlockRow = BlockedSlot & { stylists: { name: string } | null };
 
 export default async function OwnerTimeOffPage() {
+  const locale = await getLocale();
   await requireRole(['owner'], '/owner/time-off');
   const sb = await createClient();
   // Salon-local "today" — toISOString() is UTC (5:30 behind Colombo) and would
@@ -45,13 +44,13 @@ export default async function OwnerTimeOffPage() {
 
   return (
     <div className="apage">
-      <Link href="/owner" className="oback"><Icon name="arrowLeft" className="ic" /> Home</Link>
+      <Link href="/owner" className="oback"><Icon name="arrowLeft" className="ic" /> {t('Home', locale)}</Link>
       <div className="ahead"><AdminTitle icon="ban" eyebrow="Schedule" title="Days off & blocks" /></div>
-      <p className="lead apage__lead">Close whole days (holidays) or block part of a day for one stylist or the whole shop.</p>
+      <p className="lead apage__lead">{t('Close whole days (holidays) or block part of a day for one stylist or the whole shop.', locale)}</p>
 
       <section className="asec">
         <div className="asec-head">
-          <h2 className="asec-title">Closed days{!holidayErr && <span className="asec-count">{holidays.length}</span>}</h2>
+          <h2 className="asec-title">{t('Closed days', locale)}{!holidayErr && <span className="asec-count">{holidays.length}</span>}</h2>
           <HolidayForms fab={false} />
         </div>
         <LoadError what="holidays" error={holidayErr} />
@@ -60,15 +59,15 @@ export default async function OwnerTimeOffPage() {
         ) : (
           <ul className="adlist">
             {holidays.map((h) => {
-              const d = holidayParts(h.date);
+              const d = holidayParts(h.date, locale);
               return (
                 <li key={h.date} className="adrow">
                   <span className="adrow__date"><b>{d.day}</b><small>{d.mon}</small></span>
                   <div className="adrow__main">
-                    <b className="adrow__name">{h.name}</b>
+                    <b className="adrow__name">{holidayName(h.name, locale)}</b>
                     <span className="adrow__meta">
                       <span>{d.full}</span>
-                      <span className={`adrow__src${h.source === 'google' ? ' is-google' : ''}`}>{h.source === 'google' ? 'From Google' : 'Added manually'}</span>
+                      <span className={`adrow__src${h.source === 'google' ? ' is-google' : ''}`}>{t(h.source === 'google' ? 'From Google' : 'Added manually', locale)}</span>
                     </span>
                   </div>
                   <DeleteForm action={deleteHoliday} id={h.date} name="date" label="Remove" iconOnly confirm="Remove this closed day?" />
@@ -79,14 +78,14 @@ export default async function OwnerTimeOffPage() {
         )}
       </section>
 
-      <section className="asec" style={{ marginTop: 36 }}>
+      <section className="asec" style={{ marginTop: '2.25rem' }}>
         <div className="asec-head">
-          <h2 className="asec-title">Blocked times{!blockErr && <span className="asec-count">{blocks.length}</span>}</h2>
+          <h2 className="asec-title">{t('Blocked times', locale)}{!blockErr && <span className="asec-count">{blocks.length}</span>}</h2>
           <BlockForm stylists={stylists} fab={false} />
         </div>
         <LoadError what="blocked slots" error={blockErr} />
         {blockErr ? null : blocks.length === 0 ? (
-          <AdminEmpty icon="ban" title="No upcoming blocks.">Use Add block to close off time for a stylist or the whole salon.</AdminEmpty>
+          <AdminEmpty icon="ban" title="No upcoming blocks.">{t('Use Add block to close off time for a stylist or the whole salon.', locale)}</AdminEmpty>
         ) : (
           <ul className="adlist">
             {blocks.map((b) => {
@@ -94,12 +93,12 @@ export default async function OwnerTimeOffPage() {
               const sameDay = ymdFmt.format(start) === ymdFmt.format(end);
               return (
                 <li key={b.id} className="adrow">
-                  <span className="adrow__date"><b>{dayFmt.format(start)}</b><small>{monFmt.format(start)}</small></span>
+                  <span className="adrow__date"><b>{dateText(start, locale, { day: 'numeric' })}</b><small>{dateText(start, locale, { month: 'short' })}</small></span>
                   <div className="adrow__main">
-                    <b className="adrow__name">{b.stylists?.name ?? 'Whole salon'}</b>
+                    <b className="adrow__name">{b.stylists?.name ?? t('Whole salon', locale)}</b>
                     <span className="adrow__meta">
-                      <span>{wdFmt.format(start)}</span>
-                      <span>{timeFmt.format(start)} – {sameDay ? timeFmt.format(end) : `${dayFmt.format(end)} ${monFmt.format(end)}, ${timeFmt.format(end)}`}</span>
+                      <span>{dateText(start, locale, { weekday: 'long' })}</span>
+                      <span>{clockText(start, locale)} – {sameDay ? clockText(end, locale) : `${dateText(end, locale, { day: 'numeric' })} ${dateText(end, locale, { month: 'short' })}, ${clockText(end, locale)}`}</span>
                       {b.reason && <span>{b.reason}</span>}
                     </span>
                   </div>

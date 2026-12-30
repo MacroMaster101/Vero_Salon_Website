@@ -46,8 +46,8 @@ next-env.d.ts
 
 # Supabase CLI scratch
 # Migrations + seed ARE committed: this is now a website-only standalone DB,
-# so this repo is the sole source of truth for the schema. (No secrets live
-# in supabase/ — keys/passwords stay in the gitignored .env.)
+# so this repo is the sole source of truth for the schema. (No secrets in
+# the committed files — keys stay in the gitignored .env and supabase/.env.)
 .supabase/
 .supabase-*.url
 supabase/.temp/

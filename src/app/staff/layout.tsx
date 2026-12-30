@@ -13,24 +13,21 @@ import { NavLinks, type NavGroup } from '@/app/admin/(protected)/nav-links';
 import { AdminFrame } from '@/app/admin/(protected)/admin-frame';
 import { AccountModalsProvider } from '@/components/account/account-modals';
 import { ProfileCardButton } from '@/components/account/profile-card-button';
-import { AdminBottomNav, type AdminNavItem } from '@/app/admin/(protected)/admin-bottom-nav';
+import { AdminMenu } from '@/app/admin/(protected)/admin-menu';
 import { LocaleProvider } from '@/lib/i18n/locale-context';
 import { t } from '@/lib/i18n/translations';
 import '@/app/admin-theme.css';
+import '@/app/admin-people.css';
 
-// Same frame as the admin console (sidebar + phone app bar + bottom nav),
+// Same frame as the admin console (sidebar, or an app bar with a menu on phones),
 // with the staff member's own pages.
 const STAFF_GROUPS: NavGroup[] = [
   { label: 'My chair', items: [
-    { href: '/staff', label: 'Today', icon: 'grid' },
-    { href: '/staff/schedule', label: 'My week', icon: 'calendar' },
+    { href: '/staff', label: 'Today', hint: 'Who is coming to you today', icon: 'grid' },
+    { href: '/staff/schedule', label: 'My week', hint: 'Your next bookings', icon: 'calendar' },
+    { href: '/staff/card', label: 'My card', hint: 'How customers see you', icon: 'user' },
   ] },
 ];
-const STAFF_PRIMARY: AdminNavItem[] = [
-  { href: '/staff', label: 'Today', icon: 'grid' },
-  { href: '/staff/schedule', label: 'My week', short: 'Week', icon: 'calendar' },
-];
-
 const ROLE_LABEL: Record<string, string> = { staff: 'Staff', owner: 'Owner', webdev: 'Web dev' };
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
@@ -48,19 +45,15 @@ export default async function StaffLayout({ children }: { children: React.ReactN
   ]);
   const seed = profile.email ?? profile.fullName ?? 'staff';
   const avatar = getAvatarInfo(user?.user_metadata ?? null, seed).src;
-  const hasPassword = (user?.identities ?? []).some((i) => i.provider === 'email') || user?.user_metadata?.has_password === true;
   const roleLabel = ROLE_LABEL[profile.role] ?? 'Staff';
   const isDev = profile.role === 'webdev';
   const name = profile.fullName ?? profile.email ?? 'You';
-  const sub = stylist ? (stylist.role || t('Stylist', locale)) : profile.email;
+  const sub = stylist ? t(stylist.role || 'Stylist', locale) : profile.email;
 
   return (
     <LocaleProvider locale={locale}>
-    <AccountModalsProvider profile={profile} userMetadata={user?.user_metadata ?? null} hasPassword={hasPassword} locale={locale}>
+    <AccountModalsProvider profile={profile} userMetadata={user?.user_metadata ?? null} locale={locale}>
     <AdminFrame
-      bottomNav={<AdminBottomNav primary={STAFF_PRIMARY} overflow={[]} root="/staff" showTheme={false}
-        extra={<LangToggle currentLocale={locale} />}
-        account={<ProfileCardButton readOnly className="more-sheet__me" avatar={avatar} name={name} sub={sub} badge={roleLabel} badgeDev={isDev} />} />}
       side={<>
         <Link href="/" className="side__back" target="_blank" rel="noopener noreferrer"><Icon name="arrowLeft" className="ic" /> <span className="side__back-txt">{t('Back to site', locale)}</span></Link>
         <div className="side__brand">
@@ -70,11 +63,10 @@ export default async function StaffLayout({ children }: { children: React.ReactN
           </Link>
           <span className={`role-badge side__brand-role${isDev ? ' role-badge--dev' : ''}`}>{t(roleLabel, locale)}</span>
         </div>
-        {/* phones only: theme in the app bar; language, you and sign out live in the More sheet */}
-        <span className="side__theme"><ThemeToggle /></span>
+        <AdminMenu groups={STAFF_GROUPS} root="/staff" me={{ avatar, name, badge: roleLabel }} />
         <NavLinks groups={STAFF_GROUPS} root="/staff" />
         <div className="side__foot">
-          <ProfileCardButton readOnly className="side__id side__me" avatar={avatar} name={name} sub={sub} badge={roleLabel} badgeDev={isDev} />
+          <ProfileCardButton className="side__id side__me" avatar={avatar} name={name} sub={sub} badge={roleLabel} badgeDev={isDev} />
           <LangToggle currentLocale={locale} className="side__lang" />
           <span className="side__foot-theme"><ThemeToggle /></span>
           <form action={signOut}><button className="side__signout" type="submit" data-tip={t('Sign out', locale)} aria-label={t('Sign out', locale)}><Icon name="logout" className="ic" /><span className="side__label">{t('Sign out', locale)}</span></button></form>

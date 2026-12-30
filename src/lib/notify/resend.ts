@@ -7,6 +7,7 @@ import { Resend } from 'resend';
 import type { Notifier, BookingConfirmation, BookingChange } from './types';
 import { confirmationHtml, changeHtml, salonChangeHtml } from './templates';
 import { env } from '@/lib/env';
+import { getAlertTargets } from '@/lib/settings/alerts';
 
 export class ResendNotifier implements Notifier {
   private client(reference: string): Resend | null {
@@ -49,10 +50,11 @@ export class ResendNotifier implements Notifier {
         html: changeHtml(c),
       }));
     }
-    if (env.salonNotifyEmail) {
+    const { email: salon } = await getAlertTargets();
+    if (salon) {
       sends.push(resend.emails.send({
         from: env.resendFrom,
-        to: env.salonNotifyEmail,
+        to: salon,
         subject: `Booking ${kind}: ${c.reference} — ${c.customerName}`,
         html: salonChangeHtml(c),
       }));

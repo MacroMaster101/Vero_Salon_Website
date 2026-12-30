@@ -1,32 +1,11 @@
 // Schemas + typed defaults for every editable site-content block (hero, story,
-// stats, cta, contact, …). The single source of truth for content shape, shared
+// stats, contact). The single source of truth for content shape, shared
 // by the public site (merge over defaults) and the admin content editor.
+import { slLankaPhone } from '@/lib/validators';
 import { z } from 'zod';
-
-// ── Quote ──────────────────────────────────────────────
-export const quoteSchema = z.object({
-  stars: z.string().trim().default('★★★★★'),
-  text: z.string().trim().default(
-    'Friendly staff and a great cut every time. Easily the best salon in Pasyala.',
-  ),
-  by: z.string().trim().default('Google review · 4.9 ★ average'),
-});
-export type QuoteContent = z.infer<typeof quoteSchema>;
-
-// ── CTA ────────────────────────────────────────────────
-export const ctaSchema = z.object({
-  title: z.string().trim().default('Time to treat yourself.'),
-  sub: z.string().trim().default(
-    "Book a hair, colour or beauty appointment at Vero Salon — for him or her. We're open till midnight, every day.",
-  ),
-  phoneLabel: z.string().trim().default('Call 077 369 9620'),
-  phoneHref: z.string().trim().default('tel:0773699620'),
-});
-export type CtaContent = z.infer<typeof ctaSchema>;
 
 // ── Story ──────────────────────────────────────────────
 export const storySchema = z.object({
-  eyebrow: z.string().trim().default('Our Story'),
   heading: z.string().trim().default("Pasyala's unisex hair & beauty home."),
   paragraphs: z.array(z.string()).default([
     'Vero Salon is a friendly neighbourhood salon on Attanagalla Road, Pasyala — a unisex space for hair, colour and beauty, for him and her. We keep it warm, welcoming and unhurried.',
@@ -74,7 +53,6 @@ const googleRating = z.string().trim()
 
 export const contactSchema = z.object({
   address: z.string().trim().default('Attanagalla Road, Pasyala'),
-  plusCode: z.string().trim().default('545H+F6 Pasyala'),
   mapEmbedUrl: z.string().trim()
     .refine((v) => v === '' || v.startsWith('https://www.google.com/maps/embed'), {
       message: 'Use a Google Maps embed URL (share → embed a map)',
@@ -97,8 +75,6 @@ export type ContactContent = z.infer<typeof contactSchema>;
 
 // ── Registry ───────────────────────────────────────────
 export const blockSchemas = {
-  quote: quoteSchema,
-  cta: ctaSchema,
   story: storySchema,
   hero: heroSchema,
   stats: statsSchema,
@@ -108,10 +84,30 @@ export const blockSchemas = {
 export type BlockKey = keyof typeof blockSchemas;
 
 export const BLOCK_DEFAULTS = {
-  quote: quoteSchema.parse({}),
-  cta: ctaSchema.parse({}),
   story: storySchema.parse({}),
   hero: heroSchema.parse({}),
   stats: statsSchema.parse({}),
   contact: contactSchema.parse({}),
 } as const;
+
+/** Texts the site cannot do without, and the longest that fit. Checked on saving only: whatever is stored always shows. */
+export const BLOCK_BOXES: Record<BlockKey, Record<string, { max: number; required?: true }>> = {
+  hero: { eyebrow: { max: 60 }, line1: { max: 40, required: true }, line2Em: { max: 40, required: true }, line3: { max: 40 }, lead: { max: 300, required: true } },
+  story: { heading: { max: 100, required: true }, paragraphs: { max: 3000, required: true }, sign: { max: 60 } },
+  stats: Object.fromEntries([0, 1, 2, 3].flatMap((i) => [[`value${i}`, { max: 12 }], [`label${i}`, { max: 30 }]])),
+  contact: {
+    address: { max: 120, required: true }, phonePrimary: { max: 20, required: true }, phoneOther: { max: 20 }, mapEmbedUrl: { max: 1000 },
+    facebookUrl: { max: 200 }, googleRatingPasyala: { max: 3 }, googleRatingKaleliya: { max: 3 }, footerBlurb: { max: 200 },
+  },
+};
+const PHONE_BOXES = ['phonePrimary', 'phoneOther'];
+/** The first thing wrong with what was typed, or null. */
+export function blockProblem(key: BlockKey, typed: (box: string) => string): string | null {
+  for (const [box, { max, required }] of Object.entries(BLOCK_BOXES[key])) {
+    const v = typed(box).trim();
+    if (required && !v) return 'Fill in every box with a *';
+    if (v.length > max) return 'One of the texts is too long';
+    if (v && PHONE_BOXES.includes(box) && !slLankaPhone.safeParse(v).success) return 'Enter a phone number like 077 123 4567';
+  }
+  return null;
+}

@@ -11,27 +11,31 @@ on conflict (day_of_week) do update
 
 -- Services — Hair (from the reference menu)
 insert into services (slug, name, description, category, price_lkr, duration_min, icon, bookable, sort_order) values
-  ('gents-cut',     'Gents Cut & Style',       'Wash, cut & finish.',          'hair',   900,  40,  'scissors', true, 1),
+  ('gents-cut',     'Gents Cut & Style',       'Wash, cut & finish.',          'hair',   900,  60,  'scissors', true, 1),
   ('ladies-cut',    'Ladies Cut & Blow-dry',   'Cut, wash & styled finish.',   'hair',  1500,  60,  'scissors', true, 2),
   ('colour-roots',  'Hair Colour (roots)',     'Single-shade touch-up.',       'hair',  3500,  90,  'color',    true, 3),
   ('colour-full',   'Full Hair Colour',        'Root to tip, your shade.',     'hair',  6000, 120,  'color',    true, 4),
-  ('hair-spa',      'Hair Treatment & Spa',    'Deep conditioning repair.',    'hair',  2500,  45,  'beauty',   true, 5),
-  ('kids-cut',      'Kids'' Cut (under 12)',    'Quick, gentle & patient.',     'hair',   600,  25,  'scissors', true, 6),
+  ('hair-spa',      'Hair Treatment & Spa',    'Deep conditioning repair.',    'hair',  2500,  60,  'beauty',   true, 5),
+  ('kids-cut',      'Kids'' Cut (under 12)',    'Quick, gentle & patient.',     'hair',   600,  30,  'scissors', true, 6),
   -- Beauty & Bridal
-  ('beard',         'Beard Grooming',          'Trim, shape & finish.',        'beauty', 500,  25,  'razor',    true, 7),
-  ('facial',        'Clean-up & Facial',       'Glow facial, him or her.',     'beauty',2500,  50,  'beauty',   true, 8),
-  ('threading',     'Threading (brow / face)', 'Quick & precise.',             'beauty', 200,  15,  'beauty',   true, 9),
+  ('beard',         'Beard Grooming',          'Trim, shape & finish.',        'beauty', 500,  30,  'razor',    true, 7),
+  ('facial',        'Clean-up & Facial',       'Glow facial, him or her.',     'beauty',2500,  60,  'beauty',   true, 8),
+  ('threading',     'Threading (brow / face)', 'Quick & precise.',             'beauty', 200,  30,  'beauty',   true, 9),
   ('waxing',        'Waxing (full arm)',       'Smooth, clean finish.',        'beauty', 900,  30,  'beauty',   true, 10),
-  ('mani-pedi',     'Manicure & Pedicure',     'Hands & feet, together.',      'beauty',2800,  75,  'beauty',   true, 11),
+  ('mani-pedi',     'Manicure & Pedicure',     'Hands & feet, together.',      'beauty',2800,  90,  'beauty',   true, 11),
   ('bridal',        'Bridal Package',          'Hair, make-up & dressing.',    'beauty',15000,180, 'star',     true, 12)
 on conflict (slug) do nothing;
 
 -- Stylists
-insert into stylists (slug, name, role, tags, avatar_url, sort_order) values
-  ('ruwan',    'Ruwan',    'Gents Stylist',    array['Cuts','Colour'],          '/images/stylists/ruwan-v2.webp', 1),
-  ('sanduni',  'Sanduni',  'Ladies Stylist',   array['Cut & style','Blow-dry'], '/images/stylists/sanduni-v2.webp', 2),
-  ('tharindu', 'Tharindu', 'Barber',           array['Beard','Fades'],          '/images/stylists/tharindu-v2.webp', 3),
-  ('nadeesha', 'Nadeesha', 'Beauty Therapist', array['Facials','Bridal'],       '/images/stylists/nadeesha-v2.webp', 4)
+insert into stylists (slug, name, role, tags, avatar_url, sort_order, about, about_si) values
+  ('ruwan',    'Ruwan',    'Gents Stylist',    array['Cuts','Colour'],          '/images/stylists/ruwan-v2.webp', 1,
+     'Clean cuts and easy-to-wear colour for men. Bring a photo or just describe the look.', 'පිරිමින්ට පිළිවෙළ කැපීම් සහ ගැළපෙන වර්ණ. ඡායාරූපයක් රැගෙන එන්න, නැත්නම් කැමති මෝස්තරය කියන්න.'),
+  ('sanduni',  'Sanduni',  'Ladies Stylist',   array['Cut & style','Blow-dry'], '/images/stylists/sanduni-v2.webp', 2,
+     'Cuts, styling and smooth blow-dries for women, for every day or a special one.', 'කාන්තාවන්ට කැපීම්, මෝස්තර සහ සිනිඳු බ්ලෝ-ඩ්‍රයි. සාමාන්‍ය දවසකට හෝ විශේෂ දවසකට.'),
+  ('tharindu', 'Tharindu', 'Barber',           array['Beard','Fades'],          '/images/stylists/tharindu-v2.webp', 3,
+     'Sharp fades and neat beards. Walk in for a quick tidy-up or a whole new shape.', 'පිරිසිදු ෆේඩ් සහ පිළිවෙළ රැවුල්. ඉක්මන් පිළිවෙළකට හෝ අලුත් හැඩයකට කෙලින්ම එන්න.'),
+  ('nadeesha', 'Nadeesha', 'Beauty Therapist', array['Facials','Bridal'],       '/images/stylists/nadeesha-v2.webp', 4,
+     'Calm, careful facials, and bridal looks planned with you before the day.', 'සන්සුන්, සැලකිලිමත් ෆේෂල් සහ ඔබත් සමඟ කලින් සැලසුම් කරන මනාලි පෙනුම.')
 on conflict (slug) do nothing;
 
 -- Gallery (lookbook) — image_url filled by admin uploads later; placeholders for now
@@ -43,6 +47,9 @@ insert into gallery (title, tag, category, image_url, sort_order) values
   ('Beard Grooming', 'Beard',    'Shaped, lined & oiled',         '/images/pages/look-beard.webp', 5),
   ('Facial & Glow',  'Beauty',   'Clean-ups & facials',           '/images/pages/look-glow.webp', 6)
 on conflict do nothing;
+-- the sample videos of migration 0028, which runs before this file
+update gallery set video_url = replace(replace(image_url, '/images/pages/look-', '/videos/looks/'), '.webp', '.mp4')
+where video_url = '' and image_url in ('/images/pages/look-colour.webp', '/images/pages/look-beard.webp', '/images/pages/look-bridal.webp');
 
 -- Keep the local database in step with migration 0020: these three were
 -- replaced by the price-list services (hair-cut, beard-cut, cleanup).

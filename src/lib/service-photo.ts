@@ -33,36 +33,36 @@ const CATEGORY_PHOTO = {
 // slug is covered; new services without an entry (or an admin upload) fall
 // through to the category default.
 const SLUG_PHOTO: Record<string, string> = {
-  'hair-cut':      `${VISIT}/free-m.webp`,
+  'hair-cut':      `${DIR}/svc-hair-cut.webp`,
   'gents-cut':     `${VISIT}/free-m.webp`,
   'ladies-cut':    `${DIR}/svc-hair.webp`,
   'kids-cut':      `${DIR}/svc-kids.webp`,
   'colour-roots':  `${DIR}/svc-colour.webp`,
-  'colour-full':   `${DIR}/svc-colour.webp`,
-  'hair-spa':      `${VISIT}/relax-w.webp`,
+  'colour-full':   `${DIR}/look-colour.webp`,
+  'hair-spa':      `${DIR}/look-treatment.webp`,
   'ishori-treatment': `${VISIT}/relax-w.webp`,
   'head-massage':  `${VISIT}/relax-m.webp`,
-  'head-steamer-oil-massage': `${VISIT}/relax-m.webp`,
+  'head-steamer-oil-massage': `${DIR}/svc-steamer.webp`,
   'beard':         `${DIR}/svc-beard.webp`,
   'beard-cut':     `${DIR}/svc-beard.webp`,
   'facial':        `${DIR}/svc-facial.webp`,
-  'cleanup':       `${DIR}/svc-facial.webp`,
+  'cleanup':       `${DIR}/svc-cleanup.webp`,
   'herbal-facial': `${DIR}/svc-facial.webp`,
-  'gold-facial':   `${DIR}/svc-facial.webp`,
-  'face-mask':     `${DIR}/svc-facial.webp`,
-  'scrub':         `${DIR}/svc-facial.webp`,
+  'gold-facial':   `${DIR}/svc-gold-facial.webp`,
+  'face-mask':     `${DIR}/svc-face-mask.webp`,
+  'scrub':         `${DIR}/svc-scrub.webp`,
   'threading':     `${DIR}/svc-threading.webp`,
   'waxing':        `${DIR}/svc-waxing.webp`,
   'mani-pedi':     `${DIR}/svc-nails.webp`,
-  'pedicure':      `${DIR}/svc-nails.webp`,
-  'bridal':        `${DIR}/svc-beauty.webp`,
-  'pkg-hair-beard':          `${VISIT}/finish-m.webp`,
+  'pedicure':      `${DIR}/svc-pedicure.webp`,
+  'bridal':        `${DIR}/look-bridal.webp`,
+  'pkg-hair-beard':          `${DIR}/svc-hair-beard.webp`,
   'pkg-hair-beard-massage':  `${DIR}/svc-packages.webp`,
-  'pkg-hair-beard-cleanup':  `${DIR}/svc-packages.webp`,
-  'pkg-hair-beard-massage-facial':  `${DIR}/svc-packages.webp`,
-  'pkg-hair-beard-facial-pedicure': `${DIR}/svc-packages.webp`,
+  'pkg-hair-beard-cleanup':  `${DIR}/svc-pkg-cleanup.webp`,
+  'pkg-hair-beard-massage-facial':  `${DIR}/svc-pkg-facial.webp`,
+  'pkg-hair-beard-facial-pedicure': `${DIR}/svc-pkg-pedicure.webp`,
   'pkg-hair-scrub':  `${VISIT}/finish-m.webp`,
-  'pkg-beard-scrub': `${DIR}/svc-beard.webp`,
+  'pkg-beard-scrub': `${DIR}/svc-beard-scrub.webp`,
 };
 
 // Which of the 5 bundled category images best fits this service's title.
@@ -87,4 +87,14 @@ export function servicePhoto(s: PhotoInput): Photo {
   const dedicated = s.slug ? SLUG_PHOTO[s.slug] : undefined;
   if (dedicated) return { type: 'img', src: dedicated, fallbackSrc: category };
   return { type: 'img', src: category };
+}
+
+// The bundled category photos are wide room shots; these are square close-ups of
+// the same subjects, which stay clear at thumbnail size.
+const CATEGORY_THUMB = ['packages', 'hair', 'grooming', 'beauty'];
+
+/** A category's photo for a small square. A photo uploaded in the admin always wins; null when there is none. */
+export function categoryThumb(slug: string, imageUrl: string | null): string | null {
+  const bundled = !imageUrl || imageUrl.startsWith(`${DIR}/svc-`);
+  return bundled && CATEGORY_THUMB.includes(slug) ? `${DIR}/pick-${slug}.webp` : imageUrl || null;
 }

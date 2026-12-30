@@ -1,93 +1,125 @@
 'use client';
-import Link from 'next/link';
+import { useRef, useState } from 'react';
 import type { CreateResult } from '@/app/book/actions';
+import type { Service } from '@/lib/supabase/types';
+import type { BookingSalon } from './booking-provider';
+import { servicePic } from './summary-aside';
+import { TicketPicture } from './salon-corner';
+import { SalonStreet } from './salon-street';
+import { ImgSlot } from '@/components/site/img-slot';
+import { Icon } from '@/components/ui/icon';
+import { dayLabel, timeRange, visitIcs } from '@/lib/booking-days';
+import { nightLabel } from '@/lib/visit-time';
 import { money } from '@/lib/format';
+import { useAuthPopup } from '@/components/auth/auth-popup';
+import { signInPath } from '@/lib/auth/sign-in-path';
 import { t } from '@/lib/i18n/translations';
+import { savePicture, ticketPicture } from '@/lib/ticket-image';
 
 type Success = Extract<CreateResult, { ok: true }>;
 
-export function Confirmation({
-  result,
-  customerName,
-  onRestart,
-  locale = 'en',
-}: {
+const BITS = ['#cc0000', '#ffd98a', '#3f7f74', '#ff7a6b', '#4a7fa8'];
+
+/** The last screen: a ticket with the visit on it, and a stub with what to pay, the reference and what to do next. */
+export function Confirmation({ result, services, date, time, salon, customerName, onRestart, locale = 'en' }: {
   result: Success;
+  /** what was booked, for the photos */
+  services: Service[];
+  date: string;
+  time: string;
+  salon?: BookingSalon;
   customerName: string;
   onRestart: () => void;
   locale?: string;
 }) {
-  const firstName = customerName.trim().split(/\s+/)[0] || (locale === 'si' ? 'ඔබට' : 'there');
+  const { open: openAccount } = useAuthPopup();
+  const [copied, setCopied] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const ticket = useRef<HTMLDivElement>(null);
+  const day = nightLabel(dayLabel(date, locale, { weekday: 'long', day: 'numeric', month: 'long' }), time, locale);
+  const hours = timeRange(time, result.durationMin, locale);
+  const place = `Vero Salon, ${t('Pasyala', locale)}`;
+  const firstName = customerName.trim().split(/\s+/)[0] ?? '';
+
+  async function copy() {
+    try { await navigator.clipboard.writeText(result.reference); setCopied(true); } catch { /* blocked: the number is on screen anyway */ }
+  }
+  function saveToCalendar() {
+    const ics = visitIcs({ reference: result.reference, date, time, minutes: result.durationMin, services: result.serviceNames, place: `Vero Salon, ${salon?.address ?? 'Pasyala'}` });
+    const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+    Object.assign(document.createElement('a'), { href: url, download: `vero-${result.reference}.ics` }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  }
+  async function saveAsPicture() {
+    setSaving(true);
+    try {
+      const blob = await ticketPicture({
+        title: t("You're booked in.", locale), day, time: hours, stylist: `${t('Stylist', locale)}: ${result.stylistName}`, place, address: salon?.address ?? '', phone: salon?.phone ?? '',
+        services: services.map((s) => ({ name: t(s.name, locale), price: money(s.price_lkr) })),
+        payLabel: t('Pay at salon', locale), pay: money(result.priceLkr), referenceLabel: t('Reference', locale), reference: result.reference,
+      }, ticket.current?.querySelector<SVGSVGElement>('.vbk-ticket__pals svg') ?? null);
+      if (blob) await savePicture(blob, `vero-${result.reference}.png`);
+    } finally { setSaving(false); }
+  }
+
   return (
-    <div className="step active" data-step="5">
-      <div className="confirm">
-        <div className="confirm__check">
-          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-            <polyline points="20 6 9 17 4 12" />
-          </svg>
-        </div>
-        <h3>{t("You're booked in.", locale)}</h3>
-        <p id="confirmLine">
-          {locale === 'si' 
-            ? `ස්තූතියි ${firstName} — ඔබේ වෙන්කිරීම තහවුරු කර ඇත. ඔබේ යොමු අංකය ${result.reference} වේ. එය සුරක්ෂිතව තබාගන්න.`
-            : `Thanks ${firstName} — your booking is confirmed. Your reference is ${result.reference}. Save it somewhere handy.`
-          }
-        </p>
-        {result.isGuest && result.email && (
-          <div className="confirm__claim">
-            <b className="confirm__claim-title">
-              <svg className="confirm__claim-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
-                <polyline points="9 12 11 14 15 10" />
-              </svg>
-              {t('Keep this booking safe', locale)}
-            </b>
-            <span className="confirm__claim-text">
-              {locale === 'si'
-                ? `මෙම වෙන්කිරීම ඕනෑම වේලාවක ඕනෑම උපාංගයකින් බැලීමට, වෙනස් කිරීමට හෝ අවලංගු කිරීමට ${result.email} සමඟ නොමිලේ ගිණුමක් සාදන්න.`
-                : `Create a free account with ${result.email} to view, reschedule or cancel this visit anytime — from any device.`
-              }
-            </span>
-            <Link
-              className="btn btn--primary"
-              href={`/signup?email=${encodeURIComponent(result.email)}&next=${encodeURIComponent('/')}`}
-            >
-              {t('Create my account', locale)}
-            </Link>
+    <div className="vbk-done">
+      <div className="vbk-done__in">
+        <div className="vbk-ticket" ref={ticket}>
+          <div className="vbk-ticket__main">
+            <header>
+              <span className="vbk-ticket__bits" aria-hidden="true">{Array.from({ length: 18 }, (_, i) => <i key={i} style={{ left: `${(i * 37 + 4) % 100}%`, background: BITS[i % 5], animationDelay: `${(i * 7) % 10 / 10}s`, rotate: `${i * 47}deg` }} />)}</span>
+              <span className="vbk-ticket__check" aria-hidden="true"><Icon name="check" size={22} strokeWidth={2.8} /></span>
+              <div>
+                <h1 role="status">{t("You're booked in.", locale)}</h1>
+                <p>{t('Thank you, {name}. See you soon.', locale).replace('{name}', firstName)}</p>
+              </div>
+              <TicketPicture />
+            </header>
+            <div className="vbk-ticket__visit">
+              <div className="vbk-ticket__when">
+                <span className="vbk__date" aria-hidden="true"><small>{dayLabel(date, locale, { month: 'short' })}</small>{Number(date.slice(8))}</span>
+                <div>
+                  <b>{day}</b>
+                  <span>{hours}</span>
+                </div>
+                <p><Icon name="user" size={16} /><span className="sr-only">{t('Stylist', locale)}: </span>{result.stylistName}</p>
+                <p><Icon name="pin" size={16} />{place}{salon && <a href={salon.directions} target="_blank" rel="noopener noreferrer">{t('Directions', locale)}</a>}</p>
+              </div>
+              <ul className={services.length > 3 ? 'is-many' : undefined}>
+                {services.map((s) => (
+                  <li key={s.id}>
+                    <span className="vbk__thumb" aria-hidden="true"><ImgSlot src={servicePic(s)} alt="" sizes="max(240px, 12vw)" /></span>
+                    <span>{t(s.name, locale)}<small>{money(s.price_lkr)}</small></span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
-        )}
-        <div className="confirm__ticket" id="ticket">
-          <div className="sum-row">
-            <span className="k">{result.serviceNames.length > 1 ? t('Services', locale) : t('Service', locale)}</span>
-            <span className="v">
-              {result.serviceNames.length > 1
-                ? result.serviceNames.join(', ')
-                : result.serviceName}
-            </span>
-          </div>
-          <div className="sum-row">
-            <span className="k">{t('Stylist', locale)}</span>
-            <span className="v">{result.stylistName}</span>
-          </div>
-          <div className="sum-row">
-            <span className="k">{t('When', locale)}</span>
-            <span className="v">{result.whenLabel}</span>
-          </div>
-          <div className="sum-row">
-            <span className="k">{t('Duration', locale)}</span>
-            <span className="v">{result.durationMin} {t('min', locale)}</span>
-          </div>
-          <div className="sum-row">
-            <span className="k">{t('Pay at salon', locale)}</span>
-            <span className="v" style={{ color: 'var(--accent)' }}>
-              {money(result.priceLkr)}
-            </span>
+
+          <div className="vbk-ticket__stub">
+            <dl>
+              <div><dt>{t('Pay at salon', locale)}</dt><dd>{money(result.priceLkr)}</dd></div>
+              <div><dt>{t('Reference', locale)}</dt><dd><button type="button" onClick={() => void copy()} aria-label={`${t('Copy reference', locale)}: ${result.reference}`}>{result.reference}<small aria-live="polite">{t(copied ? 'Copied' : 'Copy', locale)}</small></button></dd></div>
+            </dl>
+            <div className="vbk-ticket__go">
+              <button type="button" className="home-btn home-btn--primary" onClick={saveToCalendar}><Icon name="calendar" size={17} />{t('Add to calendar', locale)}</button>
+              <button type="button" className="home-btn home-btn--ghost" disabled={saving} onClick={() => void saveAsPicture()}><Icon name="image" size={17} />{t('Save as picture', locale)}</button>
+            </div>
           </div>
         </div>
-        <button type="button" className="btn btn--ghost" id="restartBtn" onClick={onRestart}>
-          {t('Book another visit', locale)}
-        </button>
+
+        <div className="vbk-done__after">
+          {result.isGuest && result.email && (
+            <div className="vbk-done__claim">
+              <p><b>{t('Keep this booking safe', locale)}</b>{t('Make a free account with {email} to see, move or cancel it from any device.', locale).replace('{email}', result.email)}</p>
+              <a className="home-btn home-btn--ghost" href={signInPath({ form: 'signup' })} onClick={(e) => openAccount?.(e, 'signup', result.email ?? '')}>{t('Create my account', locale)}</a>
+            </div>
+          )}
+          <button type="button" className="vbk-done__again" onClick={onRestart}>{t('Book another visit', locale)}</button>
+        </div>
       </div>
+      <SalonStreet />
     </div>
   );
 }

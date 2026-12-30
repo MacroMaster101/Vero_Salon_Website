@@ -38,7 +38,7 @@ export function getFallbackImage(src: string | null | undefined, alt: string): s
   return null;
 }
 
-export function ImgSlot({ src, alt, className, priority = false, unoptimized = false, sizes = '(max-width: 980px) 100vw, 33vw' }: { src?: string | null; alt: string; className?: string; priority?: boolean; unoptimized?: boolean; sizes?: string }) {
+export function ImgSlot({ src, alt, className, priority = false, eager = false, unoptimized = false, sizes = '(max-width: 980px) 100vw, 33vw' }: { src?: string | null; alt: string; className?: string; priority?: boolean; /** just under the first screen: fetched at once, but not ahead of the hero */ eager?: boolean; unoptimized?: boolean; sizes?: string }) {
   const [isLoaded, setIsLoaded] = useState(false);
   const imageSrc = getFallbackImage(src, alt);
 
@@ -69,7 +69,7 @@ export function ImgSlot({ src, alt, className, priority = false, unoptimized = f
         // emitting the eager hint through this client wrapper.
         priority={priority}
         unoptimized={unoptimized}
-        loading={priority ? 'eager' : 'lazy'}
+        loading={priority || eager ? 'eager' : 'lazy'}
         fetchPriority={priority ? 'high' : 'auto'}
         sizes={sizes}
         quality={priority ? 95 : 85}

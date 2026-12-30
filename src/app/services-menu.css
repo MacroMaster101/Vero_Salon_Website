@@ -32,7 +32,8 @@
    on each card; everything else is here. */
 .home .svr { --W: min(420px, 30vw); --R: calc(var(--W) * 1.02); --drop: 34px; --tilt: 7deg; }
 .home .svr-stage {
-  position: relative; display: grid; justify-items: center; align-items: start;
+  position: relative; isolation: isolate; /* the cards' own order stays in here, below the menu */
+  display: grid; justify-items: center; align-items: start;
   padding-bottom: 22px; /* room for the floor shadow */
   margin-inline: calc(var(--home-edge) * -1); overflow: hidden; overflow: clip;
   touch-action: pan-y; cursor: grab;

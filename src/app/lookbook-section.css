@@ -89,6 +89,8 @@
 @media (max-width: 479px) {
   .home .vlook-head__side { grid-template-columns: 1fr; }
 }
+/* a phone on its side is too low for the width above, which follows the height */
+@media (min-width: 768px) and (max-height: 560px) { .home .vlook-head { max-width: min(100%, 1240px); } }
 .home .vlook__tag { display: inline-flex; align-items: center; gap: 5px; }
 
 /* ── a look's popup (components/site/lookbook-lightbox.tsx) ──

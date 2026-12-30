@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Icon } from '@/components/ui/icon';
 import { useLocale } from '@/lib/i18n/locale-context';
 import { t } from '@/lib/i18n/translations';
+import { useTypedEarly } from '@/lib/use-typed-early';
 
 // The password field + show/hide eye toggle, shared by every password form
 // (login, signup, reset, change-password). Wrapper/label/meter stay with the
@@ -26,9 +27,11 @@ export function PasswordInput({
 }) {
   const [show, setShow] = useState(false);
   const locale = useLocale();
+  const box = useTypedEarly(value, onChange);
   return (
     <div className="pw">
       <input
+        ref={box}
         id={id}
         name={name}
         type={show ? 'text' : 'password'}

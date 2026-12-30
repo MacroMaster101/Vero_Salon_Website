@@ -1,7 +1,7 @@
 /** Sri Lanka's flag, simplified for small sizes. Drawn here because Windows shows flag emoji as letters. */
 export function FlagLk() {
   return (
-    <svg className="flag-lk" viewBox="0 0 28 18" width="24" height="16" aria-hidden="true" focusable="false">
+    <svg className="flag-lk" viewBox="0 0 28 18" width="1.5rem" height="1rem" aria-hidden="true" focusable="false">
       <rect width="28" height="18" fill="#FFB700" />
       <rect x="1.2" y="1.2" width="3.6" height="15.6" fill="#005F56" />
       <rect x="4.8" y="1.2" width="3.6" height="15.6" fill="#DF7500" />
