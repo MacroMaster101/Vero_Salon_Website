@@ -1,4 +1,5 @@
 'use server';
+import { saveProblem } from '@/lib/admin/save-problem';
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { requireRole } from '@/lib/supabase/auth';
@@ -12,7 +13,7 @@ export async function setBookingStatus(id: string, status: BookingStatus): Promi
   if (!id) return { error: 'Missing booking' };
   const sb = await createClient();
   const { error } = await sb.from('bookings').update({ status }).eq('id', id);
-  if (error) return { error: error.message };
+  if (error) return { error: saveProblem(error) };
   revalidatePath('/admin');
   return { ok: true };
 }
@@ -24,7 +25,7 @@ export async function deleteBooking(fd: FormData): Promise<{ error: string } | {
   if (!id) return { error: 'Missing booking' };
   const sb = await createClient(); // RLS: owner/webdev FOR ALL permits DELETE
   const { error } = await sb.from('bookings').delete().eq('id', id);
-  if (error) return { error: error.message };
+  if (error) return { error: saveProblem(error) };
   revalidatePath('/admin/schedule');
   revalidatePath('/admin');
   return { ok: true };

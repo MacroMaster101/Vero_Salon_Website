@@ -12,7 +12,7 @@ export function RateBooking({
 }: {
   bookingId: string;
   onClose: () => void;
-  onDone: () => void;
+  onDone: (stars: number) => void;
   locale?: string;
 }) {
   const [stars, setStars] = useState(0);
@@ -29,7 +29,7 @@ export function RateBooking({
     setError(null);
     start(async () => {
       const res = await submitReview({ bookingId, rating: stars, comment });
-      if (res.ok) onDone();
+      if (res.ok) onDone(stars);
       else setError(res.message);
     });
   }

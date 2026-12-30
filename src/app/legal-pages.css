@@ -1,0 +1,110 @@
+/* ── Privacy and Terms ── markup: components/site/legal-page.tsx, words: legal-text.tsx.
+   The short version, then a contents list beside one numbered text. The same text
+   opens over the sign-up form (.vlegal-pop, components/auth/legal-popup.tsx). */
+:is(.vlegal__sheet, .vlegal__index ol, .vlegal__jump ol) { margin: 0; padding: 0; list-style: none; counter-reset: part; }
+.vlegal__sheet { display: grid; gap: clamp(12px, 1.2vw, 22px); }
+.vlegal__sheet > li { counter-increment: part; padding: clamp(24px, 2.8vw, 52px); border: 1px solid var(--line); border-radius: 30px; background: var(--surface); scroll-margin-top: 104px; }
+.vlegal__sheet h2 { display: flex; align-items: center; gap: 18px; margin: 0; }
+.vlegal__sheet h2 span { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 18px; background: var(--accent-dark); color: #fff; }
+.vlegal__sheet p { max-width: 68ch; margin: 18px 0 0; }
+.vlegal__sheet :is(p, dd) { font-size: 18px; line-height: 1.7; color: var(--fg-2); text-wrap: pretty; }
+/* two points beside each other; one left over takes the whole width */
+.vlegal__sheet dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 24px 0 0; }
+.vlegal__sheet dl > div { padding: clamp(18px, 1.6vw, 28px); border-radius: 20px; background: var(--bg-2); }
+.vlegal__sheet dl > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.vlegal__sheet dt { font-size: 20px; font-weight: 650; line-height: 1.3; letter-spacing: -.02em; color: var(--fg); }
+.vlegal__sheet dd { max-width: 72ch; margin: 6px 0 0; }
+.vlegal__sheet strong { font-weight: 650; color: var(--fg); }
+
+.home.home--studio main {
+  & .vlegal { padding-bottom: clamp(28px, 3.4vw, 56px); }
+  & .vlegal h1 { font-size: clamp(38px, 4.6vw, 76px); }
+  & .vlegal h2 { font-size: clamp(27px, 2.7vw, 44px); line-height: 1.15; }
+  /* the page frame takes margins off; the text needs its own back */
+  & .vlegal__sheet p { margin-top: 20px; font-size: 18px; line-height: 1.7; }
+  & .vlegal__sheet p + p { margin-top: 12px; }
+  & .vlegal__sheet dl { margin-top: 26px; }
+  & .vlegal__sheet dd { margin-top: 6px; }
+  & .vlegal__head { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: end; gap: 28px clamp(32px, 6vw, 110px); margin-bottom: clamp(26px, 3vw, 48px); }
+  & .vlegal__head p { max-width: 50ch; margin-top: 18px; font-size: 18px; }
+  & .vlegal__head small { display: block; margin-top: 12px; font-size: 14px; line-height: 1.5; color: var(--fg-2); }
+  & .vlegal__head small + small { margin-top: 2px; }
+
+  /* the short version: ticks for Privacy, three tickets for Terms */
+  & .vlegal__promises li { display: flex; align-items: center; gap: 12px; padding: 13px 0; font-size: 18px; font-weight: 600; line-height: 1.4; letter-spacing: -.02em; color: var(--fg); }
+  & .vlegal__promises li + li { border-top: 1px solid var(--line); }
+  & .vlegal__promises svg { flex: none; padding: 5px; width: 28px; height: 28px; border-radius: 50%; background: var(--accent-dark); color: #fff; }
+  & .vlegal__tickets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  & .vlegal__tickets li { position: relative; display: grid; align-content: space-between; gap: 22px; min-height: 148px; padding: 20px; background: var(--accent-dark); color: #fff; font-size: 18px; font-weight: 650; line-height: 1.25; letter-spacing: -.02em; }
+  /* the tear between two tickets: a dashed line with a round bite at each end */
+  & .vlegal__tickets li:first-child { border-radius: 24px 0 0 24px; } & .vlegal__tickets li:last-child { border-radius: 0 24px 24px 0; }
+  & .vlegal__tickets li + li { border-left: 2px dashed rgb(255 255 255 / .55); }
+  & .vlegal__tickets li + li::before, & .vlegal__tickets li + li::after { content: ''; position: absolute; left: -11px; width: 20px; height: 20px; border-radius: 50%; background: var(--bg); }
+  & .vlegal__tickets li + li::before { top: -10px; } & .vlegal__tickets li + li::after { bottom: -10px; }
+
+  & .vlegal__body { display: grid; grid-template-columns: minmax(230px, 320px) minmax(0, 1fr); align-items: start; gap: clamp(24px, 4vw, 80px); }
+  & .vlegal__index { position: sticky; top: 104px; max-height: calc(100vh - 120px); overflow: hidden auto; scrollbar-width: none; }
+  & :is(.vlegal__index, .vlegal__jump) li { counter-increment: part; }
+  & :is(.vlegal__index, .vlegal__jump) a { display: flex; gap: 12px; padding: 10px 16px; border-radius: 14px; font-size: 15.5px; line-height: 1.4; color: var(--fg-2); transition: background-color .2s, color .2s; }
+  & :is(.vlegal__index, .vlegal__jump) a::before { content: counter(part); flex: none; min-width: 18px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  & .vlegal__index a:hover { color: var(--fg); }
+  & .vlegal__index a[aria-current] { background: var(--accent-tint); font-weight: 600; color: var(--accent-text); }
+  & .vlegal__jump { display: none; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
+  & .vlegal__jump summary { display: flex; align-items: center; justify-content: space-between; min-height: 54px; padding: 0 20px; font-size: 16px; font-weight: 600; color: var(--fg); list-style: none; cursor: pointer; }
+  & .vlegal__jump summary::-webkit-details-marker { display: none; }
+  & .vlegal__jump summary::after { content: ''; width: 9px; height: 9px; margin: -4px 4px 0 0; border: solid var(--accent-text); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .25s; }
+  & .vlegal__jump[open] summary::after { margin-top: 5px; transform: rotate(-135deg); }
+  & .vlegal__jump ol { padding: 0 6px 10px; }
+  & .vlegal__jump a { min-height: 44px; align-items: center; color: var(--fg); }
+
+  & .vlegal__end { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: clamp(28px, 3.4vw, 52px); }
+  & .vlegal__end > div { flex: 1 1 280px; }
+  & .vlegal__end p { margin-top: 2px; }
+
+  @media (max-width: 1023px) {
+    & .vlegal__head, & .vlegal__body { grid-template-columns: minmax(0, 1fr); }
+    & .vlegal__body { gap: 14px; }
+    & .vlegal__index { display: none; } & .vlegal__jump { display: block; }
+    & .vlegal__promises { display: flex; flex-wrap: wrap; gap: 6px 28px; }
+    & .vlegal__promises li { padding: 4px 0; font-size: 16px; } & .vlegal__promises li + li { border-top: 0; }
+  }
+  @media (max-width: 767px) {
+    & .vlegal__promises { display: grid; }
+    & .vlegal__tickets li { min-height: 118px; padding: 14px 12px; gap: 14px; font-size: 15px; }
+    & .vlegal__end .home-btn { flex: 1 1 100%; }
+  }
+}
+:lang(si) .home.home--studio main {
+  & .vlegal h2 { font-size: clamp(23px, 2.2vw, 36px); line-height: 1.35; }
+  & .vlegal__tickets li { font-size: clamp(13px, 1.2vw, 17px); line-height: 1.45; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  .vlegal__sheet > li { padding: 22px 16px 16px; border-radius: 24px; }
+  .vlegal__sheet h2 { gap: 14px; } .vlegal__sheet h2 span { width: 48px; height: 48px; border-radius: 15px; }
+  .vlegal__sheet dl { grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 18px; }
+  .vlegal__sheet dl > div { padding: 16px; }
+  .vlegal__sheet :is(p, dd), .home.home--studio main .vlegal__sheet p { font-size: 16.5px; }
+}
+
+/* over the sign-up form: only the text scrolls */
+.vlegal-pop { position: fixed; inset: 0; width: min(820px, 100vw - 32px); max-width: none; height: min(860px, 100dvh - 48px); max-height: none; margin: auto; padding: 0; border: 1px solid var(--line); border-radius: 26px; overflow: hidden; background: var(--bg); color: var(--fg); text-align: left; box-shadow: 0 40px 90px -30px rgb(0 0 0 / .6); }
+.vlegal-pop[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.vlegal-pop::backdrop { background: rgb(8 8 8 / .55); }
+.vlegal-pop > header { display: flex; align-items: center; min-height: 80px; padding: 14px 84px 14px clamp(20px, 5vw, 40px); border-bottom: 1px solid var(--line); }
+.vlegal-pop h1 { margin: 0; font: 600 clamp(26px, 4vw, 34px)/1.15 var(--font-sans); letter-spacing: -.04em; color: var(--fg); }
+.vlegal-pop small { display: block; font-size: 14px; line-height: 1.5; color: var(--fg-2); }
+.vlegal-pop h2 { font: 600 26px/1.25 var(--font-sans); letter-spacing: -.035em; color: var(--fg); }
+/* one sheet of text here, not blocks inside a block */
+.vlegal-pop .vlegal__sheet { gap: 0; } .vlegal-pop .vlegal__sheet > li { padding: 26px 0; border: 0; border-radius: 0; background: none; }
+.vlegal-pop .vlegal__sheet > li + li { border-top: 1px solid var(--line); }
+.vlegal-pop__text > small { padding-top: 16px; } .vlegal-pop__text > small + small { padding-top: 2px; }
+dialog.vlegal-pop .vauth-pop__x:nth-child(n) { background: color-mix(in srgb, var(--fg) 8%, transparent); color: var(--fg); }
+dialog.vlegal-pop .vauth-pop__x:nth-child(n):hover { background: color-mix(in srgb, var(--fg) 16%, transparent); }
+.vlegal-pop__text { overflow: hidden auto; overscroll-behavior: contain; padding: 0 clamp(20px, 5vw, 40px); }
+.vlegal-pop__text:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+.vlegal-pop > footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; padding: 14px clamp(20px, 5vw, 40px) max(14px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+.vlegal-pop > footer a { padding: 10px 0; font-size: 15px; font-weight: 600; color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
+.vlegal-pop > footer .btn { width: auto; min-height: 48px; padding-inline: 24px; }
+@media (max-width: 599px) { .vlegal-pop { width: 100vw; height: calc(100dvh - 34px); margin: auto 0 0; border-width: 1px 0 0; border-radius: 26px 26px 0 0; } }
+@media (max-width: 379px) { .vlegal-pop > footer a { display: none; } .vlegal-pop > footer .btn { flex: 1; } .vlegal-pop h1 { font-size: 23px; } }
+@media (prefers-reduced-motion: no-preference) { .vlegal-pop { animation: vauth-pop .3s cubic-bezier(.16, 1, .3, 1); } }

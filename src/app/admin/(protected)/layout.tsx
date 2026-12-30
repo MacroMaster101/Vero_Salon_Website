@@ -18,7 +18,11 @@ import { LogoIcon } from '@/components/ui/logo-icon';
 import { LocaleProvider } from '@/lib/i18n/locale-context';
 import { t } from '@/lib/i18n/translations';
 import '@/app/admin-theme.css';
-import { AdminBottomNav, type AdminNavItem } from './admin-bottom-nav';
+import '@/app/admin-people.css';
+import '@/app/admin-home.css';
+import { countAccountRequests } from '@/lib/admin/accounts';
+import { AdminMenu } from './admin-menu';
+import { ViewAsSwitcher } from '@/components/dev/view-as-switcher';
 
 const ADMIN_GROUPS: NavGroup[] = [
   { label: 'Overview', items: [
@@ -38,54 +42,28 @@ const ADMIN_GROUPS: NavGroup[] = [
     { href: '/admin/settings', label: 'Web settings', icon: 'cog' },
   ] },
   { label: 'Team', items: [
-    { href: '/admin/people', label: 'People', icon: 'people' },
+    { href: '/admin/people', label: 'Accounts', icon: 'shield' },
   ] },
 ];
-// Mobile bottom-nav split: up to 5 primary tabs in the bar, the rest go to "More".
-const ADMIN_PRIMARY: AdminNavItem[] = [
-  { href: '/admin', label: 'Dashboard', short: 'Home', icon: 'grid' },
-  { href: '/admin/people', label: 'People', icon: 'people' },
-  { href: '/admin/services', label: 'Services', short: 'Serv', icon: 'scissors' },
-  { href: '/admin/schedule', label: 'Schedule', short: 'Sched', icon: 'calendar' },
-];
-const ADMIN_OVERFLOW: AdminNavItem[] = [
-  { href: '/admin/stylists', label: 'Stylists', icon: 'user' },
-  { href: '/admin/blocked-slots', label: 'Blocked slots', icon: 'ban' },
-  { href: '/admin/gallery', label: 'Gallery', icon: 'image' },
-  { href: '/admin/reviews', label: 'Reviews', icon: 'star' },
-  { href: '/admin/content', label: 'Content', icon: 'pen' },
-  { href: '/admin/holidays', label: 'Holidays', icon: 'sun' },
-  { href: '/admin/settings', label: 'Web settings', icon: 'cog' },
-];
-
 // The receptionist (front desk) sees only bookings, the schedule and time off.
 const DESK_GROUPS: NavGroup[] = [
   { label: 'Front desk', items: [
-    { href: '/admin', label: 'Bookings', icon: 'grid' },
-    { href: '/admin/schedule', label: 'Schedule', icon: 'calendar' },
+    { href: '/admin', label: 'Bookings', hint: 'Today and the days ahead', icon: 'grid' },
+    { href: '/admin/schedule', label: 'Schedule', hint: 'Every salon appointment', icon: 'calendar' },
   ] },
   { label: 'Time off', items: [
-    { href: '/admin/blocked-slots', label: 'Blocked slots', icon: 'ban' },
-    { href: '/admin/holidays', label: 'Holidays', icon: 'sun' },
+    { href: '/admin/blocked-slots', label: 'Blocked slots', hint: 'Close some hours', icon: 'ban' },
+    { href: '/admin/holidays', label: 'Holidays', hint: 'Close whole days', icon: 'sun' },
   ] },
 ];
-const DESK_PRIMARY: AdminNavItem[] = [
-  { href: '/admin', label: 'Bookings', short: 'Home', icon: 'grid' },
-  { href: '/admin/schedule', label: 'Schedule', short: 'Sched', icon: 'calendar' },
-  { href: '/admin/blocked-slots', label: 'Blocked slots', short: 'Blocks', icon: 'ban' },
-  { href: '/admin/holidays', label: 'Holidays', icon: 'sun' },
-];
-
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default async function ProtectedAdminLayout({ children }: { children: React.ReactNode }) {
   const profile = await requireRole(['receptionist'], '/admin');
   const isDesk = profile.role === 'receptionist';
   // reviews waiting for approval (the desk has no Reviews page, so it never counts)
-  const waiting = isDesk ? 0 : await countWaitingSalonReviews();
-  const groups = (isDesk ? DESK_GROUPS : ADMIN_GROUPS).map((g) => ({ ...g, items: withBadge(g.items, '/admin/reviews', waiting) }));
-  const btmPrimary = isDesk ? DESK_PRIMARY : ADMIN_PRIMARY;
-  const btmOverflow = isDesk ? [] : withBadge(ADMIN_OVERFLOW, '/admin/reviews', waiting);
+  const [waiting, asked] = isDesk ? [0, 0] : await Promise.all([countWaitingSalonReviews(), countAccountRequests()]);
+  const groups = (isDesk ? DESK_GROUPS : ADMIN_GROUPS).map((g) => ({ ...g, items: withBadge(withBadge(g.items, '/admin/reviews', waiting), '/admin/people', asked) }));
   // Same avatar resolution as the site header and staff desk: uploaded photo →
   // Google/email photo → DiceBear fallback (never just an initial).
   const sb = await createClient();
@@ -96,14 +74,12 @@ export default async function ProtectedAdminLayout({ children }: { children: Rea
   const roleLabel = profile.role === 'webdev' ? 'Web dev' : 'Receptionist';
   const locale = await getLocale();
   const userMetadata = user?.user_metadata ?? null;
-  const hasPassword = (user?.identities ?? []).some((i) => i.provider === 'email') || user?.user_metadata?.has_password === true;
+  const viewAs = profile.role === 'webdev' ? <ViewAsSwitcher current={profile.role} docked /> : null;
 
   return (
     <LocaleProvider locale={locale}>
-    <AccountModalsProvider profile={profile} userMetadata={userMetadata} hasPassword={hasPassword} locale={locale}>
+    <AccountModalsProvider profile={profile} userMetadata={userMetadata} locale={locale}>
     <AdminFrame
-      bottomNav={<AdminBottomNav primary={btmPrimary} overflow={btmOverflow} showTheme={false} extra={<LangToggle currentLocale={locale} />}
-        account={<ProfileCardButton readOnly className="more-sheet__me" avatar={avatar} name={profile.fullName ?? profile.email ?? 'You'} sub={profile.email} badge={roleLabel} badgeDev={profile.role === 'webdev'} />} />}
       side={<>
         <Link href="/" className="side__back" target="_blank" rel="noopener noreferrer"><Icon name="arrowLeft" className="ic" /> <span className="side__back-txt">{t('Back to site', locale)}</span></Link>
         <div className="side__brand">
@@ -114,17 +90,13 @@ export default async function ProtectedAdminLayout({ children }: { children: Rea
           {/* phones only: the app bar shows the role; on desktop it sits on the profile card */}
           <span className={`role-badge side__brand-role${profile.role === 'webdev' ? ' role-badge--dev' : ''}`}>{t(roleLabel, locale)}</span>
         </div>
-        {/* Mobile-only: the sidebar footer (with the desktop toggle) is hidden
-            on phones, so the app bar carries its own theme switch. */}
-        {/* phones only: the theme switch sits in the app bar; language + your account live in the bottom nav's More menu */}
-        <span className="side__theme"><ThemeToggle /></span>
-        {/* The profile card doubles as the shortcut to the Account page —
-            on mobile the avatar in the app bar is that same tap target. */}
+        <AdminMenu groups={groups} me={{ avatar, name: profile.fullName ?? profile.email ?? 'You', badge: roleLabel }} extra={viewAs} />
         <NavLinks groups={groups} />
         <div className="side__foot">
-          <ProfileCardButton readOnly className="side__id side__me" avatar={avatar} name={profile.fullName ?? profile.email ?? 'You'} sub={profile.email} badge={roleLabel} badgeDev={profile.role === 'webdev'} />
+          <ProfileCardButton className="side__id side__me" avatar={avatar} name={profile.fullName ?? profile.email ?? 'You'} sub={profile.email} badge={roleLabel} badgeDev={profile.role === 'webdev'} />
           <LangToggle currentLocale={locale} className="side__lang" />
           <span className="side__foot-theme"><ThemeToggle /></span>
+          {viewAs}
           <form action={signOut}><button className="side__signout" type="submit" data-tip={t('Sign out', locale)} aria-label={t('Sign out', locale)}><Icon name="logout" className="ic" /><span className="side__label">{t('Sign out', locale)}</span></button></form>
         </div>
       </>}

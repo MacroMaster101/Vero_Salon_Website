@@ -1,11 +1,12 @@
 'use server';
 import { getSiteSettings } from '@/lib/settings/get';
-import { bookingOpen } from '@/lib/settings/schema';
+import { bookingOpen, bookingStopped } from '@/lib/settings/schema';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getUser } from '@/lib/supabase/auth';
-import { computeOpenSlots, dropPastSlots, fitsHours, type Interval } from '@/lib/availability';
+import { computeOpenSlots, dropPastSlots, breakInterval, fitsVisit, type Interval } from '@/lib/availability';
 import { toUtcInstant, clampToDay } from '@/lib/time';
+import { visitWhen } from '@/lib/visit-time';
 import { createBookingSchema, type CreateBookingInput } from '@/lib/validators';
 import { makeReference } from '@/lib/reference';
 import { notifyBookingConfirmed } from '@/lib/notify';
@@ -22,31 +23,35 @@ export async function getMonthHolidays(year: number, month0: number): Promise<Re
 
 const TZ = 'Asia/Colombo';
 const STEP_MIN = 30;
-const bookingWhen = (startsAt: string) => new Intl.DateTimeFormat('en-LK', {
-  timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short',
-  hour: 'numeric', minute: '2-digit', hour12: true,
-}).format(new Date(startsAt));
+const NIGHT_END = 2880; // a late visit can run into the next day, so look that far for others
 
 // Busy intervals (confirmed bookings + blocks) for a stylist on a given salon-local day.
-async function busyIntervals(stylistId: string | null, date: string): Promise<Interval[]> {
+// `moving`: a booking that is getting another time, so its old time is not in its own way.
+async function busyIntervals(stylistId: string | null, date: string, moving?: string): Promise<Interval[]> {
   const admin = createAdminClient();
   const dayStart = toUtcInstant(date, 0, TZ);
-  const dayEnd = toUtcInstant(date, 1440, TZ);
+  const dayEnd = toUtcInstant(date, NIGHT_END, TZ);
+  const nextDay = Date.parse(toUtcInstant(date, 1440, TZ));
   const intervals: Interval[] = [];
 
-  let bq = admin.from('bookings').select('starts_at,ends_at,stylist_id')
-    .eq('status', 'confirmed').gte('starts_at', dayStart).lt('starts_at', dayEnd);
+  let bq = admin.from('bookings').select('id,starts_at,ends_at,stylist_id')
+    .eq('status', 'confirmed').gt('ends_at', dayStart).lt('starts_at', dayEnd);
   if (stylistId) bq = bq.eq('stylist_id', stylistId);
   const { data: bookings } = await bq;
   for (const b of bookings ?? []) {
-    intervals.push(clampToDay(b.starts_at, b.ends_at, dayStart, dayEnd, TZ));
+    if (moving && b.id === moving) continue;
+    intervals.push(clampToDay(b.starts_at, b.ends_at, dayStart, dayEnd));
   }
 
   const { data: blocks } = await admin.from('blocked_slots').select('starts_at,ends_at,stylist_id')
     .lt('starts_at', dayEnd).gt('ends_at', dayStart);
   for (const bl of blocks ?? []) {
     if (stylistId && bl.stylist_id && bl.stylist_id !== stylistId) continue;
-    intervals.push(clampToDay(bl.starts_at, bl.ends_at, dayStart, dayEnd, TZ));
+    // a block that starts the next day (a day off) does not touch this evening's last visit
+    if (Date.parse(bl.starts_at) >= nextDay) continue;
+    const block = clampToDay(bl.starts_at, bl.ends_at, dayStart, dayEnd);
+    // blocked until midnight: that takes the last visit, which starts at midnight, with it
+    intervals.push(block.endMin === 1440 ? { ...block, endMin: 1441 } : block);
   }
   return intervals;
 }
@@ -62,7 +67,8 @@ async function isClosedForHoliday(date: string): Promise<boolean> {
   return data?.is_closed === true;
 }
 
-export async function getAvailability(input: { serviceIds: string[]; stylistId: string | null; date: string }) {
+/** `slots` can be booked; `taken` are times someone else has (nobody's details); `short` are free, but this visit would run into the next booking; `off` is the day's off time (minutes), until it is over. `moving`: the booking that is getting another time. */
+export async function getAvailability(input: { serviceIds: string[]; stylistId: string | null; date: string; moving?: string }): Promise<{ slots: string[]; taken?: string[]; short?: string[]; off?: { from: number; to: number } }> {
   const sb = await createClient();
   if (input.serviceIds.length === 0) return { slots: [] as string[] };
   if (await isClosedForHoliday(input.date)) return { slots: [] as string[] };
@@ -86,21 +92,30 @@ export async function getAvailability(input: { serviceIds: string[]; stylistId: 
     return new Date(toUtcInstant(input.date, h! * 60 + mi!, TZ)).getTime();
   };
   const now = Date.now();
+  const open = (busy: Interval[], minutes = durationMin) => computeOpenSlots({ date: input.date, hours, durationMin: minutes, stepMin: STEP_MIN, busy, tz: TZ });
+  const br = breakInterval(hours);
+  const off = br && new Date(toUtcInstant(input.date, br.endMin, TZ)).getTime() > now ? { from: br.startMin, to: br.endMin } : undefined;
+  // Taken = everyone is busy right at that time.
+  const answer = (busy: Interval[][]) => {
+    const free = new Set(busy.flatMap((b) => open(b, STEP_MIN)));
+    const fits = new Set(busy.flatMap((b) => open(b)));
+    const closed = busy.length > 0 ? dropPastSlots(open([]).filter((s) => !fits.has(s)), toMs, now) : [];
+    return {
+      slots: dropPastSlots([...fits].sort(), toMs, now),
+      taken: closed.filter((s) => !free.has(s)),
+      short: closed.filter((s) => free.has(s)),
+      off,
+    };
+  };
 
   // "Any" stylist: a time is open if ANY active stylist is free → union.
   if (!input.stylistId) {
     // select('*'): `location` may not exist until migration 0022 is applied
     const { data: stylists } = await sb.from('stylists').select('*').eq('is_active', true);
-    const sets = await Promise.all((stylists ?? []).filter(bookableOnline).map(async (s) =>
-      computeOpenSlots({ date: input.date, hours, durationMin, stepMin: STEP_MIN, busy: await busyIntervals(s.id, input.date), tz: TZ }),
-    ));
-    const union = Array.from(new Set(sets.flat())).sort();
-    return { slots: dropPastSlots(union, toMs, now) };
+    return answer(await Promise.all((stylists ?? []).filter(bookableOnline).map((s) => busyIntervals(s.id, input.date, input.moving))));
   }
 
-  const busy = await busyIntervals(input.stylistId, input.date);
-  const slots = computeOpenSlots({ date: input.date, hours, durationMin, stepMin: STEP_MIN, busy, tz: TZ });
-  return { slots: dropPastSlots(slots, toMs, now) };
+  return answer([await busyIntervals(input.stylistId, input.date, input.moving)]);
 }
 
 export type CreateResult =
@@ -113,7 +128,7 @@ export async function createBooking(raw: CreateBookingInput): Promise<CreateResu
   const input = parsed.data;
   // Web settings: booking switched off (or maintenance) — never trust the UI alone.
   const settings = await getSiteSettings();
-  if (!bookingOpen(settings)) return { ok: false, error: 'closed', message: settings.bookingMessage };
+  if (!bookingOpen(settings)) return { ok: false, error: 'closed', message: bookingStopped(settings) ?? 'Online booking opens soon. Please call or WhatsApp us to book.' };
 
   const admin = createAdminClient();
   // Spam guard: the public form is unauthenticated, so cap bookings per phone.
@@ -170,7 +185,7 @@ export async function createBooking(raw: CreateBookingInput): Promise<CreateResu
   const dow = new Date(Date.UTC(dparts[0]!, dparts[1]! - 1, dparts[2]!)).getUTCDay();
   const { data: hours } = await admin.from('business_hours')
     .select('open_minute, close_minute, break_start_minute, break_end_minute, is_closed').eq('day_of_week', dow).single();
-  if (!hours || !fitsHours(hours, startMin, startMin + totalDuration)) {
+  if (!hours || !fitsVisit(hours, startMin, totalDuration)) {
     return { ok: false, error: 'closed', message: 'We’re closed at that time — pick another slot.' };
   }
 
@@ -186,7 +201,7 @@ export async function createBooking(raw: CreateBookingInput): Promise<CreateResu
   if (same) {
     const { data: st } = same.stylist_id
       ? await admin.from('stylists').select('name').eq('id', same.stylist_id).single() : { data: null };
-    return { ok: true, reference: same.reference, whenLabel: bookingWhen(startsAt), stylistName: st?.name ?? 'Next available stylist', serviceName: combinedName, serviceNames, priceLkr: totalPrice, durationMin: totalDuration, isGuest: !sessionUser, email: input.email || '' };
+    return { ok: true, reference: same.reference, whenLabel: visitWhen(startsAt), stylistName: st?.name ?? 'Next available stylist', serviceName: combinedName, serviceNames, priceLkr: totalPrice, durationMin: totalDuration, isGuest: !sessionUser, email: input.email || '' };
   }
 
   // Resolve stylist: chosen one, or first free for "any".
@@ -225,7 +240,7 @@ export async function createBooking(raw: CreateBookingInput): Promise<CreateResu
         await admin.from('profiles').update({ phone: input.phone })
           .eq('id', sessionUser.id).eq('role', 'user').eq('full_name', input.name).is('phone', null);
       }
-      const whenLabel = bookingWhen(startsAt);
+      const whenLabel = visitWhen(startsAt);
       await notifyBookingConfirmed({
         reference, customerName: input.name, customerEmail: input.email || null, customerPhone: input.phone,
         serviceName: serviceNames.join(', '), stylistName, whenLabel, priceLkr: totalPrice, durationMin: totalDuration,

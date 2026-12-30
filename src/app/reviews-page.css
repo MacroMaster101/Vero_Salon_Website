@@ -1,0 +1,140 @@
+/* ── Reviews page (components/site/review-board.tsx, review-rows.tsx) ── */
+.home.home--studio main {
+  & .vsay__head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: center; gap: clamp(28px, 5vw, 88px); }
+  & .vsay__photo { order: 2; aspect-ratio: 3 / 2; max-height: 60svh; width: 100%; border-radius: 28px; overflow: hidden; background: var(--bg-2); }
+  & .vsay__intro { display: grid; justify-items: start; gap: 18px; }
+  & .vsay__intro .home-btn { margin-top: 8px; }
+  & .vsay { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: clamp(32px, 4.4vw, 80px); align-items: start; padding-top: clamp(56px, 6vw, 104px); }
+  & .vsay__side { position: sticky; top: 104px; display: grid; gap: 20px; }
+  & .vsay__places { display: flex; gap: 20px; }
+  & .vsay__places button { padding: 8px 0; border: 0; background: none; color: var(--fg-2); font: 550 16px/1.4 var(--font-sans); cursor: pointer; }
+  & .vsay__places button[aria-pressed="true"] { color: var(--fg); box-shadow: inset 0 -2px 0 var(--accent); }
+  & .vsay__score { display: flex; align-items: center; gap: 16px; }
+  & .vsay__score > b { font-size: 68px; font-weight: 600; line-height: 1; letter-spacing: -.06em; color: var(--fg); }
+  & .vsay__score small { display: block; margin-top: 4px; font-size: 14px; line-height: 1.4; }
+  & .vsay__bars button { display: grid; grid-template-columns: 36px minmax(0, 1fr) 24px; align-items: center; gap: 12px; width: 100%; min-height: 36px; padding: 0; border: 0; background: none; color: var(--fg-2); font: 500 14.5px/1 var(--font-sans); font-variant-numeric: tabular-nums; text-align: left; cursor: pointer; }
+  & .vsay__bars button:disabled { opacity: .5; cursor: default; }
+  & .vsay__bars button > span:last-child { text-align: right; }
+  & .vsay__bars i { position: relative; height: 8px; border-radius: 8px; background: color-mix(in srgb, var(--fg) 9%, transparent); overflow: hidden; }
+  & .vsay__bars i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w); border-radius: inherit; background: #f5a524; transition: width .6s cubic-bezier(.16,1,.3,1); }
+  & .vsay__bars button:is(:not(:disabled):hover, [aria-pressed="true"]) { color: var(--fg); }
+  & .vsay__bars button[aria-pressed="true"] { font-weight: 700; }
+  & .vsay__bars button[aria-pressed="true"] i::after { background: var(--accent); }
+  & .vsay__clear { display: inline-flex; align-items: center; gap: 7px; justify-self: start; min-height: 40px; padding: 0; border: 0; background: none; color: var(--accent-text); font: 600 14.5px/1.3 var(--font-sans); cursor: pointer; }
+  & .vsay__google { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  & .vsay__wall { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; animation: vpage-fade .35s ease both; }
+  & .vsay__wall .vrev-card { display: flex; flex-direction: column; min-width: 0; margin: 0; box-shadow: none; animation: vsay-in .45s cubic-bezier(.2, .8, .2, 1) both; }
+  & .vsay__wall .vrev-card:nth-child(6n + 2) { animation-delay: .05s; }
+  & .vsay__wall .vrev-card:nth-child(6n + 3) { animation-delay: .1s; }
+  & .vsay__wall .vrev-card:nth-child(6n + 4) { animation-delay: .15s; }
+  & .vsay__wall .vrev-card:nth-child(6n + 5) { animation-delay: .2s; }
+  & .vsay__wall .vrev-card:nth-child(6n) { animation-delay: .25s; }
+  & .vsay__wall figcaption { margin-top: auto; }
+  & .vsay__wall .vrev-card blockquote { font-size: 16.5px; margin: 12px 0 18px; }
+  & .vsay__more { display: flex; margin: 14px auto 0; }
+  & .vsay__wall.is-few { grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); }
+  & .vsay__wall.is-few .vrev-card { min-height: 236px; padding: 24px 24px 20px; }
+  & .vsay__wall.is-few blockquote { margin: 14px 0 22px; font-size: 19px; line-height: 1.5; }
+  & .vsay__acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 26px; margin-top: 26px; }
+  & .vsay__none { display: grid; justify-items: center; gap: 14px; padding: 64px 0; text-align: center; }
+  /* the reviews drift past in rows; the ends fade so no card is cut by a hard edge */
+  & .vsay__main { min-width: 0; scroll-margin-top: 110px; }
+  & .vsay__rows { display: grid; gap: 16px; animation: vpage-fade .35s ease both; -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
+  & .vsay__row { display: flex; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; cursor: grab; user-select: none; }
+  & .vsay__row:active { cursor: grabbing; }
+  & .vsay__row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 22px; }
+  & .vsay__row .vrev-card { display: flex; flex-direction: column; flex: none; width: 372px; min-height: 236px; margin: 0 16px 0 0; padding: 24px 24px 20px; box-shadow: none; }
+  & .vsay__row blockquote { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; margin: 14px 0 18px; font-size: 18px; line-height: 1.5; }
+  & .vsay__row figcaption { margin-top: auto; }
+  & .vsay__rows + .vsay__more { margin-top: 26px; }
+  /* narrow cards: the date goes beside the name, clear of the salon */
+  @media (max-width: 1279px) {
+    & .vsay :is(.vsay__row, .vsay__wall) .vrev-card__who { flex: 1; }
+    & .vsay :is(.vsay__row, .vsay__wall) .vrev-card__who small { flex-wrap: wrap; gap: 0 8px; }
+    & .vsay :is(.vsay__row, .vsay__wall) .vrev-card time { align-self: flex-start; line-height: 1.8; }
+  }
+
+  /* it follows the page only beside the open list, not beside the sliding rows */
+  & .vsay__side.is-still { position: static; }
+
+  /* the salon scene under the scores while the list is open */
+  & .vsay__side.has-guest { top: min(104px, calc(100svh - 616px)); } /* on a low screen it sticks by its foot, so the scene is never cut */
+  & .vtalk { position: relative; overflow: hidden; margin-top: 4px; border-radius: 22px; background: #a32636; animation: vsay-in .5s .1s cubic-bezier(.2, .8, .2, 1) both; }
+  & .vtalk svg { display: block; width: 100%; height: auto; }
+  & .vtalk__nod { transform-origin: 0 238px; animation: vtalk-nod 4.6s ease-in-out infinite; }
+  & .vtalk__eyes { transform-origin: 0 174px; animation: vtalk-blink 3.7s infinite; }
+  & .vtalk__mouth { transform-origin: 0 205px; animation: vtalk-say .3s ease-in-out 7 alternate; }
+  & .vtalk__arm { transform-origin: 229px 140px; animation: vtalk-reach 4.6s ease-in-out infinite; }
+  & .vtalk__blade { animation: vtalk-snip .5s ease-in-out infinite alternate; }
+  & .vtalk__blade + .vtalk__blade { animation-name: vtalk-snap; }
+  & .vtalk__bit { opacity: 0; animation: vtalk-fall 2.3s ease-in infinite; }
+  & .vtalk__bit:nth-child(2) { animation-delay: .8s; }
+  & .vtalk__bit:nth-child(3) { animation-delay: 1.5s; }
+  & .vtalk p.vtalk__says { position: absolute; top: 14px; left: 14px; max-width: 46%; margin: 0; padding: 12px 15px; border-radius: 18px 18px 5px 18px; background: #fff; color: #17110f; font-size: 15.5px; font-weight: 600; line-height: 1.34; letter-spacing: -.01em; transform-origin: 100% 100%; animation: vtalk-pop .35s cubic-bezier(.3, 1.4, .5, 1) both; }
+  @media (min-width: 1024px) {
+    /* tighter scores, so the scene ends level with the reviews */
+    & .vsay__side.has-guest { gap: 16px; }
+    & .vsay__side.has-guest .vsay__bars button { min-height: 29px; }
+    & .vsay__side.has-guest .vtalk { margin-top: 0; }
+    & .vsay__row .vrev-card { min-height: 244px; }
+  }
+
+  /* drawn guests behind the footer's top edge: the footer is painted over their
+     lower half, so they seem to stand behind it */
+  & .vpage--says { padding-bottom: 0; }
+  & .vcrowd { display: flex; justify-content: space-between; align-items: flex-end; margin: clamp(28px, 3vw, 56px) 0 calc(-1 * max(24px, var(--sec-gap, 96px) / 4) - 26px); }
+  & .vcrowd > span { flex: 0 1 172px; min-width: 0; translate: 0 104%; }
+  & .vcrowd.is-up > span { translate: 0 0; transition: translate .75s cubic-bezier(.3, 1.5, .5, 1) calc(var(--i) * 110ms); }
+  & .vcrowd > span > span { display: block; width: calc(var(--s) * 100%); margin-inline: auto; transition: translate .35s cubic-bezier(.3, 1.7, .5, 1); }
+  & .vcrowd > span:hover > span { translate: 0 -20px; }
+  & .vcrowd svg { display: block; width: 100%; height: auto; overflow: visible; animation: vcrowd-hop 5.6s calc(1.8s + var(--i) * .16s) infinite both; }
+  & .vcrowd__arm { transform-origin: -78px 318px; animation: vcrowd-arm 5.6s calc(1.8s + var(--i) * .16s) infinite both; }
+  & .vcrowd__star { animation: vcrowd-star 5.6s calc(1.8s + var(--i) * .16s) infinite both; transition: scale .3s cubic-bezier(.3, 1.7, .5, 1); }
+  & .vcrowd > span:hover .vcrowd__star { scale: 1.25; }
+  & .vcrowd:not(.is-live) :is(svg, .vcrowd__arm, .vcrowd__star) { animation-play-state: paused; }
+  /* the line along the footer, as in the other pages' scenes */
+  & .vcrowd__line { --r: clamp(24px, 3vw, 40px); --g: calc(clamp(112px, 9vw, 165px) * .06); --floor: #e39a2d; --floor-dark: #a86a14; --line: rgb(255 255 255 / .6); position: relative; height: 0; pointer-events: none; }
+  & .vcrowd__line .fs-ground { bottom: calc(-1 * max(24px, var(--sec-gap, 96px) / 4) - var(--r)); }
+  @media (max-width: 767px) { & .vcrowd > span:nth-child(n + 5) { display: none; } & .vcrowd { margin: 40px -8px calc(-1 * max(24px, var(--sec-gap, 96px) / 4) - 8px); } }
+  /* a review left alone in the last row takes the whole row */
+  @media (min-width: 768px) { & .vsay__wall:not(.is-few) .vrev-card:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+
+  @media (max-width: 1023px) {
+    & .vtalk { display: none; }
+    & .vsay__rows { margin-inline: calc(50% - 50vw); }
+    & .vsay { grid-template-columns: 1fr; }
+    & .vsay__side { position: static; width: min(440px, 100%); margin-inline: auto; }
+    & .vsay__places { justify-content: center; }
+    & .vsay__clear { justify-self: center; }
+  }
+  @media (max-width: 767px) {
+    & .vsay__head { grid-template-columns: 1fr; }
+    & .vsay__photo { order: 0; aspect-ratio: 4 / 3; border-radius: 22px; }
+    & .vsay__intro { justify-items: center; text-align: center; gap: 12px; }
+    & .vsay { padding-top: 40px; }
+    & .vsay__score { justify-content: center; }
+    & .vsay__wall { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    & .vsay__wall.is-few .vrev-card { min-height: 0; }
+    & .vsay__rows { gap: 12px; }
+    & .vsay__row .vrev-card { width: min(80vw, 310px); min-height: 200px; margin-right: 12px; padding: 18px 18px 16px; }
+    & .vsay__row blockquote { font-size: 16.5px; margin: 10px 0 14px; }
+  }
+}
+@keyframes vsay-in { from { opacity: 0; translate: 0 18px; } }
+@keyframes vtalk-nod { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(-1deg); } }
+@keyframes vtalk-reach { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-4deg); } }
+@keyframes vtalk-snip { from { transform: rotate(3deg); } to { transform: rotate(17deg); } }
+@keyframes vtalk-snap { from { transform: rotate(-3deg); } to { transform: rotate(-17deg); } }
+@keyframes vtalk-fall { 0% { opacity: 1; transform: translate(0, 0); } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(4px, 76px); } }
+@keyframes vtalk-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+@keyframes vtalk-say { from { transform: scaleY(1); } to { transform: scaleY(.45); } }
+@keyframes vtalk-pop { from { opacity: 0; transform: scale(.7); } }
+@keyframes vcrowd-hop { 0%, 16%, 100% { transform: translateY(0); } 7% { transform: translateY(-9%); } }
+@keyframes vcrowd-arm { 0%, 20%, 100% { transform: rotate(0); } 6% { transform: rotate(-7deg); } 13% { transform: rotate(5deg); } }
+@keyframes vcrowd-star { 0%, 22%, 100% { transform: rotate(0) scale(1); } 9% { transform: rotate(72deg) scale(1.16); } 16%, 21.9% { transform: rotate(72deg) scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .home.home--studio main .vcrowd > span { translate: 0 0; transition: none; }
+  .home.home--studio main :is(.vtalk, .vtalk *) { animation: none; }
+  .home.home--studio main .vcrowd :is(svg, .vcrowd__arm, .vcrowd__star) { animation: none; }
+  .home.home--studio main :is(.vsay__wall, .vsay__wall .vrev-card, .vsay__rows) { animation: none; }
+}

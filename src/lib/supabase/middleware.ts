@@ -3,10 +3,13 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import { env } from '@/lib/env';
+import { cleanAgent } from '@/lib/account/device-name';
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
+  const agent = cleanAgent(request.headers.get('user-agent')); // keeps the device's name when its session is renewed
   const supabase = createServerClient(env.supabaseUrl, env.supabaseAnonKey, {
+    ...(agent && { global: { headers: { 'User-Agent': agent } } }),
     cookies: {
       getAll() { return request.cookies.getAll(); },
       setAll(cookiesToSet) {

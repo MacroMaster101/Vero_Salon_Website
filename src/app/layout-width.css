@@ -5,15 +5,10 @@
    every page: header, sections, footer. Loaded last so it wins over the
    older full-width rules (responsive.css set max-width:none). */
 .home {
-  --page-max: 1440px;
+  --page-max: clamp(1440px, 91.7vw, 1760px); /* wide screens keep the narrow sides of a laptop */
   --home-edge: clamp(16px, 3vw, 40px);
 }
-@media (min-width: 1921px) {
-  /* big screens keep the existing scale-up, so the column grows with it */
-  .home { --page-max: calc(var(--u) * 1440); --home-edge: calc(var(--u) * 40); }
-}
 .home .home-wrap,
-.home .legal-wrap,
 .home .home-header .home-header__inner,
 .home .home-header.is-scrolled .home-header__inner {
   width: 100%;

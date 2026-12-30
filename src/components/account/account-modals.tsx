@@ -1,65 +1,51 @@
 'use client';
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import dynamic from 'next/dynamic';
 import type { Profile } from '@/lib/supabase/auth';
 import type { UserMetadata } from '@/lib/avatar';
-import { ProfileModal } from '@/components/site/profile-modal';
-import { BookingsModal } from './bookings-modal';
-import { SettingsModal } from './settings-modal';
+import type { CameBack } from '@/lib/account/sign-in-methods';
 
-export type AccountModal = 'profile' | 'bookings' | 'settings';
+export type AccountModal = 'profile' | 'bookings' | 'security' | 'settings';
+
+// Fetched when it is first opened, so no page carries it.
+const AccountWindow = dynamic(() => import('./account-window').then((m) => m.AccountWindow), { ssr: false });
 
 const Ctx = createContext<{ openModal: (m: AccountModal) => void }>({ openModal: () => {} });
 export function useAccountModals() { return useContext(Ctx); }
 
-// Hosts the account popups (profile / bookings / settings) so any nav surface —
-// the top-bar avatar menu or the mobile dock — can open them via context.
-export function AccountModalsProvider({
-  profile,
-  userMetadata,
-  hasPassword = true,
-  locale = 'en',
-  children,
-}: {
+const RESULTS: string[] = ['google', 'google-taken', 'google-failed', 'email', 'email-half', 'email-failed', 'password'] satisfies CameBack[];
+
+/** Hosts the account window (profile, bookings, security, settings), so the header's account menu and the phone menu can open
+ *  it on the part they name. Google and email links bring people back to it with ?me= (lib/account/sign-in-methods.ts). */
+export function AccountModalsProvider({ profile, userMetadata, locale = 'en', children }: {
   profile: Profile | null;
   userMetadata?: UserMetadata | null;
-  hasPassword?: boolean;
   locale?: string;
   children: ReactNode;
 }) {
-  const [modal, setModal] = useState<AccountModal | null>(null);
-  const close = () => setModal(null);
-  const seed = profile?.email ?? profile?.fullName ?? 'guest';
-  // Server tells us if a password exists at load; once the user sets one in
-  // this session, treat them as a password user without needing a refresh.
-  const [passwordSet, setPasswordSet] = useState(false);
-  const accountHasPassword = hasPassword || passwordSet;
+  const [part, setPart] = useState<AccountModal | null>(null);
+  const [cameBack, setCameBack] = useState<CameBack | null>(null);
+  const signedIn = profile !== null;
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const came = url.searchParams.get('me');
+    if (!came || !RESULTS.includes(came)) return;
+    url.searchParams.delete('me');
+    window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+    if (!signedIn) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the address is only known in the browser
+    setCameBack(came as CameBack);
+    setPart('security');
+  }, [signedIn]);
+
+  const close = useCallback(() => { setPart(null); setCameBack(null); }, []);
+  const value = useMemo(() => ({ openModal: (m: AccountModal) => { setCameBack(null); setPart(m); } }), []);
 
   return (
-    <Ctx.Provider value={{ openModal: setModal }}>
+    <Ctx.Provider value={value}>
       {children}
-      {profile && (
-        <>
-          <ProfileModal
-            open={modal === 'profile'}
-            onClose={close}
-            seed={seed}
-            initialName={profile.fullName ?? ''}
-            initialPhone={profile.phone ?? ''}
-            userMetadata={userMetadata}
-            email={profile.email}
-            locale={locale}
-          />
-          <BookingsModal open={modal === 'bookings'} onClose={close} locale={locale} />
-          <SettingsModal
-            open={modal === 'settings'}
-            onClose={close}
-            canDelete={profile.realRole === 'user' && profile.role === 'user'}
-            hasPassword={accountHasPassword}
-            onPasswordSet={() => setPasswordSet(true)}
-            locale={locale}
-          />
-        </>
-      )}
+      {profile && part && <AccountWindow part={part} onPart={setPart} onClose={close} profile={profile} userMetadata={userMetadata} cameBack={cameBack} locale={locale} />}
     </Ctx.Provider>
   );
 }

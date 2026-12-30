@@ -1,8 +1,9 @@
 'use server';
+import { saveProblem } from '@/lib/admin/save-problem';
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { requireRole } from '@/lib/supabase/auth';
-import { blockSchemas, type BlockKey } from '@/lib/content/blocks';
+import { blockProblem, blockSchemas, type BlockKey } from '@/lib/content/blocks';
 
 type Result = { ok: true } | { error: string };
 const PATH = '/admin/content';
@@ -10,15 +11,6 @@ const KEYS = Object.keys(blockSchemas) as BlockKey[];
 
 // Build the per-block object from form fields, then validate with the block schema.
 function readBlock(key: BlockKey, fd: FormData): Record<string, unknown> {
-  if (key === 'quote') {
-    return { stars: fd.get('stars'), text: fd.get('text'), by: fd.get('by') };
-  }
-  if (key === 'cta') {
-    return {
-      title: fd.get('title'), sub: fd.get('sub'),
-      phoneLabel: fd.get('phoneLabel'), phoneHref: fd.get('phoneHref'),
-    };
-  }
   if (key === 'hero') {
     return {
       eyebrow: fd.get('eyebrow'),
@@ -38,7 +30,6 @@ function readBlock(key: BlockKey, fd: FormData): Record<string, unknown> {
   if (key === 'contact') {
     return {
       address: fd.get('address'),
-      plusCode: fd.get('plusCode'),
       mapEmbedUrl: fd.get('mapEmbedUrl') ?? undefined,
       phonePrimary: fd.get('phonePrimary'),
       phoneOther: fd.get('phoneOther'),
@@ -50,7 +41,6 @@ function readBlock(key: BlockKey, fd: FormData): Record<string, unknown> {
   }
   // story
   return {
-    eyebrow: fd.get('eyebrow'),
     heading: fd.get('heading'),
     paragraphs: String(fd.get('paragraphs') ?? '').split('\n\n').map((p) => p.trim()).filter(Boolean),
     sign: fd.get('sign'),
@@ -62,6 +52,8 @@ export async function saveBlock(fd: FormData): Promise<Result> {
   const key = String(fd.get('key') ?? '') as BlockKey;
   if (!KEYS.includes(key)) return { error: 'Unknown content block' };
 
+  const wrong = blockProblem(key, (box) => String(fd.get(box) ?? ''));
+  if (wrong) return { error: wrong };
   const parsed = blockSchemas[key].safeParse(readBlock(key, fd));
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input' };
 
@@ -69,9 +61,9 @@ export async function saveBlock(fd: FormData): Promise<Result> {
   const { error } = await sb
     .from('site_content')
     .upsert({ key, value: parsed.data, updated_at: new Date().toISOString() }, { onConflict: 'key' });
-  if (error) return { error: error.message };
+  if (error) return { error: saveProblem(error) };
 
   revalidatePath(PATH);
-  revalidatePath('/');
+  for (const path of ['/', '/about', '/visit']) revalidatePath(path);
   return { ok: true };
 }

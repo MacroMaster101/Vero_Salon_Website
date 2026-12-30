@@ -25,12 +25,10 @@ export function minutesOfDayInTz(iso: string, tz: string): number {
   return (+parts.hour! % 24) * 60 + +parts.minute!;
 }
 
-// [startIso, endIso) as minutes of one salon day [dayStartIso, dayEndIso).
-// Anything starting before the day begins at 0 and anything ending after it
-// runs to 1440, so a block spanning several days covers the whole middle day
-// (minutes-of-day alone would give an inverted interval and miss it).
-export function clampToDay(startIso: string, endIso: string, dayStartIso: string, dayEndIso: string, tz: string): { startMin: number; endMin: number } {
-  const startMin = Date.parse(startIso) <= Date.parse(dayStartIso) ? 0 : minutesOfDayInTz(startIso, tz);
-  const endMin = Date.parse(endIso) >= Date.parse(dayEndIso) ? 1440 : minutesOfDayInTz(endIso, tz);
-  return { startMin, endMin };
+// [startIso, endIso) as minutes from the start of a salon day, cut to the window
+// [dayStartIso, windowEndIso). A block spanning several days covers it all.
+export function clampToDay(startIso: string, endIso: string, dayStartIso: string, windowEndIso: string): { startMin: number; endMin: number } {
+  const from = Date.parse(dayStartIso), last = (Date.parse(windowEndIso) - from) / 60000;
+  const at = (iso: string) => Math.min(last, Math.max(0, (Date.parse(iso) - from) / 60000));
+  return { startMin: at(startIso), endMin: at(endIso) };
 }

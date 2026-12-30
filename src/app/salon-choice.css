@@ -1,0 +1,44 @@
+/* Which salon, then how to come in (components/site/salon-choice.tsx): in "Your visit" on
+   the price list, and in the pop-up. */
+.vways { display: grid; gap: 14px; text-align: left; }
+.vways__salons { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; border-radius: 18px; background: color-mix(in srgb, var(--fg) 7%, transparent); }
+.vways__salons button { min-width: 0; padding: 9px 8px; border: 0; border-radius: 13px; background: none; color: var(--fg); font: inherit; text-align: center; cursor: pointer; transition: background-color .2s, color .2s; }
+.vways__salons :is(b, small) { display: block; line-height: 1.35; }
+.vways__salons b { font-size: 15.5px; font-weight: 650; }
+.vways__salons small { font-size: 13px; color: var(--fg-2); }
+.vways__salons button:disabled { opacity: .5; cursor: not-allowed; }
+.vways__salons b svg { display: inline-block; margin: -2px 6px 0 0; vertical-align: middle; }
+.vways__salons button:hover:not([aria-pressed="true"], :disabled) { background: color-mix(in srgb, var(--fg) 7%, transparent); }
+.vways__salons button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.vways__salons button[aria-pressed="true"] small { color: #fff; }
+.home .vways .vways__long { display: flex; gap: 9px; max-width: none; margin: 0; padding: 11px 13px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 12%, transparent); font-size: 14px; line-height: 1.45; color: var(--fg); }
+.vways__long svg { flex: none; margin-top: 2px; color: var(--accent-text); }
+.vways__go { display: grid; grid-template-columns: minmax(0, 1fr) minmax(50%, auto); gap: 8px; }
+.vways__go a[href^="tel"] { white-space: nowrap !important; }
+.home .vways__go .home-btn { min-width: 0; min-height: 48px; padding: 6px; gap: 8px; border-radius: 14px; font-size: 15px; font-weight: 600; line-height: 1.25; white-space: normal; }
+.home .vways__go .home-btn svg { flex: none; }
+.home .vways__go .home-btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.home .vways__go > :first-child { grid-column: 1 / -1; }
+.home .vways .vways__note { display: flex; gap: 10px; max-width: none; margin: 0; font-size: 14px; line-height: 1.5; color: var(--fg-2); }
+.vways__note svg { flex: none; margin-top: 2px; color: var(--accent-text); }
+.vways__note b { font-weight: 600; color: var(--fg); }
+.vways__note a { margin-left: 4px; padding-block: 6px; font-weight: 600; color: var(--accent-text); white-space: nowrap; }
+.vways__note a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 359px) { .vways__go { grid-template-columns: minmax(0, 1fr); } }
+
+/* the pop-up: centred, a sheet from the bottom on phones */
+.vsalons { position: fixed; inset: 0; width: min(480px, 100vw - 32px); max-height: calc(100dvh - 32px); margin: auto; padding: 0; border: 1px solid var(--line); border-radius: 26px; background: var(--surface); color: var(--fg); overflow: hidden auto; overscroll-behavior: contain; box-shadow: 0 40px 90px -30px rgba(0,0,0,.6); }
+.vsalons[open] { animation: cdialog-in .24s cubic-bezier(.16,1,.3,1); }
+.vsalons::backdrop { background: rgba(0,0,0,.6); backdrop-filter: blur(6px); }
+html:has(.vsalons[open]) body { overflow-y: hidden; }
+.vsalons__in { padding: 24px; }
+.vsalons header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.vsalons h2 { margin: 0; font: 650 clamp(21px, 5.4vw, 25px)/1.25 var(--font-sans); letter-spacing: -.03em; color: var(--fg); }
+.vsalons__x { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--fg) 8%, transparent); color: var(--fg); cursor: pointer; }
+@media (max-width: 599px) {
+  .vsalons { width: 100vw; max-width: 100vw; margin: auto 0 0; border-width: 1px 0 0; border-radius: 26px 26px 0 0; }
+  .vsalons[open] { animation-name: cdialog-up; }
+  .vsalons__in { padding: 20px 16px max(22px, env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) { .vsalons[open] { animation: none; } }

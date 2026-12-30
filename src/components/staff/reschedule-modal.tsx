@@ -1,8 +1,15 @@
 'use client';
 import { useEffect, useState, useTransition } from 'react';
 import { Modal } from '@/components/ui/modal';
+import { useT } from '@/lib/i18n/locale-context';
 import { staffRescheduleOptions, staffRescheduleBooking } from '@/app/staff/staff-actions';
 import { colomboDayKey, type StaffBooking } from '@/lib/staff/view';
+
+// '21:30' → '9:30 PM', as everywhere else
+const clock = (hhmm: string) => {
+  const [h, m] = hhmm.split(':');
+  return `${Number(h) % 12 || 12}:${m} ${Number(h) % 24 < 12 ? 'AM' : 'PM'}`;
+};
 
 // Pick a new date + open slot for a confirmed booking. Slots come from the
 // same availability engine as customer booking (hours, holidays, conflicts).
@@ -14,6 +21,7 @@ export function RescheduleModal({
   onClose: () => void;
   onDone: (startsAt: string, endsAt: string) => void;
 }) {
+  const tr = useT();
   const [date, setDate] = useState(colomboDayKey());
   const [slots, setSlots] = useState<string[] | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
@@ -46,15 +54,15 @@ export function RescheduleModal({
   }
 
   return (
-    <Modal open={open} onClose={onClose} title={`Move ${booking.customer_name}'s visit`}>
+    <Modal open={open} onClose={onClose} title={`${tr('Move visit')}: ${booking.customer_name}`}>
       <label className="pm__field">
-        <span>New date</span>
+        <span>{tr('New date')}</span>
         <input type="date" value={date} min={colomboDayKey()} onChange={(e) => setDate(e.target.value)} />
       </label>
 
       <div className="sd-slots" aria-live="polite">
-        {slots === null && <p className="pm__hint">Checking openings…</p>}
-        {slots?.length === 0 && !error && <p className="pm__hint">No open times that day — try another date.</p>}
+        {slots === null && <p className="pm__hint">{tr('Loading times…')}</p>}
+        {slots?.length === 0 && !error && <p className="pm__hint">{tr('No open times that day. Pick another date.')}</p>}
         {slots?.map((s) => (
           <button
             key={s}
@@ -62,17 +70,17 @@ export function RescheduleModal({
             className={`sd-slot${picked === s ? ' is-picked' : ''}`}
             onClick={() => setPicked(s)}
           >
-            {s}
+            {clock(s)}
           </button>
         ))}
       </div>
 
-      {error && <p className="astatus astatus--err">{error}</p>}
+      {error && <p className="astatus astatus--err">{tr(error)}</p>}
 
-      <div className="pm__foot" style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
-        <button type="button" className="btn btn--ghost" onClick={onClose} disabled={pending}>Cancel</button>
+      <div className="pm__foot" style={{ display: 'flex', gap: '0.625rem', justifyContent: 'flex-end' }}>
+        <button type="button" className="btn btn--ghost" onClick={onClose} disabled={pending}>{tr('Cancel')}</button>
         <button type="button" className="btn btn--primary" onClick={confirm} disabled={pending || !picked}>
-          {pending ? 'Moving…' : picked ? `Move to ${picked}` : 'Pick a time'}
+          {pending ? tr('Saving…') : picked ? `${tr('Move to')} ${clock(picked)}` : tr('Pick a time')}
         </button>
       </div>
     </Modal>

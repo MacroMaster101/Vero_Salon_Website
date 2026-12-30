@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { FORM_FACE } from '@/lib/review-face';
 
 // Public salon reviews: shared rules for the home-page form, its server action
 // and the review summary. Pure, so it is unit-tested.
@@ -15,6 +16,8 @@ export const salonReviewSchema = z.object({
   location: z.enum(['pasyala', 'kaleliya'], { error: 'Please choose the salon you visited.' }),
   rating: z.coerce.number().int().min(1, 'Please choose a star rating.').max(5, 'Please choose a star rating.'),
   comment: z.string().default('').transform(tidyText).pipe(z.string().max(SALON_REVIEW_LIMITS.comment, 'Please keep it under 500 characters.')),
+  // The drawn face the form showed; anything odd is replaced with a new one on the server.
+  face: z.string().regex(FORM_FACE).optional().catch(undefined),
   // Hidden field that people never see or fill in; bots that fill every field do.
   website: z.string().default(''),
 });

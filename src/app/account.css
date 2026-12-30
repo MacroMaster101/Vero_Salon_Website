@@ -1,0 +1,275 @@
+/* ── The account window: profile, my bookings, settings ──
+   Markup: components/account/account-window.tsx. Who you are and the three parts on the left, the open part beside
+   it; on phones a sheet from the bottom with the parts as tabs. Native <dialog>, so it sits over everything. */
+.vacc {
+  --pad: clamp(24px, 2.6vw, 40px);
+  position: fixed; inset: 0; margin: auto; padding: 0; overflow: hidden;
+  width: min(1080px, 100vw - 40px); height: min(760px, 100dvh - 40px); max-width: none; max-height: none;
+  border: 1px solid var(--line); border-radius: 26px; background: var(--surface); color: var(--fg);
+  font-size: 15.5px; box-shadow: 0 40px 90px -30px rgb(0 0 0 / .55);
+}
+.vacc::backdrop { background: rgb(8 8 8 / .5); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+html:has(.vacc[open]) body { overflow-y: hidden; }
+.vacc *, .vacc *::before { box-sizing: border-box; }
+.vacc [hidden] { display: none; }
+.vacc :is(h2, h3, p, ul) { margin: 0; padding: 0; }
+.vacc__in { display: grid; grid-template-columns: 290px minmax(0, 1fr); height: 100%; outline: 0; }
+
+/* left: you, the three parts, sign out */
+.vacc__side { display: flex; flex-direction: column; gap: 26px; min-height: 0; padding: 32px 18px 20px; background: var(--bg-2); border-right: 1px solid var(--line); overflow-y: auto; }
+.vacc__me { display: grid; justify-items: center; gap: 14px; text-align: center; }
+.vacc__face { width: 104px; height: 104px; border-radius: 50%; object-fit: cover; background: var(--line); }
+.vacc__me p { width: 100%; }
+.vacc__me b { display: block; font-size: 19px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.vacc__me small { display: block; margin-top: 3px; color: var(--fg-2); font-size: 14px; overflow-wrap: anywhere; }
+.vacc__nav { display: grid; gap: 4px; }
+.vacc :is(.vacc__nav, .vacc__out) button {
+  display: flex; align-items: center; gap: 13px; width: 100%; min-height: 50px; padding: 8px 16px; border: 0; border-radius: 14px;
+  background: none; color: var(--fg-2); font: 600 15.5px/1.3 var(--font-sans); text-align: left; cursor: pointer; transition: background-color .18s, color .18s;
+}
+.vacc :is(.vacc__nav, .vacc__out) button:hover { background: color-mix(in srgb, var(--fg) 7%, transparent); color: var(--fg); }
+.vacc .vacc__nav button[aria-current] { background: var(--accent-dark); color: #fff; }
+.vacc__me em { display: inline-block; margin-top: 10px; padding: 4px 12px; border-radius: 999px; background: var(--accent-tint); color: var(--accent-text); font-size: 13.5px; font-style: normal; font-weight: 600; }
+.vacc__out { margin: auto 0 0; }
+.vacc .vacc__out button { justify-content: center; border: 1px solid color-mix(in srgb, var(--fg) 20%, transparent); color: var(--fg); }
+.vacc .vacc__out button:hover { border-color: transparent; background: var(--accent-dark); color: #fff; }
+
+/* right: the open part */
+.vacc__main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.vacc__head { flex: none; padding: 30px 84px 20px var(--pad); }
+.vacc .vacc__head h2 { font-size: 30px; font-weight: 700; line-height: 1.2; letter-spacing: -.03em; }
+.vacc .vacc__head p { margin-top: 5px; color: var(--fg-2); }
+.vacc__body { flex: 1; min-height: 0; --foot: var(--pad); padding: 4px var(--pad) var(--foot); overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--fg) 26%, transparent) transparent; }
+.vacc__x { position: absolute; top: 24px; right: 24px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--fg) 8%, transparent); color: var(--fg); cursor: pointer; }
+.vacc__x:hover { background: color-mix(in srgb, var(--fg) 16%, transparent); }
+.vacc :is(button, a, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* shared pieces */
+.vacc-set { padding-top: 26px; }
+.vacc-set + .vacc-set, .vacc-pic + .vacc-set { margin-top: 28px; border-top: 1px solid var(--line); }
+.vacc__body > :is([hidden], .vacc__note, .cdialog) + .vacc-set { padding-top: 4px; }
+.vacc .vacc-set > h3 { margin-bottom: 14px; font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+.vacc .vacc-set__text { max-width: 62ch; margin-bottom: 16px; color: var(--fg-2); line-height: 1.55; }
+.vacc .vacc-set__text:last-child { margin-bottom: 0; }
+.vacc-acts { display: flex; flex-wrap: wrap; gap: 10px; }
+.vacc-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 46px; padding: 9px 20px;
+  border: 1px solid color-mix(in srgb, var(--fg) 22%, transparent); border-radius: 12px; background: none; color: var(--fg);
+  font: 600 15px/1.25 var(--font-sans); text-decoration: none; cursor: pointer; transition: border-color .18s, background-color .18s;
+}
+.vacc-btn:hover { border-color: var(--fg); }
+.vacc-btn--main { border-color: transparent; background: var(--accent-dark); color: #fff; }
+.vacc-btn--main:hover { border-color: transparent; background: color-mix(in srgb, var(--accent-dark) 86%, #000); }
+.vacc-btn--bad { border-color: color-mix(in srgb, var(--accent-text) 55%, transparent); color: var(--accent-text); }
+.vacc-btn--bad:hover { border-color: var(--accent-text); }
+.vacc-btn:disabled { cursor: not-allowed; opacity: .55; }
+.vacc-btn--main:disabled { background: color-mix(in srgb, var(--fg) 14%, transparent); color: var(--fg-2); opacity: 1; }
+.vacc-link { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 0; border: 0; background: none; color: var(--accent-text); font: 600 14.5px/1.3 var(--font-sans); text-decoration: none; cursor: pointer; }
+.vacc-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.vacc .vacc__note { margin: 0 0 16px; padding: 11px 15px; border-radius: 12px; background: var(--success-tint); color: var(--fg); font-size: 14.5px; line-height: 1.45; }
+.vacc .vacc__note.is-bad { background: color-mix(in srgb, var(--error) 13%, transparent); }
+.vacc-field { display: grid; align-content: start; gap: 7px; margin-bottom: 18px; }
+.vacc-field label { font-size: 14.5px; font-weight: 600; }
+.vacc-field small { color: var(--fg-2); font-size: 14px; }
+.vacc-field input {
+  width: 100%; height: 52px; padding: 0 16px; border: 1px solid color-mix(in srgb, var(--fg) 20%, transparent); border-radius: 13px;
+  background: var(--bg); color: var(--fg); font: 500 16px var(--font-sans); transition: border-color .18s, box-shadow .18s;
+}
+.vacc-field input::placeholder { color: var(--fg-muted); }
+.vacc-field input:focus { outline: 0; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-tint); }
+.vacc-field input:read-only { border-color: var(--line); background: var(--bg-2); color: var(--fg-2); }
+.vacc-field .phone__dial { left: 16px; font-size: 16px; }
+.vacc-field .phone .phone__input.phone__input { padding-left: 100px; }
+.vacc-field input::-ms-reveal { display: none; } /* Edge's own eye, beside ours */
+.vacc-field .pw input { padding-right: 52px !important; }
+.vacc-field .pw__eye { right: 6px; width: 42px; height: 42px; }
+.vacc-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 0 18px; }
+
+/* profile: the picture */
+.vacc-pic { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 30px; align-items: center; }
+.vacc-pic__big { width: 168px; height: 168px; border-radius: 50%; object-fit: cover; padding: 4px; border: 3px solid var(--accent-dark); transition: opacity .2s; }
+.vacc-pic[aria-busy="true"] .vacc-pic__big { opacity: .6; }
+.vacc-faces__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 16px; margin: 18px 0 9px; font-size: 14.5px; }
+.vacc-faces { display: grid; grid-template-columns: repeat(8, minmax(0, 62px)); gap: 10px; }
+.vacc-faces button { padding: 0; aspect-ratio: 1; border: 0; border-radius: 50%; background: var(--bg-2); cursor: pointer; transition: transform .2s; }
+.vacc-faces img { display: block; width: 100%; height: 100%; border-radius: 50%; }
+.vacc-faces button:hover:not(:disabled) { transform: scale(1.08); }
+.vacc-faces button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 5px var(--accent-dark); }
+.vacc .vacc-pic .vacc__note { margin: 14px 0 0; }
+
+/* settings: one line per thing */
+.vacc-row { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: 4px 16px; padding: 15px 0; }
+.vacc-row + .vacc-row { border-top: 1px solid var(--line); }
+.vacc-row__ic { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: var(--bg-2); color: var(--fg); }
+.vacc-row b { display: block; font-size: 16px; font-weight: 600; }
+.vacc-row small { display: block; margin-top: 2px; color: var(--fg-2); font-size: 14.5px; line-height: 1.4; overflow-wrap: anywhere; }
+.vacc-row--slim { grid-template-columns: minmax(0, 1fr) auto; padding: 9px 0; }
+.vacc-row--slim .theme-toggle { width: 44px; height: 44px; }
+.vacc-row--slim .lang-toggle__btn { min-height: 38px; padding-inline: 16px; font-size: 14px; }
+.vacc-row__more { grid-column: 1 / -1; padding: 16px 0 6px; }
+.vacc-pw .reqs { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: -4px 0 18px; }
+.vacc-pw .reqs li { font-size: 13.5px; color: var(--fg-2); }
+.vacc-pw .reqs li.met { color: var(--fg); }
+.vacc-del { max-width: 440px; }
+
+.vacc-row form { margin: 0; }
+.vacc-here { display: inline-flex; align-items: center; gap: 7px; font-style: normal; font-weight: 600; color: var(--fg); }
+.vacc-here::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--success); }
+.vacc-all { margin-top: 12px; }
+
+/* bookings */
+.vacc-bks { display: grid; gap: 12px; list-style: none; }
+.vacc-bk { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; align-items: center; gap: 14px 18px; padding: 16px; border: 1px solid var(--line); border-radius: 18px; }
+.vacc-bk.is-next { background: var(--bg-2); }
+.vacc-bk__day { display: grid; place-items: center; align-content: center; width: 72px; height: 76px; border-radius: 14px; background: var(--bg-2); font-size: 14px; font-weight: 600; line-height: 1.2; }
+.vacc-bk.is-next .vacc-bk__day { background: var(--accent-dark); color: #fff; }
+.vacc-bk__day b { font-size: 27px; font-weight: 700; line-height: 1.1; }
+.vacc-bk__what b { display: block; font-size: 17px; font-weight: 700; line-height: 1.35; }
+.vacc-bk__what span { display: block; margin-top: 3px; color: var(--fg-2); font-size: 14.5px; line-height: 1.4; }
+.vacc-bk .tag { display: inline-block; align-self: start; font-size: 12.5px; letter-spacing: 0; text-transform: none; white-space: nowrap; }
+.vacc-bk .vacc-bk__stars { display: flex; align-items: center; gap: 6px; color: var(--fg); font-weight: 600; }
+.vacc-bk .vacc-bk__moved { display: flex; align-items: center; gap: 6px; color: var(--success); font-weight: 600; }
+.vacc-bk__stars svg { color: var(--accent-text); fill: currentColor; }
+.vacc-bk > :is(.vacc-acts, .rate, .vacc-when) { grid-column: 1 / -1; min-width: 0; margin: 0; }
+/* moving a visit: the booking page's calendar (day-calendar.tsx) and the day's times, side by side where there is room */
+.vacc-when { container-type: inline-size; padding-top: 16px; border-top: 1px solid var(--line); }
+.vacc-when__parts { display: grid; gap: 12px; }
+.vacc-when :is(.vbk__cal, .vacc-when__times) { min-width: 0; padding: 16px; border-radius: 16px; background: var(--surface); }
+.vacc-when :is(.vbk__cal-head, header) { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+.vacc-when h4 { flex: 1; margin: 0; font-size: 16px; font-weight: 600; line-height: 1.35; letter-spacing: -.01em; }
+.vacc-when :is(.vbk__cal-icon, header span) { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--accent-tint); color: var(--accent-text); }
+.vacc-when .vbk__turn { display: flex; gap: 4px; }
+.vacc-when .vbk__turn button { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--fg) 7%, transparent); color: var(--fg); cursor: pointer; }
+.vacc-when .vbk__turn button:disabled { opacity: .35; cursor: default; }
+.vacc-when .vbk__fold { display: none; }
+.vacc-when .vbk__week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.vacc-when .vbk__week--names { margin: 10px 0 2px; color: var(--fg-2); font-size: 12.5px; font-weight: 500; text-align: center; }
+.vacc-when .vbk__week--names span { overflow: hidden; }
+.vacc-when [data-day] { position: relative; display: grid; place-items: center; height: 42px; margin: 2px; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--fg); font: inherit; font-size: 15.5px; font-weight: 600; line-height: 1; }
+.vacc-when button[data-day] { cursor: pointer; }
+.vacc-when span[data-day] { color: color-mix(in srgb, var(--fg) 28%, transparent); font-weight: 500; }
+.vacc-when button[data-day]:not(:disabled, [aria-pressed="true"]):hover { background: color-mix(in srgb, var(--fg) 9%, transparent); }
+.vacc-when button[data-day]:disabled { color: var(--fg-muted); font-weight: 500; text-decoration: line-through; cursor: not-allowed; }
+.vacc-when [data-day] :is(svg, small) { position: absolute; }
+.vacc-when [data-day] svg { bottom: 4px; width: 10px; height: 10px; }
+.vacc-when [data-day]:has(svg) { padding-bottom: 11px; }
+.vacc-when [data-day] small { top: 4px; color: var(--accent-text); font-size: 10.5px; font-weight: 600; }
+.vacc-when [data-day]:has(small) { padding-top: 11px; }
+.vacc-when .vbk__shut { display: flex; gap: 10px; margin-top: 10px; color: var(--fg-2); font-size: 13px; line-height: 1.5; }
+.vacc-when .vbk__shut > :is(button, [popover]) { display: none; }
+.vacc-when .vbk__shut b { color: var(--fg); font-weight: 600; }
+.vacc-when .vbk__shut ul { list-style: none; }
+.vacc-when .vbk__shut li { display: flex; gap: 6px; }
+.vacc-when .vbk__shut span { white-space: nowrap; }
+.vacc-when .vbk__shut svg { flex: none; width: 13px; margin-top: 3px; color: var(--accent-text); }
+.vacc-when__times > div + div { margin-top: 16px; }
+.vacc-when__times > p { margin-top: 12px; color: var(--fg-2); font-size: 15px; line-height: 1.5; }
+.vacc-when h5 { display: flex; align-items: center; gap: 7px; margin: 10px 0 0; color: var(--fg-2); font-size: 14px; font-weight: 500; letter-spacing: 0; }
+.vacc-when__slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.vacc-when__slots > * { height: 42px; padding: 0 2px; border: 1.5px solid color-mix(in srgb, var(--fg) 15%, transparent); border-radius: 12px; background: none; color: var(--fg); font: inherit; font-size: 14px; font-weight: 500; white-space: nowrap; }
+.vacc-when__slots i { border-color: transparent; background: color-mix(in srgb, var(--fg) 6%, transparent); }
+.vacc-when__slots button { cursor: pointer; }
+.vacc-when__slots button:hover { border-color: var(--accent); }
+.vacc-when :is([data-day], .vacc-when__slots button)[aria-pressed="true"] { border-color: var(--accent-dark); background: var(--accent-dark); color: #fff; }
+.vacc-when [data-day][aria-pressed="true"] small { color: #fff; }
+.vacc-when .vacc__note { flex: 1 0 100%; margin: 0; }
+.vacc-when__end { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 10px; padding: 14px 16px; border-radius: 16px; background: var(--surface); }
+.vacc-when__end dl { flex: 1 0 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.vacc-when__end .vacc-btn { flex: 1 1 auto; padding-inline: 12px; }
+.vacc-when__end dt { color: var(--fg-2); font-size: 13.5px; }
+.vacc-when__end dd { margin: 2px 0 0; font-size: 15.5px; font-weight: 600; }
+.vacc-when__end dd span { white-space: nowrap; }
+.vacc-when__end .is-new dd { color: var(--accent-text); }
+@container (min-width: 560px) { /* the choice and its buttons under the calendar */
+  .vacc-when__parts { grid-template: "day times" auto "done times" 1fr / minmax(0, 1fr) minmax(0, 1fr); }
+  .vacc-when .vbk__cal { grid-area: day; }
+  .vacc-when__times { grid-area: times; }
+  .vacc-when__end { grid-area: done; align-self: start; }
+}
+@container (max-width: 559.98px) { /* always in view while the times scroll by; the time they have now is on the card above */
+  .vacc-when__end { position: sticky; z-index: 1; bottom: calc(-1 * var(--foot)); gap: 10px 8px; padding: 12px; box-shadow: 0 0 0 1px var(--line), 0 -12px 26px -12px rgb(0 0 0 / .5); }
+  .vacc-when__end dl { display: block; }
+  .vacc-when__end dl div { display: flex; align-items: baseline; gap: 8px; }
+  .vacc-when__end dl div:first-child { display: none; }
+  .vacc-when__end dd { margin: 0; }
+  .vacc-when .vacc-when__end .vacc-btn { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 4px 8px; font-size: 14px; line-height: 1.2; }
+}
+@media (max-width: 599px) { /* the calendar folds to one week, as when booking */
+  .vacc-when .vbk__fold { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--fg) 7%, transparent); color: var(--fg); font: inherit; font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+  .vacc-when .vbk__cal:not(.is-open) .vbk__weeks .vbk__week:not(.is-now) { display: none; }
+  .vacc-when .vbk__cal-icon { display: none; }
+  .vacc-bk:has(.vacc-when) { padding-inline: 10px; }
+  .vacc-when :is(.vbk__cal, .vacc-when__times) { padding: 14px 10px; }
+  .vacc-when .vbk__fold svg { display: none !important; } /* the icon sets its own display */
+  .vacc-when .vbk__cal-head { gap: 6px; }
+  .vacc-when h4 { min-width: 0; font-size: 15px; }
+  .vacc-when .vbk__cal .vbk__fold { padding-inline: 10px; }
+}
+.vacc-none { display: grid; justify-items: center; align-content: center; gap: 10px; min-height: 400px; text-align: center; }
+.vacc-none > span { display: grid; place-items: center; width: 92px; height: 92px; margin-bottom: 8px; border-radius: 50%; background: var(--accent-tint); color: var(--accent-text); }
+.vacc .vacc-none h3 { font-size: 23px; font-weight: 700; letter-spacing: -.02em; }
+.vacc .vacc-none p { max-width: 36ch; margin-bottom: 12px; color: var(--fg-2); line-height: 1.5; }
+.vacc-wait { display: grid; gap: 12px; }
+.vacc-wait i { height: 108px; border-radius: 18px; background: var(--bg-2); animation: vacc-wait 1.2s ease-in-out infinite alternate; }
+@keyframes vacc-wait { to { opacity: .5; } }
+
+/* small laptops and tablets: a narrower side */
+@media (max-width: 960px) {
+  .vacc__in { grid-template-columns: 220px minmax(0, 1fr); }
+  .vacc-pic { grid-template-columns: 124px minmax(0, 1fr); gap: 22px; }
+  .vacc-pic__big { width: 124px; height: 124px; }
+  .vacc-faces { grid-template-columns: repeat(4, minmax(0, 62px)); }
+}
+/* phones: a sheet, the parts as tabs */
+@media (max-width: 719px) {
+  .vacc { --pad: 18px; width: 100vw; height: calc(100dvh - 20px); margin: auto 0 0; border-width: 1px 0 0; border-radius: 26px 26px 0 0; }
+  .vacc__in { display: flex; flex-direction: column; }
+  .vacc__side { flex: none; gap: 16px; padding: 16px 14px 14px; border: 0; background: none; overflow: visible; }
+  .vacc__me { grid-template-columns: 52px minmax(0, 1fr); justify-items: start; padding: 0 54px 0 4px; text-align: left; }
+  .vacc__face { width: 52px; height: 52px; }
+  .vacc__me b { font-size: 17px; }
+  .vacc__me small { margin-top: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .vacc__me em { display: none; }
+  /* one pill with four places; the red one slides to the open part */
+  .vacc__nav { position: relative; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; padding: 4px; border-radius: 999px; background: color-mix(in srgb, var(--fg) 7%, transparent); }
+  .vacc__nav::before { content: ""; position: absolute; inset: 4px auto 4px 4px; width: calc((100% - 8px) / 4); border-radius: 999px; background: var(--accent-dark); transform: translateX(calc(var(--at) * 100%)); transition: transform .35s cubic-bezier(.3, .8, .3, 1); }
+  .vacc .vacc__nav button { position: relative; justify-content: center; min-height: 44px; padding: 4px 2px; border-radius: 999px; font-size: 14.5px; line-height: 1.2; text-align: center; }
+  .vacc .vacc__nav button:is(:hover, [aria-current]) { background: none; }
+  .vacc .vacc__nav svg { display: none !important; } /* the icon sets its own display */
+  :lang(si) .vacc .vacc__nav button { font-size: 13px; }
+  .vacc__out, .vacc__head { display: none; }
+  .vacc__main { flex: 1; }
+  .vacc__body { --foot: max(16px, env(safe-area-inset-bottom)); padding: 8px var(--pad) var(--foot); }
+  .vacc__x { top: 20px; right: 16px; }
+  .vacc-pic { grid-template-columns: 96px minmax(0, 1fr); gap: 0 18px; }
+  .vacc-pic__big { width: 96px; height: 96px; }
+  .vacc-pic__side { display: contents; }
+  .vacc-pic__side > :not(.vacc-acts) { grid-column: 1 / -1; }
+  .vacc-pic .vacc-acts { gap: 8px; }
+  /* five faces fill one row; "Show new faces" brings more */
+  .vacc-faces { grid-template-columns: repeat(5, minmax(0, 62px)); justify-content: space-between; gap: 10px; padding-block: 6px; }
+  .vacc-faces button:nth-child(n + 6) { display: none; }
+  .vacc-faces__head { margin: 12px 0 2px; }
+  /* spacing that lets a part fit the screen; only the longer ones scroll */
+  .vacc-set { padding-top: 18px; }
+  .vacc-set + .vacc-set { margin-top: 18px; }
+  .vacc-pic + .vacc-set { margin-top: 10px; border-top: 0; padding-top: 0; }
+  .vacc .vacc-pic + .vacc-set > h3 { display: none; } /* the labels say it */
+  .vacc .vacc-set > h3 { margin-bottom: 8px; }
+  .vacc-field { gap: 6px; margin-bottom: 14px; }
+  .vacc-field input { height: 48px; }
+  .vacc-set > .vacc-btn--main, .vacc-pw > .vacc-btn--main { width: 100%; }
+  .vacc-bk { grid-template-columns: 62px minmax(0, 1fr); gap: 12px 14px; padding: 14px; }
+  .vacc-bk__day { width: 62px; height: 70px; align-self: start; }
+  .vacc-bk .tag { grid-column: 2; justify-self: start; }
+  .vacc-bk .vacc-btn { flex: 1 1 auto; padding-inline: 12px; }
+  .vacc-row { gap: 8px 14px; padding: 12px 0; }
+  .vacc-row:not(.vacc-row--slim) > :is(.vacc-btn, form) { grid-column: 2 / -1; justify-self: start; }
+}
+/* smallest phones: room for the (longer Sinhala) button text */
+@media (max-width: 359px) { .vacc-pic .vacc-btn { padding-inline: 12px; } .vacc-pic .vacc-btn svg { display: none !important; } }
+@media (prefers-reduced-motion: no-preference) {
+  .vacc { animation: vauth-pop .32s cubic-bezier(.16, 1, .3, 1); }
+  .vacc::backdrop { animation: vauth-dim .25s ease-out; }
+}
+@media (prefers-reduced-motion: reduce) { .vacc-wait i { animation: none; } .vacc__nav::before { transition: none; } }

@@ -1,3 +1,6 @@
+import type { Metadata } from 'next';
+import { getSiteSettings } from '@/lib/settings/get';
+import { bookingOpen } from '@/lib/settings/schema';
 import { LocationPreview } from "@/components/site/location-preview";
 import { getUpcomingClosures } from "@/lib/lk-holidays";
 import { Words } from '@/components/site/words';
@@ -5,16 +8,16 @@ import { salonLocations, GOOGLE_LISTING } from "@/lib/salon-locations";
 import Link from 'next/link';
 import { t } from '@/lib/i18n/translations';
 import { getPublicSite } from '@/lib/public-site';
-import { FAQS, STORY_VALUES } from '@/lib/salon-content';
+import { faqs, STORY_VALUES } from '@/lib/salon-content';
 import { Icon } from '@/components/ui/icon';
 import { BookButton } from '@/components/site/book-button';
 import { FaqChat } from '@/components/home/faq-chat';
-import { whatsappNumber } from '@/components/home/whatsapp-fab';
+import { whatsappNumber } from '@/lib/whatsapp';
 import { ImgSlot } from '@/components/site/img-slot';
 import { ServicePreview } from '@/components/home/services-tabs';
 import { HeroFloats } from '@/components/home/hero-floats';
-import { money } from '@/lib/format';
 import { LookbookPreview } from '@/components/site/lookbook-preview';
+import { MakeoverBooth } from '@/components/site/scenes/makeover-booth';
 import { HeroPortraits } from '@/components/home/hero-portraits';
 import { HowSteps } from '@/components/home/how-steps';
 import { TeamBadges } from '@/components/home/team-badges';
@@ -22,9 +25,11 @@ import { GuestReviews } from '@/components/home/guest-reviews';
 import { getGuestReviews } from '@/lib/queries';
 
 
+export const metadata: Metadata = { alternates: { canonical: '/' } }; // title and description: layout.tsx
+
 export default async function Home({ searchParams }: { searchParams: Promise<{ deleted?: string }> }) {
   const sp = await searchParams;
-  const [guest, closures, { services, categories, gallery, stylists, hours, hero: storedHero, story: storedStory, contact: storedContact, locale }] = await Promise.all([getGuestReviews(), getUpcomingClosures(), getPublicSite()]);
+  const [guest, closures, { services, categories, gallery, stylists, hours, hero: storedHero, story: storedStory, contact: storedContact, reviewer, locale }] = await Promise.all([getGuestReviews(), getUpcomingClosures(), getPublicSite()]);
   const hero = { ...storedHero };
   if (hero.line1 === 'The art of') hero.line1 = 'Look good.';
   if (hero.line2Em === 'looking') hero.line2Em = 'Feel like';
@@ -32,11 +37,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
   if (['Est. — Pasyala · Sri Lanka', 'Men’s grooming in Pasyala', 'Your unisex salon in Pasyala'].includes(hero.eyebrow)) hero.eyebrow = 'Your unisex salons in Pasyala & Kaleliya';
   if (hero.lead.startsWith('A warm, unisex home') || hero.lead.startsWith('Precision cuts, fresh fades')) hero.lead = 'Fresh cuts, beautiful colour and a little time for yourself. Hair and beauty for women, men and children, all in one welcoming space.';
   for (const key of ['eyebrow', 'line1', 'line2Em', 'line3', 'lead'] as const) hero[key] = t(hero[key], locale);
-  const story = { ...storedStory, heading: t(storedStory.heading, locale), eyebrow: t(storedStory.eyebrow, locale), paragraphs: storedStory.paragraphs.map(p => t(p, locale)), sign: t(storedStory.sign, locale) };
-  const translatedFaqs = FAQS.map(f => ({ q: t(f.q, locale), a: t(f.a, locale) }));
+  const story = { ...storedStory, heading: t(storedStory.heading, locale), paragraphs: storedStory.paragraphs.map(p => t(p, locale)), sign: t(storedStory.sign, locale) };
+  const canBook = bookingOpen(await getSiteSettings());
+  const translatedFaqs = faqs(canBook).map(f => ({ q: t(f.q, locale), a: t(f.a, locale) }));
   const waNumber = whatsappNumber(storedContact.phonePrimary);
-  const hairPrices = services.filter(s => s.is_active && s.category === 'hair').map(s => s.price_lkr);
-  const hairFrom = hairPrices.length ? money(Math.min(...hairPrices)) : null;
   const looks = [...gallery].sort((a,b) => Number(/gents|beard/i.test(b.title)) - Number(/gents|beard/i.test(a.title))).slice(0,4);
   return <>
     {sp.deleted === '1' && <div className="salon-notice" role="status">{t('Your account and personal data have been deleted. Thank you for visiting Vero Salon.', locale)}</div>}
@@ -45,7 +49,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
           <section className="home-hero home-hero--portrait">
             <div className="home-wrap home-hero__grid">
               <div className="studio-hero-copy home-reveal">
-                <span className="home-eyebrow">{hero.eyebrow}</span>
+                {hero.eyebrow && <span className="home-eyebrow">{hero.eyebrow}</span>}
                 <h1 className="home-hero__display">
                   <span className="ln">{hero.line1}</span>
                   <span className="ln">{hero.line2Em}</span>
@@ -58,7 +62,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
                 </div>
               </div>
               <HeroPortraits locale={locale} />
-              <HeroFloats locale={locale} hairFrom={hairFrom} googleRating={storedContact.googleRatingPasyala} />
+              <HeroFloats canBook={canBook} locale={locale} />
             </div>
           </section>
 
@@ -67,7 +71,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
             <div className="home-wrap vstory__grid">
               {/* photos: stylist at work, and a men's grooming shot overlapping its corner */}
               <div className="vstory__art home-reveal">
-                <div className="vstory__main"><ImgSlot src="/images/generated/salon-care.webp" alt={t('Personal hair care and styling',locale)} sizes="(max-width: 1023px) 100vw, 46vw" /></div>
+                <div className="vstory__main"><ImgSlot src="/images/generated/salon-care.webp" alt={t('Personal hair care and styling',locale)} eager sizes="(max-width: 1023px) 100vw, 46vw" /></div>
                 <div className="vstory__inset"><ImgSlot src="/images/generated/beard-detail.webp" alt={t('Beard & grooming',locale)} sizes="(max-width: 1023px) 40vw, 18vw" /></div>
               </div>
               <div className="vstory__copy home-reveal">
@@ -147,7 +151,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
           {/* ── reviews: score + bars on one side, drifting review wall on the other ── */}
             <section className="home-section salon-home-reviews" id="reviews">
               <div className="home-wrap">
-                <GuestReviews items={guest.items} summaries={guest.summaries} title={t('What guests say', locale)} more={<Link className="vrev__all" href="/reviews">{t('Read all reviews', locale)}<Icon name="chevron" size={15} /></Link>}
+                <GuestReviews me={reviewer} items={guest.items} summaries={guest.summaries} title={t('What guests say', locale)} more={<Link className="vrev__all" href="/reviews">{t('Read all reviews', locale)}<Icon name="chevron" size={15} /></Link>}
                   google={{ pasyala: { rating: storedContact.googleRatingPasyala, url: GOOGLE_LISTING.pasyala }, kaleliya: { rating: storedContact.googleRatingKaleliya, url: GOOGLE_LISTING.kaleliya } }} />
               </div>
             </section>
@@ -163,6 +167,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
           </section>
 
           <LocationPreview locations={salonLocations(storedContact)} locale={locale} bookingHours={hours} phoneOther={storedContact.phoneOther} closures={closures} />
+          <MakeoverBooth />
 
 
   </>;

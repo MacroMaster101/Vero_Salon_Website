@@ -1,0 +1,114 @@
+/* ── Our stylists (components/site/team-roster.tsx) ──
+   Wide screens: portraits in a row, the chosen one opens to photo + details.
+   Below 1024px: a deck to swipe, one card in the middle, one peeking in at each side. */
+.home.home--studio main {
+  & .vpage--team { padding-block: clamp(20px, 2.6vw, 44px) clamp(36px, 4vw, 64px); }
+  & .vteam { --move: .5s cubic-bezier(.2, .9, .25, 1); --pad: 10px; }
+  & .vteam__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; margin-bottom: clamp(18px, 2vw, 32px); }
+  & .vteam__head h1 { font-size: clamp(36px, 4vw, 66px); }
+  & .vteam__places { display: flex; gap: 4px; padding: 5px; border-radius: 17px; background: color-mix(in srgb, var(--fg) 8%, transparent); }
+  & .vteam__places button { min-height: 44px; padding: 6px 18px; border: 0; border-radius: 13px; background: none; color: var(--fg); font: 600 15.5px/1.3 var(--font-sans); cursor: pointer; transition: background-color .2s, color .2s; }
+  & .vteam__places button:hover:not([aria-pressed="true"]) { background: color-mix(in srgb, var(--fg) 7%, transparent); }
+  & .vteam__places button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+
+  & .vteam ul { display: flex; gap: 14px; }
+  & .vteam ul + ul { margin-top: 14px; }
+  & .vteam li { display: flex; flex: 1 1 0; min-width: 0; min-height: clamp(430px, calc(100svh - 290px), 680px); padding: var(--pad); border-radius: 30px; background: color-mix(in srgb, var(--fg) 6%, var(--bg)); overflow: hidden; scroll-margin: 90px 0 16px; transition: flex-grow var(--move), background-color .3s; }
+  & .vteam li.is-on { flex-grow: 3.4; background: color-mix(in srgb, var(--accent) 13%, var(--bg)); }
+  & .vteam__face { display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; padding: 0; border: 0; border-radius: 21px; background: none; color: var(--fg); font-family: var(--font-sans); text-align: left; cursor: pointer; }
+  & .vteam__photo { display: block; position: relative; flex: 1; min-height: 0; border-radius: 21px; overflow: hidden; background: var(--bg-2); }
+  & .vteam__photo img { object-position: 50% 14%; }
+  & .vteam__name { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 78px; padding: 10px 8px 0; overflow: hidden; white-space: nowrap; transition: height var(--move), opacity .2s, padding var(--move); }
+  & .vteam__name :is(b, small) { display: block; }
+  & .vteam__name b { font-size: 23px; font-weight: 600; line-height: 1.2; letter-spacing: -.035em; }
+  & .vteam__name small { margin-top: 3px; font-size: 15px; line-height: 1.3; white-space: normal; color: var(--fg-2); }
+  & .vteam .vteam__copy { display: none; }
+  & .vteam .is-on .vteam__name { height: 0; padding-top: 0; opacity: 0; }
+
+  & .vteam__more { display: grid; flex: none; width: 0; min-width: 0; opacity: 0; transition: width var(--move), opacity .2s; }
+  & .vteam .is-on > .vteam__more { width: clamp(300px, 25vw, 440px); opacity: 1; transition: width var(--move), opacity .35s .12s; }
+  & .vteam__more > div { display: grid; min-width: 0; overflow: hidden; } /* every card is as tall as the longest text needs */
+  & .vteam__in { display: flex; flex-direction: column; width: clamp(300px, 25vw, 440px); padding: 14px 16px 10px 26px; }
+  & .vteam__in h2 { font-size: clamp(38px, 3.6vw, 60px); line-height: 1.05; letter-spacing: -.05em; }
+  & .vteam__in h2 + p { margin-top: 6px; font-size: 17px; line-height: 1.4; }
+  & .vteam__in .vteam__about { margin-top: 14px; font-size: 16px; line-height: 1.5; color: var(--fg); }
+  & .vteam__tools { display: flex; flex: 1; align-items: center; gap: 6%; min-height: 0; }
+  & .vteam__tools svg { width: 27%; max-width: 100px; max-height: 100%; fill: var(--bg); stroke: var(--fg); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+  & .vteam__tools .is-red { fill: var(--accent); }
+  & .vteam__tools svg:nth-child(1) { rotate: -10deg; }
+  & .vteam__tools svg:nth-child(2) { rotate: 8deg; translate: 0 -16px; }
+  & .vteam__tools svg:nth-child(3) { rotate: 14deg; translate: 0 8px; }
+  & .vteam .is-on .vteam__tools svg { animation: vteam-tool .6s cubic-bezier(.2, 1.4, .4, 1) .18s backwards; }
+  & .vteam .is-on .vteam__tools svg:nth-child(2) { animation-delay: .26s; }
+  & .vteam .is-on .vteam__tools svg:nth-child(3) { animation-delay: .34s; }
+  & .vteam__in dl { display: flex; flex-wrap: wrap; gap: 12px 34px; margin-block: 12px 18px; }
+  & .vteam__in dt { font-size: 14.5px; line-height: 1.4; color: var(--fg-2); }
+  & .vteam__in dd { margin-top: 1px; font-size: 17px; font-weight: 600; line-height: 1.4; color: var(--fg); }
+  & .vteam__in .vteam__walk { display: flex; gap: 9px; margin-bottom: 14px; font-size: 15px; font-weight: 550; line-height: 1.4; color: var(--fg); }
+  & .vteam__walk svg { flex: none; margin-top: 2px; color: var(--accent-text); }
+  & .vteam__in .home-btn { width: 100%; }
+  & .vteam__help { margin-top: clamp(18px, 2vw, 32px); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 22px; padding-inline: 90px; text-align: center; } /* clear of the WhatsApp button */
+  @media (min-width: 768px) and (max-width: 1199px) { & .vteam__help span { flex-basis: 100%; } }
+  & .vteam__help a { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; font-weight: 650; color: var(--accent-text); white-space: nowrap; }
+
+  @media (max-width: 1023px) {
+    & .vpage--team { padding-top: 14px; }
+    & .vteam { --card: min(80vw, 400px); }
+    & .vteam__head { justify-content: center; gap: 12px; margin-bottom: 0; text-align: center; }
+    & .vteam__head h1 { flex-basis: 100%; font-size: clamp(23px, 7.5vw, 48px); }
+    & .vteam__places button { min-height: 42px; padding: 5px clamp(9px, 3.8vw, 18px); font-size: 15px; white-space: nowrap; }
+
+    & .vteam__deck { display: flex; gap: 12px; position: relative; margin-inline: calc(var(--home-edge) * -1); padding: 16px calc(50% + var(--home-edge) - var(--card) / 2) 14px; overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+    & .vteam__deck::-webkit-scrollbar { display: none; }
+    & .vteam ul, & .vteam .vteam__copy { display: contents; }
+    & .vteam li, & .vteam li.is-on { flex: none; flex-direction: column; width: var(--card); min-height: clamp(390px, calc(100svh - 286px), 640px); padding: 8px; border-radius: 28px; scroll-snap-align: center; scroll-snap-stop: always; scale: calc(1 - .08 * max(var(--away, 0), -1 * var(--away, 0))); rotate: calc(3deg * var(--away, 0)); transition: background-color .3s; }
+    & .vteam__face { min-height: clamp(130px, 20svh, 200px); } /* the cards grow for a long text; the photo keeps its size */
+    & .vteam__photo { border-radius: 21px; }
+    & .vteam__photo img { object-position: 50% 10%; }
+    & .vteam__name { display: none; }
+    & .vteam__more, & .vteam .is-on > .vteam__more { width: 100%; opacity: 1; transition: none; }
+    & .vteam li > .vteam__more { opacity: calc(1 - .7 * max(var(--away, 0), -1 * var(--away, 0))) !important; }
+    & .vteam__in { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; width: 100%; padding: 13px 8px 7px; }
+    & .vteam__in > * { grid-column: 1 / -1; }
+    & .vteam__in > :is(h2, h2 + p) { grid-column: 1; }
+    & .vteam__in h2 { font-size: 33px; overflow-wrap: anywhere; }
+    & .vteam__in h2 + p { margin-top: 2px; font-size: 16px; }
+    & .vteam__in .vteam__about { margin-top: 9px; font-size: 14.5px; line-height: 1.42; }
+    & .vteam__tools { grid-area: 1 / 2 / 3 / 3; gap: 9px; }
+    & .vteam__tools svg { width: 38px; }
+    & .vteam__tools svg:nth-child(2) { translate: 0 -5px; }
+    & .vteam__tools svg:nth-child(3) { translate: 0 4px; }
+    & .vteam__in dl { gap: 6px 26px; margin-block: 10px 13px; }
+    & .vteam__in dd { font-size: 16px; }
+    & .vteam__in .vteam__walk { gap: 7px; margin-bottom: 11px; font-size: 14px; }
+
+    & .vteam__deck { user-select: none; -webkit-user-select: none; }
+    & .vteam__help { gap: 4px 16px; margin-top: 6px; padding-inline: 58px; }
+    & .vteam__help span { flex-basis: 100%; }
+    & .vteam__help a { gap: 5px; font-size: 15px; }
+  }
+  @media (max-width: 419px) { & .vteam__tools svg:nth-child(3) { display: none; } }
+  /* a phone turned sideways: photo beside the details */
+  @media (max-width: 1023px) and (max-height: 500px) {
+    & .vteam { --card: min(78vw, 600px); }
+    & .vteam__head h1 { flex-basis: auto; font-size: 28px; }
+    & .vteam li, & .vteam li.is-on { flex-direction: row; min-height: max(270px, calc(100svh - 150px)); }
+    & .vteam__more, & .vteam .is-on > .vteam__more { width: 54%; }
+    & .vteam__in { grid-template-rows: auto auto auto 1fr auto auto; padding: 8px 8px 4px 18px; }
+    & .vteam__in > :last-child { grid-row-end: -1; }
+    & .vteam__in dl { margin-block: 4px; }
+  }
+}
+:lang(si) .home.home--studio main {
+  & .vteam__help span { flex-basis: 100%; }
+  & .vteam__head h1 { font-size: clamp(27px, 3vw, 48px); }
+  & .vteam__in h2 { font-size: clamp(30px, 3vw, 48px); }
+  & .vteam__in .home-btn { padding-inline: 10px; font-size: 14.5px; }
+  @media (max-width: 1023px) { & .vteam__head h1 { font-size: clamp(20px, 6.2vw, 38px); } & .vteam__in h2 { font-size: 28px; } }
+  @media (max-width: 359px) { & .vteam__places button { padding-inline: 8px; font-size: 13.5px; } }
+  @media (min-width: 1024px) { & .vteam li:not(.is-on) .vteam__name { height: 98px; } }
+}
+@keyframes vteam-tool { from { opacity: 0; scale: .5; } }
+@media (prefers-reduced-motion: reduce) {
+  .home.home--studio main .vteam :is(li, .vteam__name, .vteam__photo, .vteam__more, .vteam__tools svg) { animation: none !important; transition: none !important; }
+}

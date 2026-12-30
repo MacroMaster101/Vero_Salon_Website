@@ -2,6 +2,7 @@
 import { useState, type ReactNode } from 'react';
 import { PhoneInput } from '@/components/ui/phone-input';
 import { t } from '@/lib/i18n/translations';
+import { useTypedEarly } from '@/lib/use-typed-early';
 import { slLankaPhone } from '@/lib/validators';
 
 type Props = { id: string; value: string; onChange: (v: string) => void; locale: string };
@@ -21,12 +22,13 @@ function CheckedField({ id, label, hint, wrong, children }: { id: string; label:
 }
 
 export function EmailField({ id, value, onChange, locale }: Props) {
+  const box = useTypedEarly(value, onChange);
   const wrong = value !== '' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value.trim());
   return (
     <CheckedField id={id} wrong={wrong} label={t('Email', locale)} hint={t('Enter your full email, like you@example.com', locale)}>
-      {(box) => (
+      {(props) => (
         <input
-          {...box} name="email" type="email" inputMode="email" autoComplete="email" placeholder="you@example.com"
+          {...props} ref={box} name="email" type="email" maxLength={200} inputMode="email" autoComplete="email" placeholder="you@example.com"
           pattern="[^@\s]+@[^@\s]+\.[^@\s]+" value={value} onChange={(e) => onChange(e.target.value)}
         />
       )}

@@ -1,6 +1,7 @@
 'use client';
 
-import { useBooking } from '@/components/booking/booking-provider';
+import Link from 'next/link';
+import { bookHref, useBookingEnabled } from '@/components/booking/booking-provider';
 
 const VARIANT_CLASS: Record<string, string> = {
   primary: 'home-btn home-btn--primary',
@@ -18,11 +19,10 @@ export function BookButton({
   className?: string;
   children: React.ReactNode;
 }) {
-  const { openBooking, enabled } = useBooking();
-  if (!enabled) return null;
+  if (!useBookingEnabled()) return null;
   return (
-    <button type="button" className={`${VARIANT_CLASS[variant]} ${className}`.trim()} onClick={openBooking}>
+    <Link href={bookHref()} className={`${VARIANT_CLASS[variant]} ${className}`.trim()}>
       {children}
-    </button>
+    </Link>
   );
 }

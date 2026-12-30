@@ -1,0 +1,37 @@
+/* Movement of the scenes under "Your visit" (components/site/category-scenes.tsx). */
+@media (prefers-reduced-motion: no-preference) {
+  .vcs-nod { animation: vcs-nod 2.8s ease-in-out infinite alternate; transform-origin: 0 82px; }
+  .vcs-rub { animation: vcs-rub .9s ease-in-out infinite alternate; }
+  .vcs-steam path { animation: vcs-steam 2.6s ease-out infinite both; }
+  .vcs-pop { animation: vcs-pop 6s ease-out infinite both; }
+  .vcs-fly { animation: vcs-fly .55s ease-in-out infinite alternate; transform-origin: 148px 78px; }
+  .vcs-air path { animation: vcs-air .8s linear infinite both; }
+  .vcs-dry { animation: vcs-dry 2.2s ease-in-out infinite alternate; transform-origin: 234px 95px; }
+  .vcs-shave { animation: vcs-shave 1.8s ease-in-out infinite; }
+  .vcs-float circle { animation: vcs-float 3s ease-in infinite both; }
+  .vcs-dab { animation: vcs-dab 1.4s ease-in-out infinite; }
+  .vcs-bulb { animation: vsc-glow 1.2s ease-in-out infinite alternate; }
+  .vcs-spark { animation: vcs-spark 2.4s ease-in-out infinite both; }
+  .vcs-lamp { animation: vcs-lamp 3.6s ease-in-out infinite alternate; }
+  .vcs-lamp.is-1 { animation-delay: -1.2s; } .vcs-lamp.is-2 { animation-delay: -2.4s; }
+  .vcs-neon { animation: vcs-neon 5s linear infinite; }
+  .vcs-steam .is-1 { animation-delay: 1.3s; }
+  .vcs-pop.is-1 { animation-delay: .7s; } .vcs-pop.is-2 { animation-delay: 1.4s; }
+  .vcs-air .is-1 { animation-delay: .25s; } .vcs-air .is-2 { animation-delay: .5s; }
+  .vcs-float .is-1 { animation-delay: 1s; } .vcs-float .is-2 { animation-delay: 2s; }
+  .vcs-bulb.is-1 { animation-delay: .4s; } .vcs-bulb.is-2 { animation-delay: .8s; }
+  .vcs-spark.is-1 { animation-delay: .8s; } .vcs-spark.is-2 { animation-delay: 1.6s; }
+}
+@keyframes vcs-nod { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@keyframes vcs-rub { from { transform: translate(-1.5px, 1.5px); } to { transform: translate(2px, -2px); } }
+@keyframes vcs-steam { 0% { opacity: 0; transform: translateY(8px); } 35% { opacity: .9; } 100% { opacity: 0; transform: translateY(-12px); } }
+@keyframes vcs-pop { 0% { transform: scale(0); } 6% { transform: scale(1.15); } 9%, 70% { transform: none; } 75%, 100% { transform: scale(0); } }
+@keyframes vcs-fly { from { transform: rotate(-3deg); } to { transform: rotate(5deg) scaleX(1.04); } }
+@keyframes vcs-air { 0% { opacity: 0; transform: translateX(6px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateX(-9px); } }
+@keyframes vcs-dry { from { transform: rotate(3deg); } to { transform: rotate(-5deg); } }
+@keyframes vcs-shave { 0%, 100% { transform: translate(0, -3px); } 45% { transform: translate(3px, 6px); } 60% { transform: translate(-4px, 4px); } }
+@keyframes vcs-float { 0% { opacity: 0; transform: none; } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(8px, -34px); } }
+@keyframes vcs-dab { 0%, 40%, 100% { transform: none; } 20% { transform: translate(-4px, -1px); } 60% { transform: translate(-3px, 3px); } 80% { transform: translate(1px, 2px); } }
+@keyframes vcs-spark { 0%, 100% { transform: scale(0); } 50% { transform: rotate(45deg); } }
+@keyframes vcs-lamp { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
+@keyframes vcs-neon { 0%, 90%, 94%, 100% { opacity: 1; } 92%, 96% { opacity: .75; } }

@@ -9,18 +9,15 @@ import { deleteHoliday } from './holiday-actions';
 import { AdminTitle, AdminEmpty } from '@/components/admin/admin-title';
 import { getLocale } from '@/app/locale-action';
 import { t } from '@/lib/i18n/translations';
+import { holidayName } from '@/lib/i18n/holiday-name';
+import { dateText } from '@/lib/visit-time';
 
-const dateFmt = new Intl.DateTimeFormat('en-LK', {
-  timeZone: 'Asia/Colombo', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric',
-});
-
-function parts(ymd: string) {
-  const [y, m, d] = ymd.split('-').map(Number) as [number, number, number];
-  const dt = new Date(y, m - 1, d);
+function parts(ymd: string, locale: string) {
+  const at = `${ymd}T06:00:00Z`; // the same day in Sri Lanka
   return {
-    day: String(d),
-    mon: dt.toLocaleString('en-LK', { month: 'short' }),
-    full: dateFmt.format(dt),
+    day: String(Number(ymd.slice(8))),
+    mon: dateText(at, locale, { month: 'short' }),
+    full: dateText(at, locale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }),
   };
 }
 
@@ -60,12 +57,12 @@ export default async function HolidaysPage() {
         ) : (
           <ul className="adlist">
             {rows.map((h) => {
-              const d = parts(h.date);
+              const d = parts(h.date, locale);
               return (
                 <li key={h.date} className="adrow">
                   <span className="adrow__date"><b>{d.day}</b><small>{d.mon}</small></span>
                   <div className="adrow__main">
-                    <b className="adrow__name">{h.name}</b>
+                    <b className="adrow__name">{holidayName(h.name, locale)}</b>
                     <span className="adrow__meta">
                       <span>{d.full}</span>
                       <span className={`adrow__src${h.source === 'google' ? ' is-google' : ''}`}>{t(h.source === 'google' ? 'From Google' : 'Added manually', locale)}</span>

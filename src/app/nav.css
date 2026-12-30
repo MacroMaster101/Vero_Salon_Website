@@ -1,6 +1,6 @@
 /* ── Site menu ──
    1024px and up: a centred row with dropdowns (components/site/site-nav.tsx).
-   Below that: one button that opens a side menu (components/site/site-menu.tsx). */
+   Below that: one button that drops a menu down (components/site/site-menu.tsx). */
 
 /* ── desktop row ── */
 .home .vnav { justify-self: center; }
@@ -57,14 +57,14 @@
 .home .home-header .nav__cta:hover { background: var(--accent); color: #fff; }
 
 /* ── menu button ── */
-.home .vmenu-btn {
+:is(.home, .admin-x) .vmenu-btn {
   display: none; place-content: center; gap: 7px; flex: none; width: 46px; height: 46px; padding: 0;
   border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--fg); cursor: pointer;
 }
-.home .vmenu-btn i { display: block; width: 20px; height: 2px; border-radius: 2px; background: currentColor; transition: width .2s ease; }
-.home .vmenu-btn i:last-child { width: 13px; }
-.home .vmenu-btn:active i:last-child { width: 20px; }
-.home .vmenu-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:is(.home, .admin-x) .vmenu-btn i { display: block; width: 20px; height: 2px; border-radius: 2px; background: currentColor; transition: width .2s ease; }
+:is(.home, .admin-x) .vmenu-btn i:last-child { width: 13px; }
+:is(.home, .admin-x) .vmenu-btn:active i:last-child { width: 20px; }
+:is(.home, .admin-x) .vmenu-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 @media (max-width: 1023px) {
   .home .vnav { display: none; }
@@ -92,62 +92,103 @@
   .home:lang(si) .home-header.is-raised .home-brand .home-brand__name { display: none; }
 }
 
-/* ── side menu ── */
+/* ── phone and tablet menu ──
+   Drops down from the top as one rounded sheet. The entries are photo cards that
+   share the height of the sheet; an open one takes what its links need. */
 .vmenu {
   position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0;
   background: none; color: var(--fg); overflow: hidden;
-  transition: display .38s allow-discrete, overlay .38s allow-discrete;
+  transition: display .4s allow-discrete, overlay .4s allow-discrete;
 }
-.vmenu::backdrop { background: rgba(0,0,0,0); transition: background-color .38s ease, display .38s allow-discrete, overlay .38s allow-discrete; }
-.vmenu[open]::backdrop { background: rgba(0,0,0,.55); }
+.vmenu::backdrop { background: rgba(0,0,0,0); transition: background-color .4s ease, display .4s allow-discrete, overlay .4s allow-discrete; }
+.vmenu[open]::backdrop { background: rgba(0,0,0,.6); }
 @starting-style { .vmenu[open]::backdrop { background: rgba(0,0,0,0); } }
 .vmenu__sheet {
-  position: absolute; inset: 0 0 0 auto; display: flex; flex-direction: column; width: min(400px, 88vw);
-  background: var(--bg); border-left: 1px solid var(--line); border-radius: 26px 0 0 26px; overflow: hidden;
-  transform: translateX(102%); transition: transform .42s cubic-bezier(.16,1,.3,1);
+  position: absolute; inset: 8px 8px auto auto; display: flex; flex-direction: column; width: min(440px, 100% - 16px); height: min(100% - 16px, 860px);
+  background: var(--bg); border: 1px solid var(--line); border-radius: 28px; overflow: hidden;
+  transform: translateY(calc(-100% - 16px)); transition: transform .5s cubic-bezier(.16,1,.3,1);
 }
+.vmenu__sheet:focus { outline: none; }
 .vmenu[open] .vmenu__sheet { transform: none; }
-@starting-style { .vmenu[open] .vmenu__sheet { transform: translateX(102%); } }
+@starting-style { .vmenu[open] .vmenu__sheet { transform: translateY(calc(-100% - 16px)); } }
 html:has(.vmenu[open]) { overflow: hidden; }
 
 .vmenu :is(a, button) { -webkit-tap-highlight-color: transparent; }
 .vmenu :is(a, button):focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .vmenu ul { margin: 0; padding: 0; list-style: none; }
-.vmenu__head { display: flex; align-items: center; justify-content: space-between; padding: max(16px, env(safe-area-inset-top)) 16px 10px 20px; }
-.vmenu__brand { display: inline-flex; align-items: center; gap: 10px; color: var(--fg); font: 600 18px/1 var(--font-manrope), sans-serif; letter-spacing: -.02em; }
-.vmenu__brand span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: var(--accent); color: #fff; }
+.vmenu__head { display: flex; align-items: center; gap: 8px; padding: max(10px, env(safe-area-inset-top)) 10px 10px 12px; }
+.vmenu__brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-right: auto; color: var(--fg); font: 600 18px/1 var(--font-manrope), sans-serif; letter-spacing: -.02em; white-space: nowrap; }
+.vmenu__brand span { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 13px; background: var(--accent); color: #fff; }
 .vmenu__brand svg { width: 60%; height: 60%; }
-.vmenu__x { display: grid; place-items: center; width: 46px; height: 46px; border: 0; border-radius: 14px; background: color-mix(in srgb, var(--fg) 7%, transparent); color: var(--fg); cursor: pointer; }
+.vmenu__head .theme-toggle, .vmenu__x { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 14px; background: none; color: var(--fg); cursor: pointer; }
+.vmenu__x { border-color: transparent; background: color-mix(in srgb, var(--fg) 9%, transparent); }
+@media (max-width: 439px) { .vmenu__brand b { display: none; } }
 
-.vmenu__body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 6px 16px 20px; }
-.vmenu__body > nav { margin-top: 14px; }
-.vmenu__list { display: grid; gap: 6px; }
-.vmenu[open] .vmenu__list > li { animation: vmenu-in .45s cubic-bezier(.16,1,.3,1) calc(80ms + var(--i) * 28ms) backwards; }
-@keyframes vmenu-in { from { opacity: 0; transform: translateX(28px); } }
-.vmenu__list a {
-  display: flex; align-items: center; gap: 14px; min-height: 54px; padding: 7px 14px 7px 8px; border-radius: 16px;
-  background: color-mix(in srgb, var(--fg) 4.5%, transparent); color: var(--fg); font: 600 16.5px/1.35 var(--font-sans); letter-spacing: -.01em;
-  transition: background-color .18s ease;
+.vmenu__body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding: 0 10px; }
+.vmenu__body::-webkit-scrollbar { display: none; }
+.vmenu__body > nav { flex: 1 0 auto; display: flex; }
+.vmenu__list { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.vmenu__list > li {
+  flex: 1 0 auto; display: flex; flex-direction: column; border-radius: 20px; overflow: hidden;
+  background: color-mix(in srgb, var(--fg) 6%, transparent); transition: flex-grow .4s cubic-bezier(.3,.7,.2,1);
 }
-:lang(si) .vmenu__list a { font-size: 15.5px; letter-spacing: 0; }
-.vmenu__list a > span { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 12px; background: color-mix(in srgb, var(--fg) 6%, transparent); color: var(--fg-2); }
-.vmenu__list a > svg { margin-left: auto; color: var(--fg-2); opacity: .6; }
-.vmenu__list a:active { background: color-mix(in srgb, var(--fg) 9%, transparent); }
-.vmenu__list a.is-active { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent-text); }
-.vmenu__list a.is-active > span { background: var(--accent); color: #fff; }
+.vmenu__list > .is-open { flex-grow: 0; }
+.vmenu[open] .vmenu__list > li { animation: vmenu-in .5s cubic-bezier(.16,1,.3,1) calc(140ms + var(--i) * 45ms) backwards; }
+@keyframes vmenu-in { from { opacity: 0; transform: translateY(-22px); } }
+/* the card: words on the left, photo on the right */
+.vmenu__top {
+  flex: 1 0 auto; display: flex; align-items: stretch; gap: 10px; width: 100%; min-height: 70px; padding: 6px 6px 6px 16px; border: 0; background: none;
+  color: var(--fg); font-family: var(--font-sans); text-align: left; cursor: pointer;
+}
+.vmenu__words { flex: 1; min-width: 0; align-self: center; }
+.vmenu__words b { display: block; font-size: 21px; font-weight: 650; line-height: 1.25; letter-spacing: -.02em; }
+.vmenu__words small { display: block; margin-top: 2px; font-size: 13.5px; line-height: 1.35; color: var(--fg-2); text-wrap: balance; }
+.vmenu__top.is-active b { color: var(--accent-text); }
+.vmenu__pic { position: relative; flex: none; width: 46%; border-radius: 15px; overflow: hidden; background: var(--bg-2); }
+.vmenu__pic img { object-fit: cover; }
+.vmenu__pic i { position: absolute; right: 8px; bottom: 8px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #fff; color: #111; }
+.vmenu__pic svg { transition: rotate .35s ease; }
+button.vmenu__top svg { rotate: 90deg; }
+.vmenu__list > .is-open svg { rotate: none; }
+.vmenu__list > .is-open .vmenu__pic svg { rotate: 270deg; }
+.vmenu__list > .is-open .vmenu__pic i { background: var(--accent); color: #fff; }
+/* Services has the longest list: the other cards become slim rows so it all fits */
+.vmenu__list:has(> .is-open .vmenu__all) > li:not(.is-open) {
+  & .vmenu__top { min-height: 48px; padding-block: 4px; }
+  & .vmenu__words b { font-size: 18px; }
+  & .vmenu__words small { display: none; }
+  & .vmenu__pic i { bottom: calc(50% - 14px); width: 28px; height: 28px; }
+}
+/* its pages */
+.vmenu__fold { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .4s cubic-bezier(.3,.7,.2,1), visibility 0s .4s; }
+.vmenu__list > .is-open .vmenu__fold { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
+.vmenu__fold > div { min-height: 0; overflow: hidden; }
+.vmenu__fold ul { padding: 2px 6px 6px; }
+.vmenu__fold li a { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 5px 10px; border-radius: 14px; color: var(--fg); }
+.vmenu__fold li a:active { background: color-mix(in srgb, var(--fg) 8%, transparent); }
+.vmenu__fold li a > :first-child { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent-text); }
+.vmenu__fold li a[aria-current="page"] { background: color-mix(in srgb, var(--accent) 11%, transparent); }
+.vmenu__fold li a[aria-current="page"] > :first-child { background: var(--accent); color: #fff; }
+.vmenu__fold b { font-size: 15.5px; font-weight: 600; line-height: 1.35; }
+.vmenu__fold small { display: block; font-size: 13.5px; line-height: 1.35; color: var(--fg-2); text-wrap: balance; }
+.vmenu__all { display: flex; align-items: center; justify-content: space-between; min-height: 46px; margin: 0 16px; border-top: 1px solid var(--line); color: var(--accent-text); font-size: 15px; font-weight: 600; }
+:lang(si) .vmenu__words b { font-size: 18px; letter-spacing: 0; }
+:lang(si) .vmenu__fold b { font-size: 14.5px; }
 
 /* signed out: the one filled card in the menu */
 .vmenu__signin {
-  display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 20px; color: #fff;
+  display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; padding: 9px 16px 9px 9px; border-radius: 20px; color: #fff;
   background: linear-gradient(120deg, #ff3333, #c80000);
 }
-.vmenu__signin-ic { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 14px; background: #fff; color: #d40000; }
-.vmenu__signin b { display: block; font: 650 18px/1.3 var(--font-sans); letter-spacing: -.02em; }
+.vmenu__signin-ic { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 13px; background: #fff; color: #d40000; }
+.vmenu__signin b { display: block; font: 650 17px/1.3 var(--font-sans); letter-spacing: -.02em; }
 .vmenu__signin small { display: block; margin-top: 1px; font-size: 13.5px; line-height: 1.4; color: #fff; }
+.vmenu__signin small { text-wrap: balance; }
 .vmenu__signin > svg { margin-left: auto; flex: none; }
+@media (max-width: 439px) { .vmenu__signin { padding-right: 9px; } .vmenu__signin > svg { display: none !important; } } /* room for the line in one piece */
 
 /* signed in: who you are, your dashboard, your bookings */
-.vmenu__me { padding: 12px; border-radius: 20px; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.vmenu__me { flex: 1; min-width: 0; padding: 10px; border-radius: 20px; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); background: color-mix(in srgb, var(--accent) 7%, transparent); }
 .vmenu__who { display: flex; align-items: center; gap: 12px; }
 .vmenu__who b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; font-weight: 650; }
 .vmenu__who form { margin-left: auto; }
@@ -155,17 +196,62 @@ html:has(.vmenu[open]) { overflow: hidden; }
 .vmenu__out { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 12px; background: none; color: var(--accent-text); cursor: pointer; }
 .vmenu__dash { display: flex; align-items: center; gap: 10px; min-height: 46px; margin-top: 10px; padding: 0 14px; border-radius: 13px; background: var(--accent-dark, #d40000); color: #fff; font-size: 15px; font-weight: 600; }
 .vmenu__dash > svg:last-child { margin-left: auto; }
-.vmenu__acts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
-.vmenu__acts button { display: grid; justify-items: center; align-content: center; gap: 5px; min-height: 64px; padding: 8px 4px; border: 0; border-radius: 13px; background: color-mix(in srgb, var(--fg) 6%, transparent); color: var(--fg); font: 550 13px/1.3 var(--font-sans); cursor: pointer; }
-.vmenu__acts svg { color: var(--accent-text); }
-.vmenu__prefs { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
-.vmenu__prefs .theme-toggle { width: 46px; height: 46px; border: 1px solid var(--line); border-radius: 14px; background: none; color: var(--fg); }
-.vmenu__foot { display: flex; gap: 10px; padding: 14px 16px max(16px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
-.vmenu__foot .home-btn { flex: 1; height: 54px; padding: 0 16px; border-radius: 14px; font-size: 16px; font-weight: 600; }
-.vmenu__call { display: flex; align-items: center; justify-content: center; gap: 10px; flex: none; min-width: 54px; height: 54px; padding: 0 4px; border: 1px solid var(--line); border-radius: 14px; color: var(--fg); font-weight: 600; }
-.vmenu__call:only-child { flex: 1; }
+.vmenu__acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+.vmenu__acts button { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 4px 11px; border: 0; border-radius: 13px; background: color-mix(in srgb, var(--fg) 6%, transparent); color: var(--fg); font: 550 14px/1.25 var(--font-sans); text-align: left; cursor: pointer; }
+.vmenu__acts svg { flex: none; color: var(--accent-text); }
+.vmenu__foot { display: flex; gap: 8px; padding: 8px 10px max(10px, env(safe-area-inset-bottom)); }
+.vmenu__call { display: grid; place-items: center; flex: none; width: 62px; border: 1px solid var(--line); border-radius: 20px; background: color-mix(in srgb, var(--fg) 6%, transparent); color: var(--fg); }
+.vmenu__who .vmenu__call { width: 44px; height: 44px; border-radius: 13px; margin-left: -4px; }
+/* a phone turned sideways: the account buttons share one row */
+@media (max-height: 480px) {
+  .vmenu__acts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .vmenu__acts button { justify-content: center; min-height: 40px; padding-inline: 4px; text-align: center; font-size: 13px; }
+  .vmenu__acts svg { display: none !important; } /* the icon sets its own display */
+}
+
+/* smallest phones: sign in on one line */
+@media (max-width: 359px) { .vmenu__signin small { display: none; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .home .vnav__panel, .home .vnav__photo img, .vmenu, .vmenu::backdrop, .vmenu__sheet { transition: none; }
+  .home .vnav__panel, .home .vnav__photo img, .vmenu__fold, .vmenu__list > li, .vmenu__pic svg, .vmenu, .vmenu::backdrop, .vmenu__sheet { transition: none; }
   .vmenu[open] .vmenu__list > li { animation: none; }
+}
+
+/* ── the desks' menu (admin/admin-menu.tsx) ── */
+@media (max-width: 860px) { .admin-x .vmenu-btn { position: relative; display: grid; margin-left: auto; } }
+.vmenu-btn .nav-dot { top: 9px; right: 9px; }
+.vmenu--desk .vmenu__sheet { height: calc(100% - 16px); }
+.vmenu--desk .vmenu__body { gap: 11px; padding-top: 4px; }
+.vdesk { flex: 1 0 auto; display: flex; flex-direction: column; }
+.vdesk h2 { margin: 0 0 6px 6px; font: 600 14px/1.3 var(--font-sans); letter-spacing: 0; color: var(--fg-2); }
+.vmenu .vdesk ul { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(52px, 1fr); gap: 7px; }
+.vdesk li { display: grid; }
+.vdesk li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.vdesk a { position: relative; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 5px 10px 5px 7px; border-radius: 17px; background: color-mix(in srgb, var(--fg) 6%, transparent); color: var(--fg); text-decoration: none; box-sizing: border-box; }
+.vdesk a > span { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent-text); }
+.vdesk a b { min-width: 0; font-size: 15px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.vdesk a em { margin-left: auto; min-width: 22px; padding: 0 6px; border-radius: 999px; background: var(--accent-dark); color: #fff; font: 700 12px/22px var(--font-sans); text-align: center; box-sizing: border-box; }
+.vdesk a:active { background: color-mix(in srgb, var(--fg) 11%, transparent); }
+.vdesk a[aria-current="page"] { background: color-mix(in srgb, var(--accent) 17%, transparent); }
+.vdesk a[aria-current="page"] > span { background: var(--accent-dark); color: #fff; }
+.vdesk__who { min-width: 0; display: grid; }
+.vdesk__who small { font-size: 13.5px; line-height: 1.35; color: var(--fg-2); }
+.vdesk__site { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 44px; margin-top: 8px; border: 1px solid var(--line); border-radius: 13px; color: var(--fg); font-size: 14.5px; font-weight: 600; text-decoration: none; }
+.vmenu[open] .vdesk { animation: vmenu-in .5s cubic-bezier(.16,1,.3,1) .14s backwards; }
+.vmenu[open] .vdesk:nth-child(2) { animation-delay: .19s; }
+.vmenu[open] .vdesk:nth-child(n + 3) { animation-delay: .24s; }
+:lang(si) .vdesk a b { font-size: 13.5px; }
+/* few pages: one big card each */
+.vmenu.is-few .vdesk ul { grid-template-columns: 1fr; grid-auto-rows: minmax(64px, 1fr); }
+.is-few .vdesk a { gap: 16px; padding: 10px 16px; border-radius: 22px; }
+.is-few .vdesk a > span { width: 56px; height: 56px; border-radius: 17px; }
+.is-few .vdesk a b { font-size: 20px; letter-spacing: -.02em; }
+.is-few .vdesk small { display: block; margin-top: 3px; font: 400 14px/1.35 var(--font-sans); letter-spacing: 0; color: var(--fg-2); }
+:lang(si).is-few .vdesk a b, :lang(si) .is-few .vdesk a b { font-size: 17px; }
+@media (prefers-reduced-motion: reduce) { .vmenu[open] .vdesk { animation: none; } }
+/* short phones: "View site" becomes an icon beside Sign out, so the pages get the room */
+@media (max-height: 800px) {
+  .vmenu--desk .vmenu__me { position: relative; }
+  .vdesk__site { position: absolute; top: 11px; right: 56px; width: 44px; height: 44px; margin: 0; padding: 0; gap: 0; font-size: 0; }
+  .vdesk__who { padding-right: 52px; }
 }

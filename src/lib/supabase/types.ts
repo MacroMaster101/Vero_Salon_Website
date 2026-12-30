@@ -30,7 +30,6 @@ export interface Database {
           bookable: boolean;
           sort_order: number;
           is_active: boolean;
-          is_featured: boolean;
         };
         Insert: {
           id?: string;
@@ -45,7 +44,6 @@ export interface Database {
           bookable?: boolean;
           sort_order?: number;
           is_active?: boolean;
-          is_featured?: boolean;
         };
         Update: Partial<Database['public']['Tables']['services']['Insert']>;
         Relationships: [];
@@ -87,6 +85,10 @@ export interface Database {
           is_active: boolean;
           /* migration 0022: may be missing until it is applied */
           location?: StylistLocation;
+          /* migration 0030: may be missing until it is applied */
+          about?: string;
+          about_si?: string;
+          tools?: string[];
         };
         Insert: {
           id?: string;
@@ -100,6 +102,9 @@ export interface Database {
           sort_order?: number;
           is_active?: boolean;
           location?: StylistLocation;
+          about?: string;
+          about_si?: string;
+          tools?: string[];
         };
         Update: Partial<Database['public']['Tables']['stylists']['Insert']>;
         Relationships: [];
@@ -112,8 +117,6 @@ export interface Database {
           customer_name: string;
           rating: number;
           comment: string;
-          likes_count: number;
-          reports_count: number;
           created_at: string;
         };
         Insert: {
@@ -123,8 +126,6 @@ export interface Database {
           customer_name: string;
           rating: number;
           comment?: string;
-          likes_count?: number;
-          reports_count?: number;
           created_at?: string;
         };
         Update: Partial<Database['public']['Tables']['stylist_reviews']['Insert']>;
@@ -141,6 +142,10 @@ export interface Database {
           ip_hash: string;
           created_at: string;
           approved_at: string | null;
+          user_id: string | null;
+          face: string;
+          photo_url: string;
+          verified: boolean;
         };
         Insert: {
           id?: string;
@@ -152,6 +157,10 @@ export interface Database {
           ip_hash?: string;
           created_at?: string;
           approved_at?: string | null;
+          user_id?: string | null;
+          face?: string;
+          photo_url?: string;
+          verified?: boolean;
         };
         Update: Partial<Database['public']['Tables']['salon_reviews']['Insert']>;
         Relationships: [];
@@ -291,6 +300,8 @@ export interface Database {
           email: string | null;
           phone: string | null;
           created_at: string;
+          /* migration 0031: may be missing until it is applied */
+          owner_access?: 'asked' | 'given' | null;
         };
         Insert: {
           id: string;
@@ -300,6 +311,7 @@ export interface Database {
           email?: string | null;
           phone?: string | null;
           created_at?: string;
+          owner_access?: 'asked' | 'given' | null;
         };
         Update: Partial<Database['public']['Tables']['profiles']['Insert']>;
         Relationships: [
@@ -321,6 +333,12 @@ export interface Database {
         Row: { key: string; value: Record<string, unknown>; updated_at: string };
         Insert: { key: string; value?: Record<string, unknown>; updated_at?: string };
         Update: Partial<Database['public']['Tables']['site_content']['Insert']>;
+        Relationships: [];
+      };
+      private_settings: {
+        Row: { key: string; value: Record<string, unknown>; updated_at: string };
+        Insert: { key: string; value?: Record<string, unknown>; updated_at?: string };
+        Update: Partial<Database['public']['Tables']['private_settings']['Insert']>;
         Relationships: [];
       };
       holidays: {
@@ -349,6 +367,8 @@ export interface Database {
       anonymize_user_bookings: { Args: { target: string }; Returns: undefined };
       purge_old_bookings: { Args: { older_than_months?: number }; Returns: number };
       toggle_review_like: { Args: { p_review_id: string; p_delta: number }; Returns: undefined };
+      my_devices: { Args: Record<never, never>; Returns: { id: string; user_agent: string | null; signed_in_at: string; last_used_at: string; is_current: boolean }[] };
+      sign_out_device: { Args: { device: string }; Returns: undefined };
       report_review: { Args: { p_review_id: string }; Returns: undefined };
     };
     Enums: Record<never, never>;

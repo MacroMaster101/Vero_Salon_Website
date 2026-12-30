@@ -99,11 +99,12 @@
 
 /* the badge and its two faces */
 .home .vbadge__card {
-  position: relative; width: 100%; margin-top: 2px;
+  position: relative; display: grid; width: 100%; margin-top: 2px; /* both sides share one cell: a long text makes the card taller */
   transform-style: preserve-3d; transition: transform .8s cubic-bezier(.2,.8,.2,1);
 }
 .home .vbadge__card.is-flipped { transform: rotateY(180deg); }
 .home .vbadge__front, .home .vbadge__back {
+  grid-area: 1 / 1;
   box-sizing: border-box; border-radius: 22px;
   background: var(--bg); border: 1px solid var(--line);
   box-shadow: 0 30px 50px -34px rgba(0,0,0,.55);
@@ -116,11 +117,12 @@
 }
 .home .vbadge__front {
   font: inherit; color: inherit; text-align: left; appearance: none; margin: 0;
-  position: relative; display: grid; gap: 2px; width: 100%; cursor: pointer; padding: 26px 12px 16px;
+  position: relative; display: grid; grid-template-rows: 1fr auto auto; gap: 2px; width: 100%; cursor: pointer; padding: 26px 12px 16px;
 }
 .home .vbadge__front:focus-visible, .home .vbadge__back button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.home .vbadge__photo { position: relative; display: block; aspect-ratio: 4 / 5; border-radius: 14px; overflow: hidden; margin-bottom: 10px; background: var(--bg-2); }
-.home .vbadge__photo .img-slot { position: absolute; inset: 0; width: 100%; height: 100%; }
+.home .vbadge__photo { position: relative; display: grid; border-radius: 14px; overflow: hidden; margin-bottom: 10px; background: var(--bg-2); }
+.home .vbadge__photo::before { content: ""; grid-area: 1 / 1; padding-top: 125%; } /* 4:5, taller when the other side is */
+.home .vbadge__photo .img-slot { grid-area: 1 / 1; width: 100%; height: 100%; }
 .home .vbadge__photo img { object-fit: cover; object-position: 50% 24%; transition: transform .7s cubic-bezier(.2,.8,.2,1); }
 .home .vbadge__front:hover .vbadge__photo img { transform: scale(1.05); }
 .home .vbadge__role { padding: 0 4px; font-size: 12px; font-weight: 600; color: var(--accent-text, var(--accent)); }
@@ -132,7 +134,7 @@
 .home .vbadge__front:hover .vbadge__turn { transform: rotate(180deg); color: var(--accent); }
 
 .home .vbadge__back {
-  position: absolute; inset: 0; transform: rotateY(180deg);
+  position: relative; min-width: 0; transform: rotateY(180deg);
   display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 30px 18px 18px;
 }
 .home .vbadge__close {
@@ -145,9 +147,10 @@
 .home .vbadge__rating { display: inline-flex; align-items: center; gap: 6px; margin: 2px 0 0; font-size: 13px; font-weight: 600; color: var(--fg); }
 .home .vbadge__rating svg { color: var(--accent); }
 .home .vbadge__rating span { font-weight: 400; color: var(--fg-2); }
-.home .vbadge__label { margin-top: 16px; font-size: 12px; color: var(--fg-2); }
-.home .vbadge__tags { display: grid; gap: 8px; margin: 4px 0 0; padding: 0; list-style: none; }
-.home .vbadge__tags li { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--fg); }
+.home .vbadges .vbadge__about { margin: 4px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--fg); }
+.home .vbadge__label { margin-top: 8px; font-size: 12px; color: var(--fg-2); }
+.home .vbadge__tags { display: flex; flex-wrap: wrap; gap: 5px 12px; margin: 0 0 10px; padding: 0; list-style: none; }
+.home .vbadge__tags li { display: flex; align-items: center; gap: 5px; font-size: 13.5px; color: var(--fg); }
 .home .vbadge__tags svg { color: var(--accent); }
 .home .vbadges .vbadge__walk { margin-top: auto; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; line-height: 1.4; text-align: left; }
 .home .vbadges .vbadge__book { margin-top: auto; width: 100%; justify-content: center; display: inline-flex; align-items: center; gap: 8px; }

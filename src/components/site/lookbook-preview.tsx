@@ -36,7 +36,7 @@ export function LookbookPreview({ items, locale }: { items: GalleryItem[]; local
           aria-label={`${t('View look', locale)}: ${t(item.title, locale)}`}
         >
           <span className="vlook__img"><ImgSlot src={item.image_url} alt={t(item.title, locale)} sizes="(max-width: 1023px) 50vw, 25vw" /></span>
-          {item.tag && <span className="vlook__tag">{item.video_url && <svg width="9" height="10" viewBox="0 0 9 10" aria-hidden="true"><path d="M0 0l9 5-9 5z" fill="currentColor" /></svg>}{t(item.tag, locale)}</span>}
+          {item.tag && <span className="vlook__tag">{item.video_url && <svg width=".5625rem" height=".625rem" viewBox="0 0 9 10" aria-hidden="true"><path d="M0 0l9 5-9 5z" fill="currentColor" /></svg>}{t(item.tag, locale)}</span>}
           <span className="vlook__cap">
             <b>{t(item.title, locale)}</b>
             {item.category && <small>{t(item.category, locale)}</small>}

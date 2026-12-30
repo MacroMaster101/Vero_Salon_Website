@@ -1,4 +1,5 @@
 'use server';
+import { saveProblem } from '@/lib/admin/save-problem';
 import { revalidatePath } from 'next/cache';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { requireRole } from '@/lib/supabase/auth';
@@ -21,7 +22,7 @@ export async function deleteReview(id: string): Promise<Result> {
     .from('stylist_reviews').select('stylist_id, rating').eq('id', id).single();
 
   const { error } = await admin.from('stylist_reviews').delete().eq('id', id);
-  if (error) return { error: error.message };
+  if (error) return { error: saveProblem(error) };
 
   if (review) {
     const { data: stylist } = await admin.from('stylists')
@@ -55,7 +56,7 @@ export async function approveSalonReview(id: string): Promise<Result> {
   await requireRole(['owner'], SALON_PATH);
   const { error } = await createAdminClient().from('salon_reviews')
     .update({ status: 'approved', approved_at: new Date().toISOString() }).eq('id', id);
-  if (error) return { error: error.message };
+  if (error) return { error: saveProblem(error) };
   refreshSalonReviews();
   return { ok: true };
 }
@@ -64,7 +65,7 @@ export async function approveSalonReview(id: string): Promise<Result> {
 export async function hideSalonReview(id: string): Promise<Result> {
   await requireRole(['owner'], SALON_PATH);
   const { error } = await createAdminClient().from('salon_reviews').update({ status: 'hidden' }).eq('id', id);
-  if (error) return { error: error.message };
+  if (error) return { error: saveProblem(error) };
   refreshSalonReviews();
   return { ok: true };
 }
@@ -73,7 +74,17 @@ export async function showSalonReview(id: string): Promise<Result> {
   await requireRole(['owner'], SALON_PATH);
   const { error } = await createAdminClient().from('salon_reviews')
     .update({ status: 'approved', approved_at: new Date().toISOString() }).eq('id', id).eq('status', 'hidden');
-  if (error) return { error: error.message };
+  if (error) return { error: saveProblem(error) };
+  refreshSalonReviews();
+  return { ok: true };
+}
+
+// "Verified visit": set by itself for a finished online booking. Walk-in and
+// Kaleliya guests have no booking, so the owner can set it for someone they know came.
+export async function setSalonReviewVerified(id: string, verified: boolean): Promise<Result> {
+  await requireRole(['owner'], SALON_PATH);
+  const { error } = await createAdminClient().from('salon_reviews').update({ verified: verified === true }).eq('id', id);
+  if (error) return { error: saveProblem(error) };
   refreshSalonReviews();
   return { ok: true };
 }
@@ -99,9 +110,9 @@ export async function blockSalonReviewer(id: string): Promise<BlockResult> {
   if ('error' in s) return { error: s.error ?? 'Could not block.' };
   const { error } = await s.admin.from('salon_review_blocks')
     .upsert({ ip_hash: s.review.ip_hash, name: s.review.name }, { onConflict: 'ip_hash' });
-  if (error) return { error: error.message };
+  if (error) return { error: saveProblem(error) };
   const { error: hideErr } = await s.admin.from('salon_reviews').update({ status: 'hidden' }).eq('ip_hash', s.review.ip_hash);
-  if (hideErr) return { error: hideErr.message };
+  if (hideErr) return { error: saveProblem(hideErr) };
   refreshSalonReviews();
   return { ok: true, ids: s.ids };
 }
@@ -112,7 +123,7 @@ export async function unblockSalonReviewer(id: string): Promise<BlockResult> {
   const s = await sameSender(id);
   if ('error' in s) return { error: s.error ?? 'Could not unblock.' };
   const { error } = await s.admin.from('salon_review_blocks').delete().eq('ip_hash', s.review.ip_hash);
-  if (error) return { error: error.message };
+  if (error) return { error: saveProblem(error) };
   refreshSalonReviews();
   return { ok: true, ids: s.ids };
 }
@@ -120,7 +131,7 @@ export async function unblockSalonReviewer(id: string): Promise<BlockResult> {
 export async function deleteSalonReview(id: string): Promise<Result> {
   await requireRole(['owner'], SALON_PATH);
   const { error } = await createAdminClient().from('salon_reviews').delete().eq('id', id);
-  if (error) return { error: error.message };
+  if (error) return { error: saveProblem(error) };
   refreshSalonReviews();
   return { ok: true };
 }

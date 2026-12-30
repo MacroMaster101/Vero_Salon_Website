@@ -5,6 +5,7 @@ import { requireRole } from '@/lib/supabase/auth';
 import { canStaffSetStatus, canStaffReschedule } from '@/lib/staff/action-rules';
 import { getAvailability } from '@/app/book/actions';
 import { toUtcInstant } from '@/lib/time';
+import { visitDayKey, visitTime } from '@/lib/visit-time';
 import { notifyBookingCancelled, notifyBookingRescheduled } from '@/lib/notify';
 import { buildBookingChange } from '@/lib/notify/change-payload';
 import type { AdminBookingStatus } from '@/lib/staff/view';
@@ -69,8 +70,9 @@ export async function staffRescheduleOptions(
   if (!decision.ok) return { error: 'That booking can’t be rescheduled.' };
 
   const serviceIds = booking.service_ids?.length ? booking.service_ids : [booking.service_id];
-  const { slots } = await getAvailability({ serviceIds, stylistId: booking.stylist_id, date });
-  return { ok: true, slots };
+  const { slots } = await getAvailability({ serviceIds, stylistId: booking.stylist_id, date, moving: bookingId });
+  // the time it has now is not a move
+  return { ok: true, slots: date === visitDayKey(booking.starts_at) ? slots.filter((s) => s !== visitTime(booking.starts_at)) : slots };
 }
 
 export async function staffRescheduleBooking(
@@ -101,7 +103,7 @@ export async function staffRescheduleBooking(
 
   // The new time must be a currently-open slot for the same stylist — reuses
   // all of getAvailability's guards. The DB EXCLUDE constraint is the race guard.
-  const { slots } = await getAvailability({ serviceIds, stylistId: booking.stylist_id, date });
+  const { slots } = await getAvailability({ serviceIds, stylistId: booking.stylist_id, date, moving: bookingId });
   if (!slots.includes(time)) return { error: 'That time isn’t available — pick another slot.' };
 
   const [h, mi] = time.split(':').map(Number);

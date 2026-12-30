@@ -25,9 +25,6 @@
 .home-scard { transition:transform .3s var(--ease-app),border-color .3s,box-shadow .3s; }
 .home-scard:hover { border-color:color-mix(in srgb,var(--accent) 40%,var(--line)); }
 .salon-notice { padding:18px 24px; background:var(--accent-tint); text-align:center; font-size:13px; }
-.salon-page-loading { padding-block:65px; min-height:65dvh; color:var(--fg-2); font-size:13px; }
-.salon-page-loading > div { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin-top:30px; }
-.salon-page-loading i { display:block; height:260px; border-radius:16px; background:var(--bg-2); }
 .salon-page-intro { padding-block:32px 55px; border-bottom:1px solid var(--line); }
 .salon-breadcrumb { display:flex; gap:12px; font-size:10px; color:var(--fg-muted); margin-bottom:45px; }
 .salon-breadcrumb a:hover { color:var(--accent-text); }

@@ -1,3 +1,5 @@
+import { t } from '@/lib/i18n/translations';
+import { getLocale } from '@/app/locale-action';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { requireRole } from '@/lib/supabase/auth';
@@ -13,18 +15,17 @@ type Row = {
   customer_name: string;
   rating: number;
   comment: string;
-  likes_count: number;
-  reports_count: number;
   created_at: string;
   stylists: { name: string } | null;
 };
 
 export default async function OwnerReviewsPage() {
+  const locale = await getLocale();
   await requireRole(['owner'], '/owner/reviews');
   const sb = await createClient();
   const { data } = await sb
     .from('stylist_reviews')
-    .select('id, customer_name, rating, comment, likes_count, reports_count, created_at, stylists(name)')
+    .select('id, customer_name, rating, comment, created_at, stylists(name)')
     .order('created_at', { ascending: false });
 
   const rows = ((data ?? []) as unknown as Row[]).map((r): AdminReview => ({
@@ -33,19 +34,16 @@ export default async function OwnerReviewsPage() {
     customer_name: r.customer_name,
     rating: r.rating,
     comment: r.comment,
-    likes_count: r.likes_count,
-    reports_count: r.reports_count,
     created_at: r.created_at,
   }));
-  // Reported reviews first, then newest.
   const salon = await getSalonReviewsForModeration();
-  rows.sort((a, b) => (b.reports_count - a.reports_count) || (b.created_at.localeCompare(a.created_at)));
+  rows.sort((a, b) => b.created_at.localeCompare(a.created_at));
 
   return (
     <div className="apage">
       <Link href="/owner" className="oback"><Icon name="arrowLeft" className="ic" /> Home</Link>
       <div className="ahead"><AdminTitle icon="star" eyebrow="Customers" title="Reviews" /></div>
-      <p className="lead apage__lead">Reported reviews show first. Deleting one updates the stylist&apos;s rating.</p>
+      <p className="lead apage__lead">{t('Deleting a review updates the stylist’s rating.', locale)}</p>
       {salon.error ? <LoadError what="salon reviews" error={salon.error} /> : <SalonReviewsList reviews={salon.rows} />}
       <ReviewsList reviews={rows} />
     </div>

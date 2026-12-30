@@ -87,7 +87,7 @@ body::before {
 }
 
 /* smooth theme transitions */
-body, .book__card, .book__main, .field input, .field textarea, .choice, .date-chip, .slot, .tag {
+body, .field input, .field textarea, .choice, .date-chip, .slot, .tag {
   transition:background-color .4s var(--ease), color .4s var(--ease), border-color .4s var(--ease);
 }
 
@@ -165,13 +165,7 @@ body, .book__card, .book__main, .field input, .field textarea, .choice, .date-ch
 .pm__x { position:absolute; top:12px; right:14px; background:none; border:0; font-size:26px; line-height:1;
   color:var(--fg-muted); cursor:pointer; padding:4px 8px; border-radius:8px; transition:color .15s, background .15s; }
 .pm__x:hover { color:var(--fg); background:var(--bg-2); }
-.pm__title { font-size:20px; font-weight:800; letter-spacing:-.02em; margin:0 0 18px; }
-.pm__avatar-row { display:flex; gap:16px; align-items:center; padding-bottom:18px; margin-bottom:18px;
-  border-bottom:1px solid var(--line); }
-.pm__avatar { width:74px; height:74px; border-radius:50%; object-fit:cover; flex:none; background:var(--bg-2);
-  box-shadow:0 4px 14px -6px color-mix(in srgb, var(--accent-dark) 50%, transparent); }
-.pm__avatar-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
-.pm__avatar-actions .btn { font-size:13px; padding:9px 16px; }
+.pm__title { font-size:20px; font-weight:800; letter-spacing:-.02em; margin:0 0 18px; padding-right:28px; }
 .pm__hint { flex:1 1 100%; font-size:11.5px; color:var(--fg-muted); margin:2px 0 0; line-height:1.4; }
 .pm__field { display:grid; gap:5px; margin-bottom:14px; }
 .pm__field span { font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--fg-muted); }
@@ -198,29 +192,15 @@ body, .book__card, .book__main, .field input, .field textarea, .choice, .date-ch
 .tag { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:var(--fg-2); background:var(--bg-2); border:1px solid var(--line); padding:5px 10px; border-radius:var(--radius-pill); }
 
 /* ── Booking ─────────────────────────────────────────────── */
-.book__card { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-lg); box-shadow:var(--shadow-card); overflow:hidden; display:grid; grid-template-columns:1.5fr 1fr; }
-.book__main { padding:clamp(26px,3.4vw,44px); }
-.book__aside { background:var(--bg-2); border-left:1px solid var(--line); color:var(--fg); padding:clamp(26px,3.4vw,44px); }
 .steps { display:flex; gap:8px; margin-bottom:30px; }
-.steps__item { flex:1; }
-.steps__bar { height:4px; border-radius:var(--radius-pill); background:var(--line); transition:background .3s; }
-.steps__item.active .steps__bar, .steps__item.done .steps__bar { background:var(--accent); }
-.steps__label { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--fg-2); margin-top:8px; }
-.steps__item.active .steps__label { color:var(--accent-text); }
 .step { display:none; animation:fade .35s var(--ease); }
 .step.active { display:block; }
 @keyframes fade { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
 .step__title { font-size:22px; font-weight:700; margin:0 0 4px; color:var(--fg); }
 .step__hint { font-size:14px; color:var(--fg-muted); margin:0 0 22px; }
-.choices { display:grid; gap:12px; }
-.choices--2 { grid-template-columns:1fr 1fr; }
 .choice { display:flex; align-items:center; gap:14px; text-align:left; background:var(--surface); border:1.5px solid var(--line); border-radius:var(--radius-md); padding:16px 18px; cursor:pointer; font-family:inherit; transition:border-color .18s, background .18s, transform .12s; }
 .choice:hover { border-color:var(--accent); }
 .choice.sel { border-color:var(--accent); background:var(--accent-tint); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
-.choice__txt { flex:1; min-width:0; }
-.choice__txt b { display:block; font-size:15.5px; font-weight:700; }
-.choice__txt small { font-size:12.5px; color:var(--fg-muted); }
-.choice__price { font-size:16px; font-weight:700; color:var(--accent-text); }
 /* Stylist choice: round avatar, rating badge, tag chips */
 .date-chip { flex:none; width:64px; text-align:center; padding:12px 0; border-radius:var(--radius-md); border:1.5px solid var(--line); background:var(--surface); cursor:pointer; font-family:inherit; transition:.15s; }
 .date-chip:hover { border-color:var(--accent); }
@@ -229,9 +209,6 @@ body, .book__card, .book__main, .field input, .field textarea, .choice, .date-ch
 .date-chip.sel .dow { color:var(--fg-muted); }
 .slots { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
 .slot { padding:12px 0; border-radius:var(--radius-md); border:1.5px solid var(--line); background:var(--surface); cursor:pointer; font-family:inherit; font-size:14px; font-weight:700; transition:.15s; }
-.slots__failed { grid-column:1 / -1; }
-.slots__failed .step__hint { margin:0 0 12px; }
-.slots__failed .slot { padding-inline:22px; color:inherit; }
 .slot:hover:not(.disabled) { border-color:var(--accent); }
 .slot.sel { background:var(--accent-dark); border-color:var(--accent-dark); color:var(--fg); }
 .slot.disabled { opacity:.35; cursor:not-allowed; text-decoration:line-through; }
@@ -250,30 +227,12 @@ body, .book__card, .book__main, .field input, .field textarea, .choice, .date-ch
 .phone__dial::after { content:''; width:1px; height:20px; margin-left:2px; background:color-mix(in srgb, var(--fg) 24%, transparent); }
 .phone .phone__input.phone__input { padding-left:94px; }
 .flag-lk { flex:none; border-radius:3px; }
-.fields-2 { display:grid; grid-template-columns:1fr 1fr; gap:0 16px; }
-.summary__eyebrow { color:var(--accent-text); }
-.summary__title { font-size:20px; font-weight:700; margin:6px 0 22px; color:var(--fg); }
-.summary__note { font-size:12.5px; color:var(--fg-muted); line-height:1.6; margin-top:24px; padding-top:20px; border-top:1px solid var(--line); }
-.sum-row { display:flex; justify-content:space-between; gap:16px; padding:14px 0; border-bottom:1px solid var(--line); }
-.sum-row .k { font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--fg-muted); font-weight:600; }
-.sum-row .v { font-size:14.5px; font-weight:700; text-align:right; color:var(--fg); }
-.sum-row .v.empty { color:var(--fg-muted); font-weight:400; font-style:italic; }
-.sum-total { display:flex; justify-content:space-between; align-items:baseline; margin-top:22px; }
-.sum-total .k { font-size:13px; text-transform:uppercase; letter-spacing:.1em; color:var(--fg-muted); font-weight:700; }
-.sum-total .v { font-size:32px; font-weight:700; color:var(--accent-text); }
 .confirm { text-align:center; padding:20px 0 8px; }
-.confirm__check { width:72px; height:72px; border-radius:50%; background:var(--accent-dark); color:var(--fg); display:grid; place-items:center; margin:0 auto 22px; box-shadow:0 0 0 8px color-mix(in srgb, var(--accent) 16%, transparent); }
 .confirm h3 { font-size:26px; font-weight:700; margin:0 0 8px; color:var(--fg); }
 .confirm p { font-size:15px; color:var(--fg-2); margin:0 auto 26px; max-width:42ch; line-height:1.6; }
 /* Clean "keep it safe" card: an inline icon + title on one row, full-width text
    and button below. No separate icon circle — the icon reads as part of the
    heading, which sidesteps the awkward circle-centring entirely. */
-.confirm__claim { text-align:left; background:var(--accent-tint); border:1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); border-radius:var(--radius-lg); padding:18px; margin:-4px auto 24px; max-width:42ch; display:flex; flex-direction:column; gap:12px; }
-.confirm__claim-title { display:flex; align-items:center; gap:9px; font-size:15px; font-weight:700; color:var(--fg); }
-.confirm__claim-ic { flex:none; color:var(--accent-text); }
-.confirm__claim-text { font-size:13px; color:var(--fg-2); line-height:1.55; }
-.confirm__claim .btn { width:100%; margin-top:4px; }
-.confirm__ticket { text-align:left; background:var(--bg-2); border:1px dashed var(--line); border-radius:var(--radius-lg); padding:22px; max-width:420px; margin:0 auto 26px; }
 .guest-recent { margin-top:28px; }
 
 /* ── Reveal ──────────────────────────────────────────────── */
@@ -340,8 +299,6 @@ body, .book__card, .book__main, .field input, .field textarea, .choice, .date-ch
   .stats { grid-template-columns:1fr 1fr; gap:30px 20px; }
   .menu { grid-template-columns:1fr; gap:36px; }
   .team { grid-template-columns:repeat(2,1fr); }
-  .book__card { grid-template-columns:1fr; }
-  .book__aside { order:-1; border-left:none; border-bottom:1px solid var(--line); }
 }
 
 @media (max-width:600px) {
@@ -368,15 +325,6 @@ body, .book__card, .book__main, .field input, .field textarea, .choice, .date-ch
 .pw__eye { position:absolute; right:8px; top:50%; transform:translateY(-50%); width:30px; height:30px;
   border:0; background:transparent; cursor:pointer; color:var(--fg-muted); display:grid; place-items:center; border-radius:8px; }
 .pw__eye:hover { color:var(--accent-dark); background:var(--bg-2); }
-.pw-done { text-align:center; padding:22px 12px 26px; margin-bottom:18px;
-  border:1px solid color-mix(in srgb, var(--success) 32%, var(--line));
-  border-radius:14px; background:color-mix(in srgb, var(--success) 8%, var(--surface));
-  animation:pw-done-in .3s var(--ease); }
-@keyframes pw-done-in { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
-.pw-done__badge { display:grid; place-items:center; width:46px; height:46px; margin:0 auto 12px;
-  border-radius:50%; background:var(--success); color:#fff; }
-.pw-done h4 { margin:0 0 6px; font-size:16px; color:var(--fg); }
-.pw-done p { margin:0 auto; max-width:280px; font-size:13px; line-height:1.5; color:var(--fg-muted); }
 .pwmeta { display:grid; grid-template-rows:0fr; opacity:0; transition:grid-template-rows .28s var(--ease), opacity .2s; }
 .pwmeta > div { overflow:hidden; }
 .pwmeta.show { grid-template-rows:1fr; opacity:1; }
@@ -416,7 +364,6 @@ body, .book__card, .book__main, .field input, .field textarea, .choice, .date-ch
 .side__back { display:inline-flex; align-items:center; gap:7px; font-size:12.5px; font-weight:700; color:var(--fg-muted); padding:6px 4px; margin-bottom:18px; }
 .side__back:hover { color:var(--accent-dark); }
 /* Mobile-only theme switch slot in the app bar; desktop keeps the footer toggle. */
-.side__theme { display:none; }
 /* Signed-in identity: a soft card so the person reads as a profile, not a stray
    row. Rendered as a link to the Account page on admin/owner. */
 .side__id { display:flex; align-items:center; gap:12px; min-width:0; margin-bottom:14px;
@@ -484,15 +431,10 @@ a.side__id:hover { border-color:var(--accent); }
 .bk-card__time b { display:block; font-size:16px; font-weight:700; color:var(--fg); }
 .bk-card__time span { font-size:10px; color:var(--fg-muted); }
 .bk-card__bar { width:3px; align-self:stretch; border-radius:var(--radius-pill); background:var(--accent); flex:none; }
-.bk-card__actions { display:flex; gap:8px; flex-basis:100%; margin-top:4px; padding-top:10px; border-top:1px solid var(--line); }
 .bk-card__del { flex:none; }
 .bk-card__del form { margin:0; }
 .bk-card__del .btn { font-size:12.5px; padding:6px 12px; }
-.bk-card__actions .btn { font-size:13px; padding:6px 12px; }
-.bk-resched { margin-top:10px; padding-top:12px; border-top:1px dashed var(--line); display:flex; flex-direction:column; gap:12px; }
-.bk-resched__dates { display:flex; flex-wrap:wrap; gap:8px; }
-.bk-resched__slots { display:flex; flex-wrap:wrap; gap:8px; }
-.bk-resched__actions { display:flex; gap:8px; justify-content:flex-end; }
+.pm__foot .btn--primary:disabled { background:color-mix(in srgb, var(--fg) 12%, transparent); color:var(--fg-muted); box-shadow:none; cursor:not-allowed; }
 .rate { flex-basis:100%; margin-top:10px; padding-top:12px; border-top:1px dashed var(--line); display:flex; flex-direction:column; gap:10px; }
 .rate__stars { display:flex; gap:4px; }
 .rate__star { font-size:26px; line-height:1; background:none; border:none; cursor:pointer; color:var(--line); padding:0; }
@@ -561,26 +503,16 @@ a.side__id:hover { border-color:var(--accent); }
 .ahead__title { font-size:32px; font-weight:800; letter-spacing:-.03em; color:var(--fg); margin:6px 0 0; }
 
 /* Dashboard stat tiles */
-.adash__tiles { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:18px 0 30px; }
-.atile { background:var(--surface); border:1px solid var(--line); border-left:4px solid var(--accent);
-  border-radius:var(--radius-md); padding:18px 18px 16px; box-shadow:0 6px 18px -10px rgba(120,75,20,.22);
-  transition:transform .15s var(--ease), box-shadow .2s var(--ease); }
-.atile:hover { transform:translateY(-3px); box-shadow:0 12px 26px -12px rgba(120,75,20,.30); }
-.atile__k { font-size:10.5px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--fg-muted); margin-bottom:10px; }
-.atile__n { font-family:var(--font-display); font-size:38px; font-weight:700; color:var(--fg); letter-spacing:-.02em; line-height:1; }
-.atile__n em { color:var(--accent-text); font-style:normal; }
-.atile__sub { font-size:11.5px; color:var(--fg-2); margin-top:6px; }
-@media (max-width:780px){ .adash__tiles { grid-template-columns:1fr 1fr; } }
 
 /* Hours editor row */
 .ahours-row { display:grid; grid-template-columns:84px 1fr 1fr auto; gap:8px; align-items:center; margin-bottom:10px; }
 /* the break pair sits on a second line, under open / close */
-.ahours-row__brk { grid-column:2; }
+.ahours-row__brk { grid-column:1; font-size:12.5px; color:var(--fg-muted); }
 @media (max-width:560px){
   .ahours-row { grid-template-columns:1fr 1fr; }
   .ahours-row > :first-child { grid-column:1 / -1; }
   .ahours-row .aswitch { grid-column:1 / -1; }
-  .ahours-row__brk { grid-column:1; }
+  .ahours-row__brk { grid-column:1 / -1; margin-bottom:-4px; }
   .atwo { grid-template-columns:1fr; }
 }
 
@@ -759,7 +691,7 @@ a.side__id:hover { border-color:var(--accent); }
 }
 
 /* ══ Floating WhatsApp button ═══════════════════════════════ */
-/* Sits under the bottom nav (70) and every modal, above page content.
+/* Sits under every modal, above page content.
    Layers, back to front: ripples (__pulse) → disc → gloss (::after) → icon.
    Only transform/opacity animate, so it stays crisp. */
 .wa-fab {
@@ -834,7 +766,7 @@ a.side__id:hover { border-color:var(--accent); }
   100% { transform:scale(1.9); opacity:0; }
 }
 @media (max-width:780px) {
-  /* thumb-sized, lined up with the bottom-nav dock's right edge and clear of it;
+  /* thumb-sized;
      a smaller, slower ripple so it doesn't crowd a narrow screen */
   .wa-fab { right:16px; width:52px; height:52px; bottom:calc(100px + env(safe-area-inset-bottom)); }
   .wa-fab svg { width:26px; height:26px; }
@@ -852,95 +784,18 @@ a.side__id:hover { border-color:var(--accent); }
   .wa-fab__pulse::before, .wa-fab__pulse::after { animation:none; }
 }
 
-/* ══ Mobile bottom nav ══════════════════════════════════════ */
-.bottom-nav { display:none; }
-
-@media (max-width:780px) {
-  /* Floating frosted-glass dock — matches the app's inset, fully-rounded tab bar
-     (was an edge-to-edge bottom bar). Kept at the site's 780px mobile breakpoint. */
-  .bottom-nav {
-    position:fixed; left:16px; right:16px; z-index:70;
-    bottom:calc(14px + env(safe-area-inset-bottom));
-    display:grid; grid-template-columns:1fr 1fr auto 1fr 1fr; align-items:end;
-    gap:4px; padding:8px 10px; border-radius:30px;
-    background:color-mix(in srgb, var(--surface) 72%, transparent);
-    backdrop-filter:blur(18px) saturate(140%); -webkit-backdrop-filter:blur(18px) saturate(140%);
-    border:1px solid color-mix(in srgb, var(--fg) 8%, transparent);
-    box-shadow:0 14px 34px -14px rgba(46,37,25,.45);
-  }
-
-  /* place the 5 children: Home, Services, [Book FAB centered], Stylists, More */
-  .bottom-nav > :nth-child(1) { order:1; }  /* Home */
-  .bottom-nav > :nth-child(2) { order:2; }  /* Services */
-  .bottom-nav > :nth-child(3) { order:4; }  /* Stylists */
-  .bottom-nav > :nth-child(4) { order:3; }  /* Book FAB -> center column */
-  .bottom-nav > :nth-child(5) { order:5; }  /* More */
-
-  .bottom-nav__tab {
-    display:flex; flex-direction:column; align-items:center; gap:4px;
-    background:none; border:0; cursor:pointer; padding:6px 0;
-    color:var(--fg-muted); font:inherit; text-decoration:none;
-  }
-  .bottom-nav__label { font-size:10.5px; font-weight:600; letter-spacing:.02em; }
-  .bottom-nav__tab.is-active { color:var(--accent-text); }
-  .bottom-nav__tab.is-active .bottom-nav__icon { color:var(--accent); }
-
-  /* app-style tap feedback */
-  .bottom-nav__tab { transition:transform .15s var(--ease-app), color .2s; }
-  .bottom-nav__tab:active { transform:scale(.9); }
-  .bottom-nav__tab:focus-visible { outline:none; }
-  .bottom-nav__tab:focus-visible .bottom-nav__icon { box-shadow:0 0 0 3px var(--accent-tint); border-radius:12px; }
-}
-@media (max-width:780px) and (prefers-reduced-motion:reduce) {
-  .bottom-nav__tab { transition:none; }
-}
-
-/* ══ Admin/staff bottom nav (mirrors public one, no FAB) ════
-   Shell collapses at 860px, so the bar appears there too. */
-.bottom-nav--admin { display:none; }
-
+/* ══ Admin, owner and staff desks on phones: an app bar with a menu (admin-menu.tsx) ══ */
 @media (max-width:860px) {
-  .bottom-nav--admin {
-    position:fixed; left:0; right:0; bottom:0; z-index:70;
-    display:grid; align-items:center;          /* columns set inline per item count */
-    gap:2px; padding:8px 4px calc(8px + env(safe-area-inset-bottom));
-    background:color-mix(in srgb, var(--bg) 92%, transparent);
-    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
-    border-top:1px solid var(--line);
-    box-shadow:0 -6px 24px rgba(46,37,25,.08);
-  }
-  /* no FAB reordering here — keep natural DOM order */
-  .bottom-nav--admin > * { order:0; min-width:0; }   /* min-width:0 lets tabs shrink */
-  /* the shared tab styles need to apply at this breakpoint too */
-  .bottom-nav--admin .bottom-nav__tab {
-    display:flex; flex-direction:column; align-items:center; gap:4px;
-    background:none; border:0; cursor:pointer; padding:7px 2px;
-    color:var(--fg-muted); font:inherit; text-decoration:none;
-    min-width:0; overflow:hidden;
-  }
-  .bottom-nav--admin .bottom-nav__label {
-    font-size:10px; font-weight:600; letter-spacing:0;
-    max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-  }
-  .bottom-nav--admin .bottom-nav__tab.is-active { color:var(--accent-text); }
-  .bottom-nav--admin .bottom-nav__tab.is-active .bottom-nav__icon { color:var(--accent); }
-
   /* replace the in-shell nav: hide sidebar links + sign-out on mobile
      (admin/staff only — the account page keeps its own tabs) */
   .shell--admin .side__nav,
   .shell--admin .side__foot { display:none; }
-  /* clear the fixed bar so content isn't hidden behind it */
-  .shell--admin .shell__main { padding-bottom:calc(74px + env(safe-area-inset-bottom)); }
   /* the desktop 280px centring block would push empty-state text under the
      fixed bar on short pages — let it sit naturally below the content instead */
   .shell--admin .aempty { min-height:0; flex:0 0 auto; padding-block:28px; }
-  /* the sheet must clear the bar too (the more-sheet panel sits above it) */
-  .more-sheet--admin .more-sheet__panel { padding-bottom:calc(82px + env(safe-area-inset-bottom)); }
-
   /* ── Mobile app bar ─────────────────────────────────────────
-     The stacked sidebar header collapses to one glass row that twins the
-     bottom bar: [← back] [brand + role] ·· [theme] [avatar]. Sticky, so
-     the chrome frames the page top and bottom like a native app. */
+     The stacked sidebar header collapses to one glass row, sticky:
+     [brand] ·· [menu]. */
   /* overflow:visible — the base shell clips (overflow:hidden) for its desktop
      card radius, which would silently disable the sticky header below */
   .shell--admin { overflow:visible; }
@@ -964,9 +819,6 @@ a.side__id:hover { border-color:var(--accent); }
   .shell--admin .side__back-txt { display:none; }
   .shell--admin .side__brand { flex:1; min-width:0; margin:0; padding:0; border:0; font-size:15px; }
   .shell--admin .side__brand .role-badge { flex:none; }
-  /* theme switch joins the bar (hidden on desktop, where the footer has one) */
-  .shell--admin .side__theme { display:block; flex:none; }
-  .shell--admin .side__theme .theme-toggle { width:38px; height:38px; background:var(--surface); }
   /* identity shrinks to just the ringed avatar */
   .shell--admin .side__id { margin:0; padding:0; border:0; background:none; box-shadow:none; flex:none; }
   .shell--admin .side__id .avatar { width:34px; height:34px; }
@@ -974,49 +826,11 @@ a.side__id:hover { border-color:var(--accent); }
   .shell--admin .side__id .side__name { display:none; }
 }
 
-/* ══ Mobile "More" bottom sheet ═════════════════════════════
-   Gated at 860px so the admin sheet works across the full range
-   (the public More button only exists ≤780px, so this is harmless
-   for the public site). */
-.more-sheet { display:none; }
-
-@media (max-width:860px) {
-  .more-sheet {
-    display:block; position:fixed; inset:0; z-index:75;
-    background:rgba(0,0,0,.42);
-    opacity:0; pointer-events:none; transition:opacity .25s var(--ease);
-  }
-  .more-sheet.open { opacity:1; pointer-events:auto; }
-  .more-sheet__panel {
-    position:absolute; left:0; right:0; bottom:0;
-    background:var(--surface); color:var(--fg);
-    border-radius:20px 20px 0 0;
-    padding:14px 22px calc(24px + env(safe-area-inset-bottom));
-    transform:translateY(100%); transition:transform .28s var(--ease);
-    box-shadow:0 -10px 40px rgba(46,37,25,.18);
-  }
-  .more-sheet.open .more-sheet__panel { transform:translateY(0); }
-  .more-sheet__grip {
-    width:42px; height:4px; border-radius:4px; background:var(--line);
-    margin:2px auto 14px;
-  }
-  .more-sheet__links { display:flex; flex-direction:column; }
-  .more-sheet__links a {
-    font-size:20px; font-weight:700; color:var(--fg);
-    padding:14px 0; border-bottom:1px solid var(--line);
-  }
-  .more-sheet__row {
-    display:flex; align-items:center; justify-content:space-between;
-    margin-top:18px; font-size:14px; font-weight:600; color:var(--fg-2);
-  }
-}
-
 /* ══ Mobile slim top bar ════════════════════════════════════ */
 @media (max-width:780px) {
   /* push auth right — the theme toggle that used to do this is now hidden.
      Covers logged-in (.nav-profile) and logged-out (Sign in = .nav__cta) */
   .nav-profile { margin-left:auto; }
-  /* theme toggle lives in the More sheet on mobile, not the header */
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -1047,15 +861,9 @@ a.side__id:hover { border-color:var(--accent); }
   /* ── Footer: stacked, friendly ── */
 
   /* ── Booking wizard: full-width, finger-friendly ── */
-  .book__card { grid-template-columns:1fr; }
-  .book__aside { order:-1; border-left:0; border-bottom:1px solid var(--line); }
-  .book__main, .book__aside { padding:22px 18px; }
   .steps { gap:6px; margin-bottom:24px; }
-  .steps__label { font-size:9.5px; letter-spacing:.04em; }
-  .choices--2 { grid-template-columns:1fr; }
   .slots { grid-template-columns:repeat(3,1fr); gap:8px; }
   .date-chip { width:58px; }
-  .fields-2 { grid-template-columns:1fr; gap:0; }
 }
 
 /* ── very small phones ── */
@@ -1509,131 +1317,6 @@ html, body { overflow-x:clip; }
 }
 
 
-/* ── Luxury Load Splash Loader ── */
-/* Explicit dark fill — guarantees opacity even if --bg fails to cascade here. */
-/* soft gold halo breathing behind the mark */
-/* the gold brand tile, matching the header mark + favicon */
-.home-loader-badge {
-  position: relative;
-  width: 88px; height: 88px;
-  display: grid; place-items: center;
-}
-.home-loader-mark {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 600;
-  font-size: 40px;
-  color: #fff;
-  width: 64px; height: 64px; border-radius: 18px;
-  display: grid; place-items: center;
-  background: var(--grad-gold);
-  box-shadow: 0 12px 30px -10px color-mix(in srgb, var(--accent-dark) 75%, transparent);
-  animation: loaderPulse 1.6s ease-in-out infinite;
-}
-.home-loader-ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 2px solid transparent;
-}
-.home-loader-ring--outer {
-  border-top-color: var(--accent);
-  border-right-color: color-mix(in srgb, var(--accent) 40%, transparent);
-  animation: spinRing 1.1s linear infinite;
-}
-.home-loader-ring--inner {
-  inset: 10px;
-  border-bottom-color: var(--accent-dark);
-  border-left-color: color-mix(in srgb, var(--accent-dark) 40%, transparent);
-  animation: spinRing 1.5s linear infinite reverse;
-}
-.home-loader-sub {
-  font-family: var(--font-sans);
-  font-weight: 700;
-  font-size: 10.5px;
-  text-transform: uppercase;
-  letter-spacing: 0.28em;
-  color: var(--accent-text);
-  margin-top: 8px;
-}
-/* slim indeterminate progress bar */
-@keyframes pageLoaderFadeOut {
-  to { opacity: 0; visibility: hidden; }
-}
-@keyframes loaderRise {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@keyframes loaderPulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.06); box-shadow: 0 16px 36px -10px color-mix(in srgb, var(--accent-dark) 85%, transparent); }
-}
-@keyframes loaderGlow {
-  0%, 100% { opacity: 0.55; transform: scale(0.95); }
-  50% { opacity: 1; transform: scale(1.05); }
-}
-@keyframes loaderBar {
-  0% { left: -40%; }
-  100% { left: 100%; }
-}
-@keyframes spinRing {
-  to { transform: rotate(360deg); }
-}
-/* respect reduced-motion: keep it calm */
-@media (prefers-reduced-motion: reduce) {
-  .home-loader-mark, .home-loader-ring { animation: none; }
-}
-
-/* route-level loading.tsx — full-viewport branded spinner during navigation */
-.home-route-loader {
-  position: fixed;
-  inset: 0;
-  z-index: 1500;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 22px;
-  background: var(--bg);
-}
-.home-route-loader .home-loader-sub { margin-top: 0; }
-
-/* ── Booking popup ───────────────────────────────────────── */
-/* z-index above the route loader (1500) — see .pm__overlay note. */
-.home-modal { position:fixed; inset:0; z-index:1600; display:grid; place-items:center; padding:24px;
-  grid-template-rows:minmax(0, 1fr); }
-.home-modal__backdrop { position:absolute; inset:0; background:rgba(20,14,8,.55); backdrop-filter:blur(3px); }
-.home-modal__panel { position:relative; width:100%; max-width:820px; height:88vh; max-height:88vh; display:flex; flex-direction:column;
-  background:var(--bg); color:var(--fg); border:1px solid var(--line); border-radius:var(--radius-lg);
-  box-shadow:var(--shadow-card); overflow:hidden; outline:none; }
-.home-modal__head { display:flex; align-items:center; justify-content:space-between; gap:16px;
-  padding:18px 22px; border-bottom:1px solid var(--line); }
-.home-modal__head-left { display:flex; align-items:center; gap:12px; min-width:0; }
-.home-modal__title { margin:0; font-size:18px; font-weight:700; color:var(--fg); }
-.home-modal__back { width:34px; height:34px; flex:none; display:grid; place-items:center;
-  border-radius:var(--radius-pill); border:1px solid var(--line); background:transparent;
-  color:var(--accent-text); cursor:pointer; transition:border-color .16s, background .16s, color .16s; }
-.home-modal__back:hover { border-color:var(--accent); background:var(--surface); color:var(--accent-dark); }
-.home-modal__close { width:36px; height:36px; border-radius:var(--radius-pill); border:1px solid var(--line);
-  background:transparent; color:var(--fg); font-size:20px; line-height:1; cursor:pointer; flex:none; }
-.home-modal__close:hover { border-color:var(--accent); color:var(--accent-dark); }
-.home-modal__body { padding:20px 22px; overflow-y:auto; flex:1; min-height:0; display:flex; flex-direction:column; }
-/* Confirmation: the content is a slim column, so on desktop shrink the whole
-   panel to a compact success card (narrower + auto height) instead of a tall
-   empty box. Mobile keeps its full-screen layout (see the ≤768px block). */
-@media (min-width:769px) {
-  .home-modal__panel:has(.home-modal__body--done) { max-width:560px; height:auto; max-height:90vh; }
-}
-.home-modal__body--done { padding:6px 26px 28px; }
-/* Full-screen, single-column modal for phones AND small tablets. Below 768px
-   the desktop 2-column card (with the side aside) gets too cramped and overflows
-   its frame, so we give everything up to a small tablet the clean full-bleed
-   layout instead. */
-@media (max-width:768px) {
-  .home-modal { padding:0; place-items:stretch; }
-  .home-modal__panel { max-width:none; max-height:none; height:100dvh; border:0; border-radius:0; }
-}
-
 /* ── FAQ accordion ───────────────────────────────────────── */
 
 /* ── Mobile carousels (multi-item rows) ────────────────────
@@ -1662,343 +1345,6 @@ html, body { overflow-x:clip; }
      chips' big desktop gap in and let the cue own the space */
 }
 
-/* ── Booking wizard inside the popup ─────────────────────── */
-.home-modal .book__card { display:grid; grid-template-columns:1.6fr 1fr; gap:0; border:0; box-shadow:none; background:transparent; overflow:visible; align-items:start; }
-/* Confirmation screen: no aside, so collapse to one centred column. */
-.home-modal .book__card--done { display:block; }
-.home-modal .book__card--done .book__main { max-width:520px; margin:0 auto; padding:4px; }
-.home-modal .book__main { padding:4px 22px 4px 4px; }
-.home-modal .book__aside { background:var(--bg-2); border:1px solid var(--line); border-left:0; border-radius:var(--radius-lg); padding:22px; }
-.home-modal .step__title { font-size:21px; font-weight:800; color:var(--fg); margin:0 0 4px; }
-.home-modal .step__hint { font-size:13px; color:var(--fg-muted); margin:0 0 16px; }
-.home-modal .choices { display:grid; gap:10px; }
-.home-modal .choices--2 { grid-template-columns:1fr 1fr; }
-/* photo-led service/stylist card — stable 3-part row, no word-wrap cram */
-.home-modal .choice { display:flex; align-items:center; gap:14px; width:100%; text-align:left;
-  background:var(--surface); border:1.5px solid var(--line); border-radius:var(--radius-md);
-  padding:10px 14px 10px 10px; cursor:pointer; font-family:inherit;
-  transition:border-color .18s, background .18s; }
-.home-modal .choice:hover { border-color:var(--accent); }
-.home-modal .choice.sel { border-color:var(--accent); background:var(--accent-tint);
-  box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); }
-.home-modal .choice__photo { width:64px; height:64px; flex:none; border-radius:12px; object-fit:cover; background:var(--bg-2); }
-.home-modal .choice__txt { flex:1; min-width:0; }
-.home-modal .choice__txt b { display:block; font-size:15px; font-weight:700; color:var(--fg);
-  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.home-modal .choice__txt small { display:block; font-size:12px; color:var(--fg-muted); margin-top:2px;
-  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.home-modal .choice__price { flex:none; margin-left:auto; font-size:15px; font-weight:800; color:var(--accent-text); white-space:nowrap; }
-
-/* ── stylist cards (clean & minimal) ───────────────────────
-   Big round avatar, name + role, a rating only when it's real (no "New"
-   clutter). Whole card is the tap target, with a checkmark badge + accent ring
-   on select. "Any stylist" leads the grid as a first-class option. */
-.home-modal .stylist-card { position:relative; align-items:center; gap:13px; padding:14px 16px 14px 14px; }
-.home-modal .stylist-card__av { width:52px; height:52px; flex:none; border-radius:50%;
-  object-fit:cover; background:var(--bg-2); }
-.home-modal .stylist-card .choice__txt b { font-size:15.5px; }
-.home-modal .stylist-card .choice__txt small { margin-top:2px; color:var(--fg-muted); }
-.home-modal .stylist-card:hover { border-color:var(--accent); }
-.home-modal .stylist-card.sel { border-color:var(--accent); background:var(--accent-tint);
-  box-shadow:0 0 0 2px var(--accent), 0 0 0 5px color-mix(in srgb, var(--accent) 15%, transparent); }
-/* checkmark badge, top-right, fills in when selected */
-.home-modal .stylist-card__check { position:absolute; top:12px; right:12px; width:22px; height:22px;
-  border-radius:50%; display:grid; place-items:center; background:var(--surface);
-  border:1.5px solid var(--line); color:transparent; transition:background .16s, border-color .16s, color .16s; }
-.home-modal .stylist-card.sel .stylist-card__check { background:var(--accent); border-color:var(--accent); color:#fff; }
-.home-modal .stylist-card__check svg { display:none; }
-.home-modal .stylist-card.sel .stylist-card__check svg { display:block; }
-/* "Any stylist" avatar circle uses an icon instead of a photo */
-.home-modal .stylist-card__av--any { display:grid; place-items:center; font-size:22px;
-  color:var(--accent-text); background:color-mix(in srgb, var(--accent) 12%, var(--bg-2)); }
-.home-modal .stylist-card--any.sel .stylist-card__av--any { background:var(--accent-dark); color:#fff; }
-
-/* ── rich (detailed) stylist card ──────────────────────────
-   Avatar + name/role/rating on top, a specialty-tag row across the bottom with
-   a hairline divider. Every card is the SAME height: the grid stretches cells,
-   each card fills its cell, and the tag row is pinned to the bottom so the
-   dividers and card edges line up across the whole grid. */
-.home-modal .stylist-grid { align-items:stretch; }
-.home-modal .stylist-card--rich { height:100%; flex-direction:column; align-items:stretch; gap:0; padding:0; overflow:hidden; }
-.home-modal .stylist-card__top { flex:1; min-height:84px; display:flex; align-items:center; gap:13px; padding:15px 16px 13px; }
-.home-modal .stylist-card--rich .stylist-card__av { width:56px; height:56px; flex:none; }
-.home-modal .stylist-card__head { min-width:0; display:flex; flex-direction:column; }
-.home-modal .stylist-card__head b { font-size:15.5px; font-weight:700; color:var(--fg);
-  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.home-modal .stylist-card__head small { font-size:12.5px; color:var(--fg-muted); margin-top:1px; }
-.home-modal .stylist-card__rating { display:flex; align-items:center; gap:6px; margin-top:5px; font-size:12px;
-  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.home-modal .stylist-card__stars { font-weight:700; color:var(--accent-text); }
-.home-modal .stylist-card__reviews { color:var(--fg-muted); font-size:11.5px; }
-.home-modal .stylist-card__rating.is-new { color:var(--fg-muted); font-weight:600; font-size:11.5px; }
-/* specialty tags row — pinned to the bottom so every card lines up */
-.home-modal .stylist-card__tags { margin-top:auto; display:flex; flex-wrap:wrap; gap:6px;
-  padding:11px 16px; border-top:1px solid var(--line); background:color-mix(in srgb, var(--bg-2) 55%, transparent); }
-/* the "Any stylist" bottom row reads as a highlight, not a specialty */
-.home-modal .stylist-card__tags--any .stylist-card__tag { color:var(--accent-text);
-  background:color-mix(in srgb, var(--accent) 10%, var(--surface)); border-color:color-mix(in srgb, var(--accent) 30%, var(--line)); }
-.home-modal .stylist-card__tag { font-size:11px; font-weight:600; color:var(--fg-2);
-  background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:2px 10px; }
-.home-modal .stylist-card--rich.sel .stylist-card__tags { background:color-mix(in srgb, var(--accent) 8%, transparent);
-  border-top-color:color-mix(in srgb, var(--accent) 30%, var(--line)); }
-.home-modal .stylist-card--rich.sel .stylist-card__tag { border-color:color-mix(in srgb, var(--accent) 35%, var(--line)); }
-/* keep the check badge clear of the tag row */
-.home-modal .stylist-card--rich .stylist-card__check { top:14px; right:14px; }
-
-/* ── month calendar (Date step) ────────────────────────────
-   A proper month grid with prev/next paging. Past + out-of-horizon + holiday
-   days are disabled; holidays carry a dot and are not bookable. */
-.home-modal .cal { max-width:420px; }
-.home-modal .cal__head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
-.home-modal .cal__title { font-size:15.5px; font-weight:800; color:var(--fg); }
-.home-modal .cal__nav { width:36px; height:36px; flex:none; display:grid; place-items:center;
-  border-radius:var(--radius-pill); border:1px solid var(--line); background:var(--surface);
-  color:var(--fg); cursor:pointer; transition:border-color .16s, color .16s, background .16s; }
-.home-modal .cal__nav:hover:not(:disabled) { border-color:var(--accent); color:var(--accent-dark); }
-.home-modal .cal__nav:disabled { opacity:.35; cursor:not-allowed; }
-.home-modal .cal__grid { display:grid; grid-template-columns:repeat(7, 1fr); gap:6px; }
-.home-modal .cal__grid--dow { margin-bottom:4px; }
-.home-modal .cal__dow { text-align:center; font-size:10.5px; font-weight:700; letter-spacing:.04em;
-  text-transform:uppercase; color:var(--fg-muted); padding:2px 0; }
-.home-modal .cal__cell--empty { aspect-ratio:1; }
-.home-modal .cal__day { position:relative; aspect-ratio:1; display:flex; align-items:center; justify-content:center;
-  border-radius:var(--radius-md); border:1.5px solid transparent; background:var(--surface);
-  font-family:inherit; font-size:14.5px; font-weight:600; color:var(--fg); cursor:pointer;
-  transition:border-color .14s, background .14s, color .14s; }
-.home-modal .cal__day:hover:not(:disabled) { border-color:var(--accent); }
-.home-modal .cal__day.today { border-color:color-mix(in srgb, var(--accent) 45%, var(--line)); }
-.home-modal .cal__day.sel { background:var(--accent); border-color:var(--accent); color:#fff; }
-.home-modal .cal__day:disabled { cursor:not-allowed; color:var(--fg-muted); opacity:.45; background:transparent; }
-.home-modal .cal__day.holiday { color:var(--error); opacity:.6; background:color-mix(in srgb, var(--error) 7%, transparent); }
-.home-modal .cal__day.holiday:disabled { opacity:.6; }
-.home-modal .cal__dot { position:absolute; bottom:5px; left:50%; transform:translateX(-50%);
-  width:4px; height:4px; border-radius:50%; background:var(--error); }
-.home-modal .cal__legend { display:flex; align-items:center; gap:7px; margin:14px 0 0; font-size:12px; color:var(--fg-muted); }
-.home-modal .cal__legend-dot { width:8px; height:8px; border-radius:50%; background:var(--error); flex:none; }
-
-/* ── multi-select service grid ─────────────────────────────
-   Responsive auto-fit: 1 col on narrow, 2–3 as width allows. Cards stack the
-   photo on top so text isn't cramped in a narrow column, and carry a checkmark
-   badge that fills in when the service is part of the combined booking. */
-.home-modal .choices--grid { grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:12px; }
-.home-modal .choice--card { position:relative; flex-direction:column; align-items:stretch;
-  gap:10px; padding:12px 12px 14px; }
-.home-modal .choice--card .choice__photo { width:100%; height:120px; border-radius:12px; }
-.home-modal .choice--card .choice__txt { flex:0 1 auto; }
-.home-modal .choice--card .choice__txt small { white-space:normal; }
-.home-modal .choice--card .choice__price { margin-left:0; font-size:16px; }
-/* selection checkmark badge (top-right) */
-.home-modal .choice__check { position:absolute; top:10px; right:10px; width:22px; height:22px;
-  border-radius:50%; display:grid; place-items:center; background:var(--surface);
-  border:1.5px solid var(--line); color:transparent; transition:background .16s, border-color .16s, color .16s; }
-.home-modal .choice--card.sel .choice__check { background:var(--accent); border-color:var(--accent); color:#fff; }
-.home-modal .choice--card.sel .choice__check svg { display:block; }
-.home-modal .choice--card .choice__check svg { display:none; }
-
-/* ── fixed panel footer: total + Continue always reachable ──
-   The footer is a sibling of the scrolling body (a direct child of the flex
-   panel), so it's genuinely pinned to the bottom of the popup window — it never
-   scrolls with the service list, on desktop or mobile. */
-/* Centred action block: the running total on a small line, Continue centred
-   below it. Back now lives in the modal header (see .home-modal__back), so the
-   footer holds just these two — clean and balanced on every screen. */
-.home-modal .book__foot { flex:none; display:flex; flex-direction:column; align-items:center; gap:8px;
-  padding:14px 22px; border-top:1px solid var(--line); background:var(--bg); }
-.home-modal .book__nav-total { display:flex; align-items:baseline; gap:10px; white-space:nowrap; }
-/* validation hint wraps (it's a full sentence, not a total) */
-.home-modal .book__nav-msg { color:var(--error); font-size:12.5px; line-height:1.35; text-align:center; }
-.home-modal .book__nav-count { font-size:12.5px; color:var(--fg-muted); font-weight:600; }
-.home-modal .book__nav-total b { font-size:18px; font-weight:800; color:var(--accent-text); }
-.home-modal .book__foot #nextBtn { min-width:200px; }
-/* Continue when the step is incomplete: looks disabled but stays clickable so a
-   tap can explain what's still needed. */
-.home-modal .book__foot #nextBtn.is-blocked { opacity:.5; }
-.home-modal .book__foot #nextBtn.is-blocked:hover { transform:none; }
-
-/* one-shot shake to draw the eye to the incomplete step content */
-.home-modal .book__main.shake { animation:book-shake .42s var(--ease); }
-@keyframes book-shake {
-  0%, 100% { transform:translateX(0); }
-  20% { transform:translateX(-7px); }
-  40% { transform:translateX(6px); }
-  60% { transform:translateX(-4px); }
-  80% { transform:translateX(2px); }
-}
-@media (prefers-reduced-motion: reduce) { .home-modal .book__main.shake { animation:none; } }
-
-/* ── sticky appointment summary on desktop ────────────────
-   Keep "Your appointment" in view while the service grid scrolls. */
-.home-modal .book__aside { position:sticky; top:0; align-self:start; }
-
-/* ── removable selected-service chips ─────────────────────── */
-.sum-chips { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 4px; }
-.sum-chip { display:inline-flex; align-items:center; gap:6px; max-width:100%;
-  font-size:12px; font-weight:600; color:var(--fg); background:var(--accent-tint);
-  border:1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
-  border-radius:999px; padding:4px 6px 4px 10px; }
-.sum-chip__name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.sum-chip__x { flex:none; width:18px; height:18px; display:grid; place-items:center;
-  border:0; border-radius:50%; background:color-mix(in srgb, var(--accent) 22%, transparent);
-  color:var(--accent-text); font-size:15px; line-height:1; cursor:pointer; padding:0; }
-.sum-chip__x:hover { background:var(--accent); color:#fff; }
-
-/* mobile sticky summary bar (hidden on desktop) */
-.home-modal .book__bar { display:none; }
-@media (max-width:768px) {
-  .home-modal .book__card { grid-template-columns:1fr; }
-  .home-modal .book__aside { display:none; }            /* full summary hidden on mobile */
-  .home-modal .book__main { padding:0; }
-  .home-modal .choices--2 { grid-template-columns:1fr; }
-  /* Summary stays PINNED at the top while the list scrolls. It stays short
-     because the chips sit in a single horizontal side-scroller (below) instead
-     of wrapping into a tall stack — so it never covers much of the list. */
-  .home-modal .book__card, .home-modal .book__main, .home-modal .book__bar { min-width:0; }
-  /* Polished stacked summary: an eyebrow + label on the left, big total on the
-     right, then the chips as a swipeable row. Reads like a compact appointment
-     card, matching the tone of the desktop aside. */
-  .home-modal .book__bar { position:sticky; top:0; z-index:3; display:flex; flex-direction:column;
-    gap:10px; padding:13px 15px; margin:0 0 14px; max-width:100%;
-    background:linear-gradient(180deg, color-mix(in srgb, var(--accent) 6%, var(--bg-2)), var(--bg-2));
-    border:1px solid color-mix(in srgb, var(--accent) 22%, var(--line)); border-radius:var(--radius-lg);
-    box-shadow:var(--shadow-sm); transition:transform .28s var(--ease), opacity .2s, gap .2s; }
-  /* auto-hide: slide up out of view when scrolling down into the content */
-  .home-modal .book__bar--hidden { transform:translateY(-115%); opacity:0; pointer-events:none; }
-  /* manual collapse: hide the detail rows, leaving just the total line */
-  .home-modal .book__bar--collapsed { gap:0; }
-  .home-modal .book__bar-body { display:flex; flex-direction:column; gap:10px; overflow:hidden;
-    max-height:200px; opacity:1; transition:max-height .28s var(--ease), opacity .18s, margin .2s; }
-  .home-modal .book__bar--collapsed .book__bar-body { max-height:0; opacity:0; }
-  /* chevron toggle */
-  .home-modal .book__bar-toggle { flex:none; width:28px; height:28px; display:grid; place-items:center;
-    border:0; border-radius:50%; background:transparent; color:var(--accent-text); cursor:pointer;
-    transition:transform .2s var(--ease), background .16s; }
-  .home-modal .book__bar-toggle:hover { background:color-mix(in srgb, var(--accent) 12%, transparent); }
-  .home-modal .book__bar--collapsed .book__bar-toggle { transform:rotate(-90deg); }
-  .home-modal .book__bar-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
-  .home-modal .book__bar-label { min-width:0; flex:1; display:flex; flex-direction:column; gap:2px; }
-  .home-modal .book__bar-label .eyebrow-sm { font-size:9.5px; font-weight:700; letter-spacing:.1em;
-    text-transform:uppercase; color:var(--accent-text); }
-  .home-modal .book__bar-label .count { font-size:13.5px; font-weight:700; color:var(--fg);
-    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .home-modal .book__bar-total { flex:none; font-size:21px; font-weight:800; color:var(--accent-text); white-space:nowrap; }
-  /* stylist + when rows — mirror the desktop aside, shown once chosen */
-  .home-modal .book__bar-meta { display:flex; flex-direction:column; gap:6px;
-    padding-top:9px; border-top:1px solid color-mix(in srgb, var(--accent) 16%, var(--line)); }
-  .home-modal .book__bar-metaitem { display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
-  .home-modal .book__bar-metaitem .k { font-size:10.5px; font-weight:700; letter-spacing:.06em;
-    text-transform:uppercase; color:var(--fg-muted); }
-  .home-modal .book__bar-metaitem .v { min-width:0; font-size:13px; font-weight:600; color:var(--fg);
-    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:right; }
-  .home-modal .book__bar-metaitem .v.empty { font-weight:400; font-style:italic; color:var(--fg-muted); }
-  /* chips in ONE horizontal row that scrolls sideways (swipe to see them all),
-     so the summary height stays fixed no matter how many services are picked */
-  .home-modal .book__bar .sum-chips { flex-wrap:nowrap; overflow-x:auto; margin:0;
-    width:100%; max-width:100%; padding-bottom:2px; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
-  .home-modal .book__bar .sum-chips::-webkit-scrollbar { display:none; }
-  .home-modal .book__bar .sum-chip { flex:none; max-width:none; font-size:11.5px; padding:4px 6px 4px 11px; }
-  .home-modal .book__bar .sum-chip__name { overflow:visible; text-overflow:clip; }
-  /* tighter step tabs so "DATE & TIME" fits on narrow phones */
-  .home-modal .steps { gap:5px; margin-bottom:20px; }
-  .home-modal .steps__label { font-size:9px; letter-spacing:.02em; }
-
-  /* mobile: total centred on top, wide full-width Continue below (thumb-friendly) */
-  .home-modal .book__foot { padding:12px 16px calc(12px + env(safe-area-inset-bottom)); }
-  .home-modal .book__foot #nextBtn { width:100%; min-width:0; padding:14px 18px; font-size:15px; }
-}
-
-
-/* ── legal pages (privacy / terms) — editorial two-column spread ──────── */
-.legal { background: var(--bg); min-height: 100vh; }
-.legal-wrap { width: min(1100px, 92vw); margin: 0 auto; }
-
-/* top bar */
-
-/* banner */
-.legal-banner {
-  background: linear-gradient(168deg, var(--accent-tint) 0%, var(--bg-2) 70%, var(--bg) 100%);
-  border-bottom: 1px solid var(--line);
-  padding: clamp(40px, 7vw, 84px) 0 clamp(36px, 6vw, 72px);
-}
-.legal-kicker {
-  display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .18em;
-  text-transform: uppercase; color: var(--accent-text);
-  padding-bottom: 10px; position: relative;
-}
-.legal-kicker::after {
-  content: ""; position: absolute; left: 0; bottom: 0; width: 34px; height: 2px;
-  background: var(--grad-gold); border-radius: 2px;
-}
-.legal-title {
-  font-family: var(--font-display); font-weight: 600; color: var(--fg);
-  font-size: var(--text-h1); line-height: 1.04; letter-spacing: -.02em; margin: 14px 0 0;
-}
-.legal-lead { color: var(--fg-2); font-size: clamp(16px, 1.8vw, 19px); line-height: 1.6; max-width: 46ch; margin: 16px 0 0; }
-.legal-stamp { color: var(--fg-muted); font-size: 13px; margin: 22px 0 0; }
-
-/* body grid: sticky rail + prose */
-.legal-grid {
-  display: grid; grid-template-columns: 248px 1fr; gap: clamp(32px, 5vw, 72px);
-  padding: clamp(40px, 6vw, 72px) 0 clamp(56px, 7vw, 96px);
-  align-items: start;
-}
-
-/* sticky left rail */
-.legal-rail { position: sticky; top: 28px; display: flex; flex-direction: column; gap: 20px; }
-.legal-index__label,
-.legal-help__h {
-  font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
-  color: var(--fg-muted); margin: 0 0 12px;
-}
-.legal-index ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.legal-index li { border-top: 1px solid var(--line); }
-.legal-index li:last-child { border-bottom: 1px solid var(--line); }
-.legal-index a {
-  display: flex; align-items: baseline; gap: 10px;
-  padding: 11px 4px; font-size: 14px; color: var(--fg-2); line-height: 1.35;
-  transition: color .18s var(--ease), padding-left .18s var(--ease);
-}
-.legal-index a:hover { color: var(--accent-text); padding-left: 10px; }
-.legal-index__n { font-size: 11px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
-
-.legal-help {
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md);
-  padding: 20px; box-shadow: var(--shadow-sm);
-}
-.legal-help__p { color: var(--fg-2); font-size: 13px; line-height: 1.55; margin: 0 0 14px; }
-.legal-help__call { display: block; font-size: 20px; font-weight: 800; color: var(--accent-text); letter-spacing: -.01em; }
-.legal-help__sub { display: block; font-size: 12px; color: var(--fg-muted); margin-top: 4px; }
-
-/* prose column */
-.legal-section { scroll-margin-top: 24px; }
-.legal-section + .legal-section { margin-top: clamp(32px, 4vw, 48px); padding-top: clamp(32px, 4vw, 48px); border-top: 1px solid var(--line); }
-.legal-h {
-  font-family: var(--font-display); font-weight: 600; color: var(--fg);
-  font-size: var(--text-h2); line-height: 1.15; letter-spacing: -.01em; margin: 0 0 16px;
-}
-.legal-prose { color: var(--fg-2); line-height: 1.75; font-size: 16px; max-width: 64ch; }
-.legal-prose p { margin: 0 0 16px; }
-.legal-prose p:last-child { margin-bottom: 0; }
-.legal-prose ul { margin: 0 0 16px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
-.legal-prose li { position: relative; padding-left: 24px; }
-.legal-prose li::before {
-  content: ""; position: absolute; left: 2px; top: 11px; width: 7px; height: 7px;
-  border-radius: 50%; background: var(--accent); opacity: .85;
-}
-.legal-prose a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
-.legal-prose strong { color: var(--fg); font-weight: 600; }
-
-/* footer */
-
-/* responsive: stack the rail above the prose on small screens */
-@media (max-width: 860px) {
-  .legal-grid { grid-template-columns: 1fr; gap: 28px; }
-  .legal-rail { position: static; }
-  .legal-help { display: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .legal-index a { transition: none; }
-}
-
 /* ── owner dashboard pieces (rendered inside the shared admin frame) ── */
 /* Back-to-home link on subpages: mobile only (desktop has the sidebar) */
 .oback { display: inline-flex; align-items: center; gap: 6px; color: var(--fg-2); font-size: 13.5px; font-weight: 600; margin: 0 0 4px; padding: 6px 10px 6px 6px; border-radius: 999px; text-decoration: none; }
@@ -2006,14 +1352,7 @@ html, body { overflow-x:clip; }
 @media (min-width: 861px) { .oback { display: none; } }
 
 /* Home: bookings beside shortcuts on wide screens */
-.ohome { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 26px; align-items: start; }
-.ohome__aside { position: sticky; top: 24px; display: grid; gap: 12px; align-content: start; }
-.otiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.otile { display: flex; flex-direction: column; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 15px 14px; text-decoration: none; color: var(--fg); font-weight: 650; font-size: 14.5px; min-height: 92px; transition: border-color .15s, transform .1s, box-shadow .15s; }
-.otile:hover { border-color: var(--accent); transform: translateY(-1px); box-shadow: 0 8px 18px -14px rgba(122, 74, 34, .35); }
-.otile:focus-visible, .oback:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.otile .ic { width: 20px; height: 20px; color: var(--accent-dark); box-sizing: content-box; padding: 8px; border-radius: 999px; background: var(--accent-tint); }
-.otile small { color: var(--fg-2); font-weight: 450; font-size: 12.5px; line-height: 1.45; }
+.oback:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* My day: the owner's own appointments */
 .oday { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; }
@@ -2026,12 +1365,7 @@ html, body { overflow-x:clip; }
 
 /* Stacking: shortcuts drop under the bookings on narrow screens; reused
    admin blocks go two-column only when there is real room */
-@media (max-width: 1120px) {
-  .ohome { grid-template-columns: 1fr; }
-  .ohome__aside { position: static; }
-}
 @media (max-width: 480px) { .oday__time { min-width: 70px; font-size: 18px; } }
-@media (prefers-reduced-motion: reduce) { .otile { transition: none; } .otile:hover { transform: none; } }
 
 /* ── staff desk v2 ── */
 
@@ -2159,7 +1493,7 @@ html:lang(si) {
   --font-display: "Noto Sans Sinhala", "Sinhala Sangam MN", "Sinhala MN", "Nirmala UI", var(--font-manrope, sans-serif), sans-serif;
 }
 
-:lang(si) .btn, :lang(si) .home-btn, :lang(si) button, :lang(si) .steps__label, :lang(si) .field label, :lang(si) .pm__field span, :lang(si) .sum-row .k, :lang(si) .sum-total .k, :lang(si) .tag {
+:lang(si) .btn, :lang(si) .home-btn, :lang(si) button, :lang(si) .field label, :lang(si) .pm__field span, :lang(si) .tag {
   text-transform: none !important;
 }
 
@@ -2213,7 +1547,7 @@ html:lang(si) {
 }
 
 /* nav icon chip wrapper (styled as a tile in the admin dock; plain elsewhere) */
-.side__ic, .more-sheet__ic { display: contents; }
+.side__ic { display: contents; }
 
 /* == admin popup forms (FormModal) — shared by /admin and /owner ========== */
 .afm-overlay { position: fixed; inset: 0; z-index: 1700; display: grid; place-items: center; padding: 24px;
@@ -2241,7 +1575,7 @@ html:lang(si) {
 .afm__x:hover { background: var(--accent-tint); color: var(--accent-text); transform: rotate(90deg); }
 .afm__x:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .afm__form { display: flex; flex-direction: column; min-height: 0; flex: 1; }
-.afm__body { padding: 20px 22px 6px; overflow-y: auto; overscroll-behavior: contain; flex: 1; }
+.afm__body { position: relative; /* keeps the hidden switches inside the scroll area */ padding: 20px 22px 6px; overflow-y: auto; overscroll-behavior: contain; flex: 1; }
 .afm__body > .afield:last-child, .afm__body > .aswitch:last-child { margin-bottom: 14px; }
 .afm__err { margin: 0 0 14px; }
 .afm__foot { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 22px;
@@ -2271,6 +1605,8 @@ html:lang(si) {
   cursor: pointer; white-space: nowrap; transition: border-color .2s, color .2s, background .2s, transform .15s; }
 .afm-soft:hover { border-color: var(--accent); color: var(--accent-text); background: var(--accent-tint); }
 .afm-soft:active, .afm-icon:active { transform: scale(.96); }
+.afm-soft:disabled { opacity: .55; cursor: progress; }
+.afm-soft--go, .afm-soft--go:hover { border-color: var(--accent-dark); background: var(--accent-dark); color: #fff; }
 .afm-soft:focus-visible, .afm-icon:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .afm-icon { width: 36px; height: 36px; flex: none; display: inline-grid; place-items: center; border-radius: 50%;
   border: 1.5px solid var(--line); background: var(--surface); color: var(--fg-2); cursor: pointer;
@@ -2285,13 +1621,23 @@ html:lang(si) {
   padding: 11px 18px 11px 12px; border-radius: 999px; background: var(--fg); color: var(--bg); font-size: 14px; font-weight: 600;
   box-shadow: 0 20px 40px -16px rgba(0,0,0,.5); max-width: calc(100vw - 32px); }
 .afm-toast__ic { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: #2f9e62; color: #fff; flex: none; }
-@media (max-width: 860px) { .afm-toast { bottom: calc(96px + env(safe-area-inset-bottom)); } }
+@media (max-width: 860px) { .afm-toast { bottom: calc(24px + env(safe-area-inset-bottom)); } }
 
 /* field extras */
 .alabel { display: inline-flex; align-items: center; gap: 7px; }
-.areq { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.areq::before { content: '*'; color: var(--error); font-size: 15px; font-weight: 700; line-height: 1; }
+/* public forms: a box that must be filled in gets its star by itself, from its own "required" */
+:is(.field, .vacc-field):has(:required) label::after, .vrate__field:has(:required) > span::after, .auth__agree:has(:required) > span:last-child::after {
+  content: ' *'; content: ' *' / ''; color: var(--error); font-weight: 700;
+}
+.vacc-field label i { font-style: normal; font-weight: 500; opacity: .8; }
 .aopt { font-size: 10px; font-weight: 600; letter-spacing: .02em; text-transform: none; padding: 2px 7px; border-radius: 999px;
   background: var(--bg-2); border: 1px solid var(--line); color: var(--fg-muted); }
+/* the lookbook form: the filter buttons that are there already, to pick from */
+.atags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.atags button { min-height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 99px; background: none; color: var(--fg-2); font: 550 14px/1.2 var(--font-sans); cursor: pointer; transition: background-color .2s, color .2s; }
+.atags button:hover { color: var(--fg); border-color: currentColor; }
+.atags button[aria-pressed="true"] { background: var(--accent-dark); border-color: var(--accent-dark); color: #fff; }
 .ahint { font-size: 12px; color: var(--fg-muted); line-height: 1.4; }
 .abtn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
@@ -2331,7 +1677,16 @@ html:lang(si) {
 .viewas__note { font-size: 11.5px; opacity: .6; padding: 6px 10px 2px; }
 .viewas__err { font-size: 12px; color: #b91c1c; padding: 2px 10px; }
 @keyframes viewas-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@media (max-width: 860px) { .viewas { bottom: calc(96px + env(safe-area-inset-bottom)); } }
+/* in the admin sidebar and phone menu (admin-theme.css has its place there) */
+.viewas.viewas--dock { position: relative; inset: auto; translate: none; z-index: 3; align-items: stretch; min-width: 0; }
+.viewas--dock .viewas__pill { justify-content: center; width: 100%; height: 38px; padding: 0 6px; border-color: var(--line); background: var(--surface); color: var(--fg-2); box-shadow: none; }
+.viewas--dock .viewas__pill:hover { transform: none; border-color: var(--accent); background: var(--accent-tint); color: var(--accent-text); }
+.viewas--dock .viewas__menu { position: absolute; left: 0; bottom: calc(100% + 8px); box-sizing: border-box; min-width: 200px; width: 100%; }
+.vmenu__me .viewas--dock { margin-top: 8px; }
+.vmenu__me .viewas--dock .viewas__pill { height: 44px; border-radius: 13px; font-size: 14.5px; color: var(--fg); }
+/* room under the page while it floats */
+body:has(> .viewas) .admin-x__page { padding-bottom: 76px; }
+@media (max-width: 860px) { .viewas:not(.viewas--dock) { left: 16px; translate: none; align-items: flex-start; bottom: calc(24px + env(safe-area-inset-bottom)); } }
 @media (prefers-reduced-motion: reduce) { .viewas__menu { animation: none; } .viewas__pill { transition: none; } }
 
 /* ── maintenance page (Web settings → Maintenance mode) ── */
@@ -2375,20 +1730,17 @@ html:lang(si) {
 @keyframes cdialog-up { from { transform: translateY(100%); } }
 @media (prefers-reduced-motion: reduce) { .cdialog[open] { animation: none; } }
 
-/* ── floating "add" button (FormModal variant: 'fab') ── */
-.afm-fab { position: fixed; right: 28px; bottom: 28px; z-index: 70; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  height: 54px; padding: 0 24px 0 20px; border: 0; border-radius: 999px; cursor: pointer;
-  font: inherit; font-size: 15px; font-weight: 650; white-space: nowrap; color: #fff; background: var(--accent);
+/* ── floating "add" button on phones (FormModal variant: 'fab') ── */
+.afm-fab { position: fixed; right: 16px; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 70; display: none; place-items: center;
+  width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; color: #fff; background: var(--accent);
   box-shadow: 0 16px 34px -14px color-mix(in srgb, var(--accent) 80%, transparent), 0 4px 12px -4px rgba(0,0,0,.4);
   transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
 .afm-fab:hover { transform: translateY(-2px); background: color-mix(in srgb, var(--accent) 88%, #000); }
 .afm-fab:active { transform: scale(.96); }
 .afm-fab:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 3px; }
 /* keep the last row of a page clear of the button */
-body:has(.afm-fab) .admin-x__page { padding-bottom: 96px; }
 @media (max-width: 860px) {
-  .afm-fab { right: 16px; bottom: calc(96px + env(safe-area-inset-bottom)); width: 56px; height: 56px; padding: 0; }
-  .afm-fab span { display: none; }
-  body:has(.afm-fab) .admin-x__page { padding-bottom: 150px; }
+  .afm-fab { display: grid; }
+  body:has(.afm-fab) .admin-x__page { padding-bottom: 88px; }
 }
 @media (prefers-reduced-motion: reduce) { .afm-fab { transition: none; } }

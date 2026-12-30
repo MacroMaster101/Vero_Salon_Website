@@ -2,7 +2,9 @@
 import { useState, useTransition } from 'react';
 import { StarRow } from '@/components/reviews/star-row';
 import { deleteReview } from './actions';
-import { useT } from '@/lib/i18n/locale-context';
+import { Icon } from '@/components/ui/icon';
+import { useLocale, useT } from '@/lib/i18n/locale-context';
+import { dateText } from '@/lib/visit-time';
 import { AdminEmpty } from '@/components/admin/admin-title';
 import { useConfirm } from '@/components/ui/confirm-dialog';
 
@@ -12,15 +14,13 @@ export type AdminReview = {
   customer_name: string;
   rating: number;
   comment: string;
-  likes_count: number;
-  reports_count: number;
   created_at: string;
 };
 
-const dateFmt = new Intl.DateTimeFormat('en-LK', { day: 'numeric', month: 'short', year: 'numeric' });
 
 export function ReviewsList({ reviews }: { reviews: AdminReview[] }) {
   const tr = useT();
+  const locale = useLocale();
   const [items, setItems] = useState<AdminReview[]>(reviews);
   const [error, setError] = useState<string | null>(null);
   const [busy, start] = useTransition();
@@ -32,34 +32,27 @@ export function ReviewsList({ reviews }: { reviews: AdminReview[] }) {
     start(async () => {
       const res = await deleteReview(r.id);
       if ('ok' in res) setItems((list) => list.filter((x) => x.id !== r.id));
-      else setError(res.error);
+      else setError(tr(res.error));
     });
   }
 
-  if (items.length === 0) return <AdminEmpty icon="star" title="No reviews yet.">{tr('Customer reviews appear here after their visit. Reported ones are flagged first.')}</AdminEmpty>;
+  if (items.length === 0) return <AdminEmpty icon="star" title="No reviews yet.">{tr('Customer reviews appear here after their visit.')}</AdminEmpty>;
 
   return (
     <div>
       {dialog}
       {error && <p className="step__hint" style={{ color: 'var(--error)' }}>{error}</p>}
-      <ul className="review-list" style={{ maxWidth: 640 }}>
+      <ul className="review-list review-list--desk">
         {items.map((r) => (
-          <li key={r.id} className="review" style={r.reports_count > 0 ? { borderColor: 'var(--error)' } : undefined}>
+          <li key={r.id} className="review">
             <div className="review__head">
               <b className="review__name">{r.customer_name} · <span style={{ color: 'var(--accent-text)' }}>{r.stylistName}</span></b>
               <StarRow rating={r.rating} />
             </div>
             {!!r.comment && <p className="review__comment">{r.comment}</p>}
             <div className="review__foot">
-              <span className="review__date">{dateFmt.format(new Date(r.created_at))} · ♥ {r.likes_count}</span>
-              {r.reports_count > 0 && (
-                <span style={{ color: 'var(--error)', fontWeight: 700 }}>
-                  {r.reports_count} {tr(r.reports_count === 1 ? 'report' : 'reports')}
-                </span>
-              )}
-              <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => remove(r)} style={{ marginLeft: 'auto', fontSize: 12, padding: '4px 10px' }}>
-                {tr('Delete')}
-              </button>
+              <span className="review__date">{dateText(r.created_at, locale, { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+              <button type="button" className="afm-icon afm-icon--danger" disabled={busy} onClick={() => remove(r)} aria-label={tr('Delete')} title={tr('Delete')}><Icon name="trash" size={15} /></button>
             </div>
           </li>
         ))}

@@ -1,6 +1,8 @@
 // Pure shaping/grouping of a staff member's bookings into the "today" and
 // "schedule" views (counts, grouping by day, completion stats). No I/O — the
 // route loads the rows, this arranges them. Unit-tested in staff-view.test.ts.
+import { dateText, visitDay } from '@/lib/visit-time';
+
 export type StaffBooking = {
   id: string;
   reference: string;
@@ -31,15 +33,14 @@ export function nextUp(list: StaffBooking[], nowIso: string): StaffBooking | und
     .sort((a, b) => new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime())[0];
 }
 
-const dayFmt = new Intl.DateTimeFormat('en-LK', { timeZone: 'Asia/Colombo', weekday: 'long', day: 'numeric', month: 'short' });
 const dayKeyFmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Colombo', year: 'numeric', month: '2-digit', day: '2-digit' });
 
-export function groupByDay(list: StaffBooking[]): { dayKey: string; dayLabel: string; items: StaffBooking[] }[] {
+export function groupByDay(list: StaffBooking[], locale = 'en'): { dayKey: string; dayLabel: string; items: StaffBooking[] }[] {
   const groups = new Map<string, { dayKey: string; dayLabel: string; items: StaffBooking[] }>();
   for (const booking of [...list].sort((a, b) => a.starts_at.localeCompare(b.starts_at))) {
-    const date = new Date(booking.starts_at);
+    const date = visitDay(booking.starts_at);
     const key = dayKeyFmt.format(date);
-    if (!groups.has(key)) groups.set(key, { dayKey: key, dayLabel: dayFmt.format(date), items: [] });
+    if (!groups.has(key)) groups.set(key, { dayKey: key, dayLabel: dateText(date, locale, { weekday: 'long', day: 'numeric', month: 'short' }), items: [] });
     groups.get(key)!.items.push(booking);
   }
   const result: { dayKey: string; dayLabel: string; items: StaffBooking[] }[] = [];

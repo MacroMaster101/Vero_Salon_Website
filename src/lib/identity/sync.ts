@@ -10,7 +10,7 @@ function revalidateIdentitySurfaces() {
   revalidatePath('/', 'layout');          // public stylist cards + booking picker
   revalidatePath('/admin/stylists');
   revalidatePath('/owner/team');
-  revalidatePath('/staff/account');
+  revalidatePath('/staff/card');
 }
 
 /** Staff/profile edit → linked stylists row (public card follows the person). */
@@ -31,12 +31,12 @@ export async function syncProfileToStylist(stylistId: string, change: IdentityCh
 export async function syncStylistToProfiles(stylistId: string, change: IdentityChange): Promise<void> {
   try {
     const admin = createAdminClient();
-    const { data: linked } = await admin.from('profiles').select('id').eq('stylist_id', stylistId);
+    const { data: linked } = await admin.from('profiles').select('id').eq('stylist_id', stylistId).neq('role', 'user');
     if (!linked || linked.length === 0) return;
 
     const pPatch = profilePatch(change);
     if (Object.keys(pPatch).length > 0) {
-      const { error } = await admin.from('profiles').update(pPatch).eq('stylist_id', stylistId);
+      const { error } = await admin.from('profiles').update(pPatch).eq('stylist_id', stylistId).neq('role', 'user');
       if (error) throw error;
     }
 

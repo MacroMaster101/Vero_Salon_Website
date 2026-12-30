@@ -5,7 +5,8 @@ import { motion } from 'motion/react';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { useT } from '@/lib/i18n/locale-context';
 
-export type NavGroup = { label?: string; items: { href: string; label: string; icon: IconName; badge?: number }[] };
+/** `hint` is a short line shown in the phone menu when a role has only a few pages. */
+export type NavGroup = { label?: string; items: { href: string; label: string; icon: IconName; badge?: number; hint?: string }[] };
 
 /**
  * Sidebar links in labelled groups. The red active pill slides between links

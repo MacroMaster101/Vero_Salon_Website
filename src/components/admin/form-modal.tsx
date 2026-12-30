@@ -12,9 +12,12 @@ export interface ModalTrigger {
   label: string;
   icon?: IconName;
   /** primary = red "+ Add" button, soft = outlined row action, icon = round icon-only button,
-   *  fab = the page's main add action, floating bottom-right (round icon-only on phones) */
+   *  fab = the page's main add action: a red button in its place, on phones a round one floating bottom-right */
   variant?: 'primary' | 'soft' | 'icon' | 'fab';
 }
+
+/** What a pop-up shows when it is not a plain form: `done` closes it with a toast, like a saved form does. */
+export type ModalPanel = (done: (res: ActionResult) => void, close: () => void) => ReactNode;
 
 const noopSubscribe = () => () => {};
 
@@ -32,23 +35,31 @@ const EASE = [0.22, 1, 0.36, 1] as const;
  */
 export function FormModal({
   trigger, title, subtitle, icon = 'pen', action, submitLabel = 'Save', pendingLabel = 'Saving…',
-  okToast = 'Saved.', wide = false, children,
+  okToast = 'Saved.', wide = false, big = false, more, panel, onClose, children,
 }: {
   trigger: ModalTrigger;
   title: string;
   subtitle?: string;
   icon?: IconName;
-  action: (fd: FormData) => Promise<ActionResult>;
+  action?: (fd: FormData) => Promise<ActionResult>;
   submitLabel?: string;
   pendingLabel?: string;
   okToast?: string | ((res: ActionResult) => string);
   wide?: boolean;
-  children: ReactNode;
+  /** room for two columns; full height on phones */
+  big?: boolean;
+  /** a second page of this pop-up, behind a button beside the x (`back`: that button's words once there) */
+  more?: { label: string; icon: IconName; back: string; title: string; subtitle?: string; panel: ModalPanel };
+  /** instead of the fields and Save */
+  panel?: ModalPanel;
+  onClose?: () => void;
+  children?: ReactNode;
 }) {
   const tr = useT();
   const [open, setOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
-  const close = useCallback(() => setOpen(false), []);
+  const [second, setSecond] = useState(false);
+  const close = useCallback(() => { setOpen(false); onClose?.(); }, [onClose]);
 
   useEffect(() => {
     if (!toast) return;
@@ -57,9 +68,9 @@ export function FormModal({
   }, [toast]);
 
   const onDone = useCallback((res: ActionResult) => {
-    setOpen(false);
+    close();
     setToast(typeof okToast === 'function' ? okToast(res) : tr(okToast));
-  }, [okToast, tr]);
+  }, [okToast, tr, close]);
 
   // keep the portal mounted until the exit animations finish
   const [live, setLive] = useState(false);
@@ -67,29 +78,33 @@ export function FormModal({
   // The floating button is portalled out of the page so a transformed
   // ancestor (the page-enter animation) can't break position: fixed.
   const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
-  const button = (
-    <button
-      type="button"
-      className={v === 'primary' ? 'btn btn--primary afm-trigger' : v === 'fab' ? 'afm-fab' : v === 'icon' ? 'afm-icon' : 'afm-soft'}
-      onClick={() => { setLive(true); setOpen(true); }}
-      aria-label={v === 'icon' || v === 'fab' ? tr(trigger.label) : undefined}
-      title={v === 'icon' || v === 'fab' ? tr(trigger.label) : undefined}
-    >
-      {trigger.icon && <Icon name={trigger.icon} size={v === 'fab' ? 20 : v === 'primary' ? 17 : 15} />}
-      {v !== 'icon' && <span>{tr(trigger.label)}</span>}
+  const button = (look: string, size: number, round = false) => (
+    <button type="button" className={look} onClick={() => { setLive(true); setSecond(false); setOpen(true); }}
+      aria-label={round ? tr(trigger.label) : undefined} title={round ? tr(trigger.label) : undefined}>
+      {trigger.icon && <Icon name={trigger.icon} size={size} />}
+      {!round && <span>{tr(trigger.label)}</span>}
     </button>
   );
   return (
     <>
-      {v === 'fab' ? (mounted ? createPortal(button, portalRoot()) : null) : button}
+      {v === 'icon' ? button('afm-icon', 15, true) : v === 'soft' ? button('afm-soft', 15) : button(`btn btn--primary afm-trigger${v === 'fab' ? ' afm-trigger--pc' : ''}`, 17)}
+      {v === 'fab' && mounted && createPortal(button('afm-fab', 22, true), portalRoot())}
       {live && createPortal(
         <>
           <AnimatePresence>
             {open && (
-              <ModalShell key="m" title={tr(title)} subtitle={subtitle ? tr(subtitle) : undefined} icon={icon} wide={wide} onClose={close}>
-                <ModalForm action={action} submitLabel={submitLabel} pendingLabel={pendingLabel} onDone={onDone} onCancel={close}>
-                  {children}
-                </ModalForm>
+              <ModalShell key="m" title={tr(more && second ? more.title : title)} icon={more && second ? more.icon : icon} wide={wide} big={big && !second} onClose={close}
+                subtitle={more && second ? more.subtitle && tr(more.subtitle) : subtitle && tr(subtitle)}
+                aside={more && <button type="button" className="afm-soft afm__more" onClick={() => setSecond(!second)}><Icon name={second ? icon : more.icon} size={16} /><span>{tr(second ? more.back : more.label)}</span></button>}>
+                {/* the first page stays, out of sight, so nothing typed is lost */}
+                {more && second && more.panel(onDone, close)}
+                <div className="afm__page" hidden={second}>
+                  {panel ? panel(onDone, close) : action && (
+                    <ModalForm action={action} submitLabel={submitLabel} pendingLabel={pendingLabel} onDone={onDone} onCancel={close}>
+                      {children}
+                    </ModalForm>
+                  )}
+                </div>
               </ModalShell>
             )}
           </AnimatePresence>
@@ -110,21 +125,30 @@ export function FormModal({
 }
 
 /** The dialog chrome on its own, for popups that are not a single form. */
-export function ModalShell({ title, subtitle, icon = 'pen', wide = false, onClose, children }: {
-  title: string; subtitle?: string; icon?: IconName; wide?: boolean; onClose: () => void; children: ReactNode;
+export function ModalShell({ title, subtitle, icon = 'pen', wide = false, big = false, aside, onClose, children }: {
+  title: string; subtitle?: string; icon?: IconName; wide?: boolean; big?: boolean; /** beside the x */ aside?: ReactNode; onClose: () => void; children: ReactNode;
 }) {
   const tr = useT();
   const panel = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    function onKey(e: KeyboardEvent) { if (e.key === 'Escape') onClose(); }
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape' && !e.defaultPrevented) onClose();
+      // Tab goes round inside the window, never to the page behind it
+      if (e.key !== 'Tab' || !panel.current || document.querySelector('dialog[open]')) return;
+      const all = [...panel.current.querySelectorAll<HTMLElement>('a[href], button, input:not([type=hidden]), select, textarea')]
+        .filter((el) => el.tabIndex >= 0 && !(el as HTMLButtonElement).disabled && el.getClientRects().length > 0);
+      const from = document.activeElement, first = all[0], last = all[all.length - 1];
+      const to = !panel.current.contains(from) ? first : e.shiftKey ? (from === first || from === panel.current ? last : null) : from === last ? first : null;
+      if (to) { e.preventDefault(); to.focus(); }
+    }
     document.addEventListener('keydown', onKey);
     document.body.style.overflowY = 'hidden';
     const prev = document.activeElement as HTMLElement | null;
     // focus the first field on desktop (on phones it would pop the keyboard over the sheet)
     const id = window.setTimeout(() => {
       const first = window.matchMedia?.('(min-width: 861px)').matches
-        ? panel.current?.querySelector<HTMLElement>('input:not([type=hidden]):not([type=file]), select, textarea')
+        ? panel.current?.querySelector<HTMLElement>('input:not([type=hidden]):not([type=file]), textarea')
         : null;
       (first ?? panel.current)?.focus();
     }, 60);
@@ -141,7 +165,7 @@ export function ModalShell({ title, subtitle, icon = 'pen', wide = false, onClos
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
       <motion.div
         ref={panel}
-        className={`afm${wide ? ' afm--wide' : ''}`}
+        className={`afm${wide ? ' afm--wide' : ''}${big ? ' afm--big' : ''}`}
         role="dialog" aria-modal="true" aria-label={title} tabIndex={-1}
         onMouseDown={(e) => e.stopPropagation()}
         initial={{ opacity: 0, y: 28, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 20, scale: 0.98 }}
@@ -154,6 +178,7 @@ export function ModalShell({ title, subtitle, icon = 'pen', wide = false, onClos
             <h2 className="afm__title">{title}</h2>
             {subtitle && <p className="afm__sub">{subtitle}</p>}
           </div>
+          {aside}
           <button type="button" className="afm__x" aria-label={tr('Close')} onClick={onClose}><Icon name="xmark" size={18} /></button>
         </header>
         {children}
@@ -185,7 +210,7 @@ function ModalForm({ action, submitLabel, pendingLabel, onDone, onCancel, childr
       <div className="afm__body">
         {children}
         {state && 'error' in state && (
-          <p className="astatus astatus--err afm__err" role="alert">{String(state.error)}</p>
+          <p className="astatus astatus--err afm__err" role="alert">{String(state.error).split(/(?<=^\w+day): /).map((x) => tr(x)).join(': ')}</p>
         )}
       </div>
       <footer className="afm__foot">

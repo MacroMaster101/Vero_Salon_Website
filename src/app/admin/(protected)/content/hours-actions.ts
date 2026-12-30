@@ -1,10 +1,12 @@
 'use server';
+import { saveProblem } from '@/lib/admin/save-problem';
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { requireRole } from '@/lib/supabase/auth';
 import { hoursDaySchema } from '@/lib/admin/hours-schema';
 
 type Result = { ok: true } | { error: string };
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const PATH = '/admin/content';
 
 export async function saveHours(fd: FormData): Promise<Result> {
@@ -19,13 +21,15 @@ export async function saveHours(fd: FormData): Promise<Result> {
       break_end_minute: fd.get(`break_end_${dow}`) ?? '',
       is_closed: fd.get(`closed_${dow}`) ? 'true' : '',
     });
-    if (!parsed.success) return { error: `Day ${dow}: ${parsed.error.issues[0]?.message ?? 'invalid'}` };
+    if (!parsed.success) return { error: `${DAYS[dow]}: ${parsed.error.issues[0]?.message ?? 'invalid'}` };
     rows.push(parsed.data);
   }
   const sb = await createClient();
   const { error } = await sb.from('business_hours').upsert(rows, { onConflict: 'day_of_week' });
-  if (error) return { error: error.message };
+  if (error) return { error: saveProblem(error) };
   revalidatePath(PATH);
+  revalidatePath('/owner/hours');
+  revalidatePath('/visit');
   revalidatePath('/');
   return { ok: true };
 }

@@ -2,28 +2,19 @@
 import { useEffect, useRef, useState, useTransition, type CSSProperties, type FormEvent, type ReactNode } from 'react';
 import { Modal } from '@/components/ui/modal';
 import { Icon } from '@/components/ui/icon';
-import { useT } from '@/lib/i18n/locale-context';
+import { ReviewFace } from '@/components/ui/review-face';
+import { newFace, nextFace, type ReviewMe } from '@/lib/review-face';
+import { useLocale, useT } from '@/lib/i18n/locale-context';
+import { dateText } from '@/lib/visit-time';
 import { submitSalonReview } from '@/app/(site)/review-actions';
 import { REVIEW_SALONS, SALON_REVIEW_LIMITS, STAR_WORDS, type ReviewSalon } from '@/lib/salon-reviews';
 import type { GuestReview, GuestSummaries } from '@/lib/queries';
 
 export const SALON_NAME: Record<ReviewSalon, string> = { pasyala: 'Pasyala', kaleliya: 'Kaleliya' };
 
-const dateFmt = new Intl.DateTimeFormat('en-LK', { timeZone: 'Asia/Colombo', day: 'numeric', month: 'short', year: 'numeric' });
-const AVATAR_TINTS = ['#e8443a', '#d97706', '#0f766e', '#7c3aed', '#2563eb', '#db2777'];
-
-function initials(name: string) {
-  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('') || '?';
-}
-function tint(name: string) {
-  let h = 0;
-  for (const c of name) h = (h * 31 + c.charCodeAt(0)) | 0;
-  return AVATAR_TINTS[Math.abs(h) % AVATAR_TINTS.length];
-}
-
 /** Five stars filled to a fraction (4.6 → the fifth star 60% filled). */
 export function Stars({ value, size = 18, label }: { value: number; size?: number; label?: string }) {
-  return <span className="vrev-stars" style={{ '--fill': `${(value / 5) * 100}%`, fontSize: size } as CSSProperties}
+  return <span className="vrev-stars" style={{ '--fill': `${(value / 5) * 100}%`, fontSize: `${size / 16}rem` } as CSSProperties}
     {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}>
     <span>★★★★★</span><span className="vrev-stars__on">★★★★★</span>
   </span>;
@@ -31,26 +22,30 @@ export function Stars({ value, size = 18, label }: { value: number; size?: numbe
 
 export function ReviewCard({ r, hidden }: { r: GuestReview; hidden?: boolean }) {
   const tr = useT();
+  const locale = useLocale();
   return <figure className="vrev-card" aria-hidden={hidden || undefined}>
     <span className="vrev-card__mark" aria-hidden="true">&ldquo;</span>
     <Stars value={r.rating} size={14} label={tr('{rating} out of 5').replace('{rating}', String(r.rating))} />
     <blockquote>{r.comment}</blockquote>
     <figcaption>
-      <span className="vrev-card__face" style={{ background: tint(r.name) }} aria-hidden="true">{initials(r.name)}</span>
-      <span className="vrev-card__who"><b>{r.name}</b><small>{r.stylist_name ? `${tr('with')} ${r.stylist_name}` : tr('Salon visit')}<span className="vrev-card__at"><Icon name="pin" size={11} />{tr(SALON_NAME[r.location])}</span></small></span>
-      <time dateTime={r.created_at}>{dateFmt.format(new Date(r.created_at))}</time>
+      <ReviewFace photo={r.photo} face={r.face} size={40} />
+      <span className="vrev-card__who"><span className="vrev-card__name"><b>{r.name}</b>{r.verified && <span className="vrev-card__ok"><Icon name="check" size={11} />{tr('Verified visit')}</span>}</span><small>{r.stylist_name ? `${tr('with')} ${r.stylist_name}` : tr('Salon visit')}<span className="vrev-card__at"><Icon name="pin" size={11} />{tr(SALON_NAME[r.location])}</span></small></span>
+      <time dateTime={r.created_at}>{dateText(r.created_at, locale, { day: 'numeric', month: 'short', year: 'numeric' })}</time>
     </figcaption>
   </figure>;
 }
 
-/** The rate-your-visit popup: a big star picker, name and a few words. */
-export function RateDialog({ open, onClose, salon: preset }: { open: boolean; onClose: () => void; salon: ReviewSalon | null }) {
+/** The rate-your-visit popup: a big star picker, name and a few words. Guests get a drawn face they can change;
+    someone signed in gets their name and picture filled in. */
+export function RateDialog({ open, onClose, salon: preset, me }: { open: boolean; onClose: () => void; salon: ReviewSalon | null; me: ReviewMe | null }) {
   const tr = useT();
   const [picked, setSalon] = useState<ReviewSalon | null>(null);
   const salon = picked ?? preset;
   const [rating, setRating] = useState(0);
   const [hover, setHover] = useState(0);
   const [comment, setComment] = useState('');
+  const [face, setFace] = useState(() => newFace());
+  const own = !!(me?.photo || me?.face); // a picture from their profile, so none to change here
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [busy, start] = useTransition();
@@ -59,7 +54,7 @@ export function RateDialog({ open, onClose, salon: preset }: { open: boolean; on
   function close() {
     onClose();
     // reset after the popup has gone, so it never flashes back to the form
-    window.setTimeout(() => { setSalon(null); setRating(0); setHover(0); setComment(''); setError(null); setDone(false); }, 200);
+    window.setTimeout(() => { setSalon(null); setRating(0); setHover(0); setComment(''); setFace(newFace()); setError(null); setDone(false); }, 200);
   }
 
   function onKeyStars(e: React.KeyboardEvent) {
@@ -74,7 +69,7 @@ export function RateDialog({ open, onClose, salon: preset }: { open: boolean; on
     const fd = new FormData(e.currentTarget);
     setError(null);
     start(async () => {
-      const res = await submitSalonReview({ name: String(fd.get('name') ?? ''), location: salon, rating, comment, website: String(fd.get('website') ?? '') });
+      const res = await submitSalonReview({ name: String(fd.get('name') ?? ''), location: salon, rating, comment, face, website: String(fd.get('website') ?? '') });
       if (res.ok) setDone(true); else setError(tr(res.message));
     });
   }
@@ -98,9 +93,16 @@ export function RateDialog({ open, onClose, salon: preset }: { open: boolean; on
           onMouseEnter={() => setHover(n)} onFocus={() => setHover(0)} onClick={() => { setRating(n); setError(null); }}>★</button>)}
       </div>
       <p className="vrate__word" aria-live="polite">{shown ? tr(STAR_WORDS[shown - 1]!) : tr('Tap a star')}</p>
-      <label className="vrate__field"><span>{tr('Your name')}</span>
-        <input name="name" required maxLength={SALON_REVIEW_LIMITS.name} autoComplete="given-name" placeholder={tr('How it shows on the site')} />
-      </label>
+      <div className="vrate__who">
+        {own ? <ReviewFace photo={me!.photo} face={me!.face} size={52} />
+          : <button type="button" className="vrate__face" onClick={() => setFace(nextFace)} aria-label={tr('Show another face')} title={tr('Show another face')}>
+            <ReviewFace photo="" face={face} size={52} /><span><Icon name="sync" size={12} /></span>
+          </button>}
+        <label className="vrate__field"><span>{tr('Your name')}</span>
+          <input name="name" required maxLength={SALON_REVIEW_LIMITS.name} defaultValue={me?.name.slice(0, SALON_REVIEW_LIMITS.name)} autoComplete="given-name" placeholder={tr('How it shows on the site')} />
+        </label>
+        <small>{tr(own ? 'This name and picture show with your review.' : 'This name and face show with your review. Tap the face for another.')}</small>
+      </div>
       <label className="vrate__field"><span>{tr('Your words')} <i>{tr('(optional)')}</i></span>
         <textarea name="comment" rows={4} maxLength={SALON_REVIEW_LIMITS.comment} value={comment} onChange={(e) => setComment(e.target.value)} placeholder={tr('What did you have done, and how did it go?')} />
         <small className="vrate__count">{comment.length}/{SALON_REVIEW_LIMITS.comment}</small>
@@ -137,8 +139,9 @@ export function GoogleCard({ salon, listing }: { salon: ReviewSalon; listing: Go
   </a>;
 }
 
-export function GuestReviews({ items: allItems, summaries, google, title, more }: {
+export function GuestReviews({ items: allItems, summaries, google, title, more, me }: {
   items: GuestReview[]; summaries: GuestSummaries; google: Record<ReviewSalon, GoogleListing>; title: string;
+  me: ReviewMe | null;
   /** link to every review */
   more?: ReactNode;
 }) {
@@ -214,6 +217,6 @@ export function GuestReviews({ items: allItems, summaries, google, title, more }
       </div>)}
     </div>
 
-    <RateDialog open={rateOpen} onClose={() => setRateOpen(false)} salon={place === 'all' ? null : place} />
+    <RateDialog open={rateOpen} onClose={() => setRateOpen(false)} salon={place === 'all' ? null : place} me={me} />
   </div>;
 }

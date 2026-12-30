@@ -5,7 +5,7 @@ import { BookButton } from '@/components/site/book-button';
 import { Icon } from '@/components/ui/icon';
 import type { Stylist, StylistLocation } from '@/lib/supabase/types';
 import { worksAt } from '@/lib/stylist-location';
-import { ratingLabel, stylistAvatarSrc } from '@/lib/stylist-card';
+import { ratingLabel, stylistAbout, stylistAvatarSrc } from '@/lib/stylist-card';
 import { t } from '@/lib/i18n/translations';
 
 const STRAP = [26, 58, 40, 70, 48];     // strap lengths, so the badges hang at different heights
@@ -22,7 +22,7 @@ const SALONS: { id: Exclude<StylistLocation, 'both'>; name: string }[] = [
 function RailScissors({ side }: { side: 'l' | 'r' }) {
   const id = `vbs-${side}`;
   return <span className={`vbadges__end vbadges__end--${side}`} aria-hidden="true">
-    <svg viewBox="0 0 120 48" width="104" height="42">
+    <svg viewBox="0 0 120 48" width="6.5rem" height="2.625rem">
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#f6f6f6" /><stop offset=".55" stopColor="#b9b9b9" /><stop offset="1" stopColor="#7d7d7d" />
@@ -289,6 +289,7 @@ export function TeamBadges({ stylists, locale }: { stylists: Stylist[]; locale: 
             const on = flipped === key;
             const clone = looping && c !== 1;      // the outer copies are only there for the loop
             const role = t(s.role, locale);
+            const about = stylistAbout(s, locale);
             const rating = ratingLabel(s.rating, s.rating_count);
             return <div className="vbadge" key={key} aria-hidden={clone || undefined} style={{ ['--strap' as string]: `${STRAP[i % STRAP.length]}px`, ['--i' as string]: i } as CSSProperties}>
               <div
@@ -301,7 +302,7 @@ export function TeamBadges({ stylists, locale }: { stylists: Stylist[]; locale: 
                 <div className={`vbadge__card${on ? ' is-flipped' : ''}`}>
                   <button type="button" className="vbadge__front" inert={on} tabIndex={clone ? -1 : undefined} aria-label={`${s.name}, ${role}: ${t('Show details', locale)}`} onClick={e => flip(key, k, e)}>
                     <span className="vbadge__slot" aria-hidden="true" />
-                    <span className="vbadge__photo"><ImgSlot src={stylistAvatarSrc(s)} alt="" sizes="(max-width: 899px) 64vw, 240px" /></span>
+                    <span className="vbadge__photo"><ImgSlot src={stylistAvatarSrc(s)} alt="" sizes="(max-width: 899px) 64vw, max(240px, 12vw)" /></span>
                     <span className="vbadge__role">{role}</span>
                     <b className="vbadge__name">{s.name}</b>
                     <span className="vbadge__turn" aria-hidden="true"><Icon name="sync" size={14} /></span>
@@ -311,9 +312,8 @@ export function TeamBadges({ stylists, locale }: { stylists: Stylist[]; locale: 
                     <button type="button" className="vbadge__close" aria-label={t('Close', locale)} onClick={() => unflip(k)}><Icon name="xmark" size={15} /></button>
                     <span className="vbadge__role">{role}</span>
                     <b className="vbadge__name">{s.name}</b>
-                    <p className="vbadge__rating">
-                      {rating.reviews ? <><Icon name="star" size={14} />{rating.stars.replace('★ ', '')} <span>{rating.reviews}</span></> : t('New to Vero', locale)}
-                    </p>
+                    {rating.reviews && <p className="vbadge__rating"><Icon name="star" size={14} />{rating.stars.replace('★ ', '')} <span>{rating.reviews}</span></p>}
+                    {about && <p className="vbadge__about">{about}</p>}
                     {s.tags.length > 0 && <>
                       <span className="vbadge__label">{t('Specialties', locale)}</span>
                       <ul className="vbadge__tags">{s.tags.map(tag => <li key={tag}><Icon name="check" size={13} />{t(tag, locale)}</li>)}</ul>

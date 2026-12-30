@@ -1,0 +1,109 @@
+/* ── Lookbook page (components/site/look-wall.tsx) ── */
+.home.home--studio main {
+  & .vwall { display: flex; gap: clamp(10px, 1vw, 18px); }
+  & .vwall__col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: clamp(10px, 1vw, 18px); }
+  & .vwall__intro { order: 0; display: grid; align-content: end; gap: 14px; min-height: clamp(300px, 29vw, 500px); padding: 0 clamp(4px, 1vw, 20px) clamp(8px, .9vw, 16px) 0; }
+  & .vwall__intro h1 { font-size: clamp(40px, 4.9vw, 82px); }
+
+  /* the filter: people and the salon's own words, each with a face */
+  & .vwall__tags { --card: var(--bg-2); display: flex; flex-wrap: wrap; gap: 8px; margin-top: clamp(6px, .8vw, 16px); }
+  [data-theme="dark"] & .vwall__tags { --card: #161616; }
+  & .vwall__tags button { flex: none; display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 5px 18px 5px 5px; border: 0; border-radius: 99px; background: var(--card); color: var(--fg); font: 550 16px/1.3 var(--font-sans); white-space: nowrap; cursor: pointer; transition: background-color .3s, color .3s; }
+  & .vwall__tags button:first-child { padding-left: 17px; }
+  & .vwall__tags button > span { position: relative; width: 46px; height: 46px; border-radius: 50%; overflow: hidden; }
+  & .vwall__tags img { object-fit: cover; }
+  & .vwall__tags .is-look img { object-position: 50% 16%; }
+  & .vwall__tags .is-all { display: none; } /* phones only */
+  & .vwall__tags button[aria-pressed="true"] { background: var(--accent-dark); color: #fff; }
+  @media (hover: hover) { & .vwall__tags button:not([aria-pressed="true"]):hover { background: color-mix(in srgb, var(--fg) 14%, var(--bg)); } }
+
+  /* photos stretch, so the three columns end on the same line */
+  & .vwall__look { position: relative; flex: 1 1 auto; aspect-ratio: 4 / 5; width: 100%; padding: 0; border: 0; border-radius: 20px; overflow: hidden; background: var(--bg-2); color: #fff; text-align: left; cursor: pointer; }
+  & .vwall.is-few .vwall__look { max-height: 82svh; & :is(img, video) { object-position: 50% 22%; } }
+  & .vwall__look > .img-slot { position: absolute !important; inset: 0; transition: scale .8s cubic-bezier(.16,1,.3,1); }
+  & .vwall__look:hover > .img-slot { scale: 1.04; }
+  & .vwall__cap { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 1px 10px; padding: 64px 18px 16px; background: linear-gradient(transparent, rgba(0,0,0,.72)); font-family: var(--font-sans); }
+  & .vwall__cap b { grid-column: 1; font-size: 18px; font-weight: 600; line-height: 1.3; letter-spacing: -.02em; }
+  & .vwall__cap small { grid-column: 1; font-size: 14px; line-height: 1.4; color: rgba(255,255,255,.86); }
+  & .vwall__cap svg { grid-column: 2; grid-row: 1 / span 2; transition: rotate .4s cubic-bezier(.16,1,.3,1); }
+  & .vwall__look:hover .vwall__cap svg { rotate: 90deg; }
+  & .vwall__play { position: absolute; top: 16px; right: 16px; width: 42px; height: 42px; border-radius: 50%; background: #fff; }
+  & .vwall__play::after { content: ""; position: absolute; inset: 13px 12px 13px 16px; background: #d40000; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+  /* a video fades in over its photo; the play mark is only for one that is not playing */
+  & .vlookvid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s; }
+  & .vlookvid.is-on { opacity: 1; }
+  & .vwall__play { transition: opacity .3s, scale .3s; }
+  & .vlookvid.is-on + .vwall__play { opacity: 0; scale: .7; }
+  & .vwall__none { align-self: center; }
+
+  @media (max-width: 1099px) {
+    & .vwall__tags { gap: 7px; }
+    & .vwall__tags button { min-height: 46px; padding-right: 13px; gap: 8px; font-size: 15px; }
+    & .vwall__tags button:first-child { padding-left: 14px; }
+    & .vwall__tags button > span { width: 38px; height: 38px; }
+  }
+  @media (min-width: 768px) and (max-width: 1099px) {
+    & .vwall__tags { gap: 6px; }
+    & .vwall__tags button { min-height: 40px; padding: 4px 10px 4px 4px; gap: 6px; font-size: 14px; }
+    & .vwall__tags button:first-child { padding-left: 11px; }
+    & .vwall__tags button > span { width: 32px; height: 32px; }
+  }
+  /* the title over two columns of photos */
+  @media (max-width: 767px) {
+    & .vwall { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    & .vwall__col { display: contents; }
+    & .vwall__intro { grid-column: 1 / -1; min-height: 0; padding: 8px 0 12px; text-align: center; }
+    & .vwall__intro h1 { font-size: clamp(32px, 9.4vw, 52px); }
+    & .vwall__tags { justify-content: center; }
+    & .vwall__look { border-radius: 16px; }
+    & .vwall.is-few .vwall__look { max-height: none; }
+  }
+  /* phones: a big title, the portraits in a row that stays under the bar, and a wall of wide and small photos */
+  @media (max-width: 599px) {
+    & .vpage:has(.vwall) { padding-top: 18px; }
+    & .vwall { gap: 0 10px; grid-template-rows: auto 112px; grid-auto-rows: 4vw; }
+    & .vwall__intro { display: contents; }
+    & .vwall__intro > p { display: none; }
+    :lang(si) & .vwall__intro h1 { max-width: none; font-size: clamp(24px, 7.6vw, 42px); line-height: 1.35; }
+    & .vwall__intro h1 { grid-area: 1 / 1 / auto / -1; position: relative; z-index: 4; max-width: 8em; padding-bottom: 10px; text-align: left; font-size: clamp(44px, 14.4vw, 76px); line-height: .98; }
+    /* its area runs to the end of the wall, so it can stick all the way down */
+    & .vwall__tags { grid-area: 2 / 1 / var(--end) / -1; align-self: start; position: sticky; top: var(--vlook-top, 64px); z-index: 3; flex-wrap: nowrap; justify-content: flex-start; gap: 14px; margin: 0 calc(50% - 50vw); padding: 8px var(--home-edge) 12px; background: var(--bg); box-shadow: 0 -70px 0 var(--bg); /* so no photo shows around the bar */ overflow: auto hidden; scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+    & .vwall__tags button, & .vwall__tags button:first-child { flex-direction: column; gap: 7px; min-width: 66px; min-height: 0; padding: 0; background: none; color: var(--fg-2); font-size: 14px; -webkit-user-drag: none; user-select: none; }
+    & .vwall__tags button > span { width: 66px; height: 66px; box-sizing: border-box; border: 4px solid var(--bg); transition: scale .4s cubic-bezier(.16,1,.3,1); }
+    & .vwall__tags button { position: relative; }
+    & .vwall__tags button::before { content: ""; position: absolute; z-index: 1; top: 0; left: 50%; width: 66px; height: 66px; margin-left: -33px; border-radius: 50%; box-shadow: inset 0 0 0 2.5px var(--accent); scale: .8; opacity: 0; transition: scale .4s cubic-bezier(.16,1,.3,1), opacity .25s; }
+    & .vwall__tags button[aria-pressed="true"] { background: none; color: var(--fg); }
+    & .vwall__tags button[aria-pressed="true"]::before { scale: 1; opacity: 1; }
+    & .vwall__tags .is-all { display: grid; place-items: center; background: linear-gradient(150deg, #ff4a4a, var(--accent-dark)); background-clip: padding-box; color: #fff; }
+
+    & .vwall__look { grid-area: var(--r) / 1 / span var(--s) / auto; grid-column: var(--c); aspect-ratio: auto; height: calc(var(--s) * 4vw - 10px); border-radius: 20px; }
+    & .vwall__look.is-wide { border-radius: 28px; }
+    & .vwall__look > .img-slot, & .vwall__look > .vlookvid { inset: -5% 0 !important; height: 110% !important; }
+    & .vwall__look :is(img, video) { object-position: 50% 25%; }
+    & .vwall__cap { padding: 56px 14px 13px; & b { font-size: 16px; } & small, & svg { display: none !important; } }
+    & .is-wide .vwall__cap { padding: 110px 22px 22px; & b { font-size: clamp(25px, 7.8vw, 32px); line-height: 1.16; letter-spacing: -.04em; } & small { display: block !important; margin-top: 4px; font-size: 16px; } }
+    & .is-wide .vwall__play { display: none; } /* it plays by itself */
+    & .vwall__play { top: 12px; right: 12px; width: 34px; height: 34px; }
+    & .vwall__play::after { inset: 11px 10px 11px 13px; }
+    /* photos rise into place and drift a little in their frame as the page scrolls */
+    @supports (animation-timeline: view()) {
+      @media (prefers-reduced-motion: no-preference) {
+        & .vwall__look { animation: vlook-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+        & .vwall__look > .img-slot, & .vwall__look > .vlookvid { animation: vlook-drift linear both; animation-timeline: view(); }
+      }
+    }
+  }
+}
+/* phones: the bar slides away on the way down, and the portraits take its place */
+@media (max-width: 599px) {
+  .home.home--studio main .vwall__tags { transition: translate .35s cubic-bezier(.16,1,.3,1); }
+  .home.home--studio:has(.home-header.is-hidden) main .vwall__tags { translate: 0 -58px; }
+}
+/* the filter: photos that stay glide to their new place, the others fade out or in */
+::view-transition-group(.look) { animation-duration: .55s; animation-timing-function: cubic-bezier(.3, .9, .3, 1); }
+::view-transition-old(.look), ::view-transition-new(.look) { height: 100%; object-fit: cover; mix-blend-mode: normal; animation-duration: .35s; }
+::view-transition-new(.look) { animation-name: none; }
+::view-transition-new(.look):only-child { animation-name: vlook-in; }
+@keyframes vlook-in { from { opacity: 0; scale: .94; } }
+@keyframes vlook-rise { from { transform: translateY(48px) scale(.94); } }
+@keyframes vlook-drift { from { translate: 0 -4%; } to { translate: 0 4%; } }

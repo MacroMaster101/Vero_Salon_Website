@@ -1,0 +1,33 @@
+/* The salon's daily off time: in the booking times, the Change time window and the hours page. */
+.offrow { display: flex; align-items: center; gap: 9px; min-height: 46px; margin: 0; padding: 8px 14px; border-radius: 13px; color: var(--fg-2); font-size: 14.5px; line-height: 1.35;
+  background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--fg) 7%, transparent) 0 7px, transparent 7px 14px); border: 1.5px dashed color-mix(in srgb, var(--fg) 18%, transparent); }
+.offrow b { color: var(--fg); font-weight: 600; }
+.offrow span { margin-left: auto; font-variant-numeric: tabular-nums; }
+.offrow > svg, .offcup { flex: none; color: var(--accent-text); }
+.offcup g { animation: off-steam 2.4s ease-in-out infinite alternate; }
+@keyframes off-steam { from { opacity: .25; transform: translateY(1.5px); } to { opacity: 1; transform: translateY(-1px); } }
+@media (prefers-reduced-motion: reduce) { .offcup g { animation: none; } }
+/* a gap in the middle of one part of the day */
+:is(.vbk__slots, .vacc-when__slots) > .offrow { grid-column: 1 / -1; }
+
+/* hours page: each day drawn to scale */
+.hweek { container-type: inline-size; list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.hweek li { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); align-items: center; gap: 14px; padding: 5px 8px 5px 12px; border-radius: 15px; color: var(--fg-2); font-size: 14px; }
+.hweek li.is-today { background: var(--accent-tint); color: var(--accent-text); font-weight: 700; }
+.hweek__bar { display: flex; gap: 4px; height: 44px; }
+.hweek__bar > * { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 0 6px; border-radius: 11px; overflow: hidden; font-size: 13.5px; font-weight: 600; line-height: 1.2; text-align: center; font-variant-numeric: tabular-nums; }
+.hweek__off span { white-space: nowrap; }
+.hweek__on { background: #c4060d; color: #fff; }
+.hweek__off { color: var(--fg-2); border: 1.5px dashed color-mix(in srgb, var(--fg) 20%, transparent);
+  background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--fg) 8%, transparent) 0 7px, transparent 7px 14px); }
+@container (max-width: 760px) { .hweek__off span { display: none; } }
+/* Sinhala words are longer: the drawn gap already shows the time, and on a phone the cup alone says it */
+@container (max-width: 1400px) { :lang(si) .hweek__off span { display: none; } }
+@container (max-width: 480px) { :lang(si) .hweek__off:not(:only-child) { font-size: 0; gap: 0; } }
+@container (max-width: 480px) {
+  .hweek li { grid-template-columns: minmax(0, 1fr); gap: 5px; padding: 7px 8px 8px; }
+  .hweek__bar > * { padding: 0 3px; gap: 4px; font-size: 12.5px; }
+}
+/* the hours are the only card on the owner's page */
+.acontent-grid:has(> .acsec:only-child) { grid-template-columns: minmax(0, 1fr); }
+.ahours-row__brk { display: inline-flex; align-items: center; gap: 6px; }

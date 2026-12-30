@@ -1,4 +1,5 @@
 'use client';
+import { localDate } from '@/lib/i18n/local-date';
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import type { GalleryItem } from '@/lib/supabase/types';
 import { ImgSlot } from '@/components/site/img-slot';
@@ -67,7 +68,7 @@ export function LookbookLightbox({ active, origin, locale, onClose }: { active: 
   }, [active]);
 
   const added = active?.created_at
-    ? new Intl.DateTimeFormat(locale === 'si' ? 'si-LK' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(active.created_at))
+    ? localDate(active.created_at, locale, { day: 'numeric', month: 'long', year: 'numeric' })
     : null;
 
   return <dialog

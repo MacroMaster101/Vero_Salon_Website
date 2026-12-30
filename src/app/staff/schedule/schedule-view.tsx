@@ -6,7 +6,7 @@ import {
   type StaffBooking, type AdminBookingStatus,
 } from '@/lib/staff/view';
 import { AdminTitle, AdminEmpty } from '@/components/admin/admin-title';
-import { useT } from '@/lib/i18n/locale-context';
+import { useLocale, useT } from '@/lib/i18n/locale-context';
 
 export function ScheduleView({
   initialUpcoming, initialHistory, services,
@@ -16,6 +16,7 @@ export function ScheduleView({
   services: { id: string; name: string }[];
 }) {
   const tr = useT();
+  const locale = useLocale();
   const [upcoming, setUpcoming] = useState<StaffBooking[]>(initialUpcoming);
   const [history, setHistory] = useState<StaffBooking[]>(initialHistory);
   const [showHistory, setShowHistory] = useState(false);
@@ -29,7 +30,7 @@ export function ScheduleView({
     setHistory((l) => applyReschedule(l, id, s, e));
   };
 
-  const groups = groupByDay(upcoming);
+  const groups = groupByDay(upcoming, locale);
   const historyDesc = [...history].reverse();
   const waiting = upcoming.filter((b) => b.status === 'confirmed').length;
   const doneRecent = history.filter((b) => b.status === 'completed').length;
@@ -64,12 +65,12 @@ export function ScheduleView({
         ))
       )}
 
-      <section style={{ marginTop: 30 }}>
+      <section style={{ marginTop: '1.875rem' }}>
         <button type="button" className="btn btn--ghost" onClick={() => setShowHistory((v) => !v)} aria-expanded={showHistory}>
           {showHistory ? tr('Hide history') : `${tr('Recent history')} (${history.length})`}
         </button>
         {showHistory && (
-          <div className="sd-timeline" style={{ marginTop: 12 }}>
+          <div className="sd-timeline" style={{ marginTop: '0.75rem' }}>
             {historyDesc.length === 0 ? (
               <p className="step__hint">{tr('No history yet.')}</p>
             ) : (

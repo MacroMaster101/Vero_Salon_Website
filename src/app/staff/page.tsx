@@ -2,11 +2,10 @@ import { getProfile } from '@/lib/supabase/auth';
 import { getMyAssignedBookings } from '@/lib/staff/bookings';
 import { getServiceNames } from '@/lib/queries';
 import { colomboDayWindow } from '@/lib/staff/view';
+import { getLocale } from '@/app/locale-action';
+import { dateText } from '@/lib/visit-time';
 import { TodayView } from './today-view';
 import { AdminTitle, AdminEmpty } from '@/components/admin/admin-title';
-
-const TZ = 'Asia/Colombo';
-const dayTitleFmt = new Intl.DateTimeFormat('en-LK', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'short' });
 
 export default async function StaffTodayPage() {
   const profile = await getProfile();
@@ -31,7 +30,7 @@ export default async function StaffTodayPage() {
     <TodayView
       initialBookings={bookings}
       services={services}
-      dayTitle={dayTitleFmt.format(new Date())}
+      dayTitle={dateText(new Date(), await getLocale(), { weekday: 'long', day: 'numeric', month: 'short' })}
     />
   );
 }

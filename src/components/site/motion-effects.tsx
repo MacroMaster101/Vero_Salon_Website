@@ -118,10 +118,11 @@ export function MotionEffects({ path }: { path: string }) {
       const button = (event.target as Element | null)?.closest?.<HTMLElement>(MAGNET) ?? null;
       if (button !== magnet) release();
       if (!button) return;
-      magnet = button;
       const box = button.getBoundingClientRect();
-      const x = (event.clientX - box.left - box.width / 2) * 0.18;
-      const y = (event.clientY - box.top - box.height / 2) * 0.28;
+      if (box.width > 260) return; // a full-width button would slide out of its card
+      magnet = button;
+      const x = (event.clientX - box.left - box.width / 2) * 0.03;
+      const y = (event.clientY - box.top - box.height / 2) * 0.08;
       button.style.transition = 'translate .35s cubic-bezier(.16,1,.3,1)';
       button.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
     };

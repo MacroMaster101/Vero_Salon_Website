@@ -1,5 +1,6 @@
 'use client';
 import type { ReactNode } from 'react';
+import { DragHandle } from '@/components/admin/drag-list';
 import { useT } from '@/lib/i18n/locale-context';
 
 /** Image with the home page's one-shot onError fallback swap (services-tabs). */
@@ -63,6 +64,7 @@ export function MediaCard({ media, title, price, meta, dur, badges = [], childre
             ))}
           </span>
         )}
+        <DragHandle name={title} />
       </div>
       <div className="mcard__body">
         <div className="mcard__top">

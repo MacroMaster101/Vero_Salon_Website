@@ -23,9 +23,9 @@ export function VideoField({ name, label = 'Video', defaultValue = '' }: { name:
     setBusy(true);
     try {
       const ticket = await createVideoUpload(file.type, file.size);
-      if ('error' in ticket) { setError(ticket.error); return; }
+      if ('error' in ticket) { setError(tr(ticket.error)); return; }
       const { error: upErr } = await createClient().storage.from('media').uploadToSignedUrl(ticket.path, ticket.token, file, { contentType: file.type });
-      if (upErr) { setError(upErr.message); return; }
+      if (upErr) { setError(tr('Upload failed. Please try again.')); return; }
       setUrl(ticket.url);
     } catch {
       setError(tr('Upload failed. Please try again.'));

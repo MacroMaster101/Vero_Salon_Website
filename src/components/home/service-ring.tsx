@@ -188,7 +188,7 @@ export function ServiceRing({ cards, label }: { cards: RingCard[]; label: string
             if (i !== front) { e.preventDefault(); bringToFront(i); }
           }}
         >
-          <span className="svm-card__photo" style={{ ['--focus' as string]: card.focus }}><ImgSlot src={card.image} alt="" sizes="(max-width: 767px) 70vw, 420px" /></span>
+          <span className="svm-card__photo" style={{ ['--focus' as string]: card.focus }}><ImgSlot src={card.image} alt="" sizes="(max-width: 767px) 70vw, max(420px, 22vw)" /></span>
           <span className="svm-card__body">
             <b className="svm-card__name">{card.name}</b>
             {card.note && <span className="svm-card__note">{card.note}</span>}

@@ -20,8 +20,6 @@
 .home .salon-hero-rotation .studio-hero-image { right:calc(-1 * var(--home-edge)); }
 .home.home--studio .home-btn { font-size:clamp(14px,.2vw + 12px,18px); min-height:44px; }
 .home .salon-lightbox__close { width:44px; height:44px; }
-.home-modal :is(p, input, label, select, .home-btn) { font-size:16px; line-height:1.7; }
-.home-modal__title { font-size:28px; line-height:1.3; }
 .home.home--studio :is(.home-link, .salon-section-link) { font-size:clamp(14px,.18vw + 12px,17px); line-height:1.6; }
 .home.home--studio :is(.salon-look-tile__caption b) { font-size:var(--text-card); line-height:1.45; }
 .home .home-header .nav__cta { font-size:14px; }
@@ -30,19 +28,13 @@
 .home .salon-home-story p { max-width:52ch; }
 .home .salon-look-editorial { grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:clamp(25px,3vw,72px); }
 .home .salon-look-tile--feature { min-height:clamp(480px,42vw,1100px); }
-.home .legal-wrap { width:100%; max-width:none; padding-inline:var(--home-edge); }
-.home .legal-lead,.home .legal-section p,.home .legal-section li { font-size:var(--text-body); line-height:1.85; }
 .auth__lead { font-size:16px; line-height:1.7; }
-.home-modal__body--done .confirm > p { font-size:16px!important; line-height:1.8!important; }
 .booking-contact-options { min-width:0; grid-template-columns:minmax(0,1fr); }
 .booking-contact-options .home-btn { min-width:0; white-space:normal; min-height:48px; font-size:16px!important; line-height:1.6; }
 .booking-contact-options .home-btn > svg { flex-shrink:0; }
 .booking-contact-options .home-btn > span { min-width:0; white-space:normal; overflow-wrap:anywhere; }
 .salon-lightbox__close { width:44px; height:44px; }
 :lang(si) .home .home-hero__display { font-size:clamp(32px,3.4vw,88px); line-height:1.5; letter-spacing:0; }
-@media(min-width:2000px) {
-  .home .home-head { gap:80px; }
-}
 @media(min-width:1024px) and (max-width:1600px) {
   .home .home-header .home-header__inner { gap:18px; }
   .home .home-header__actions { gap:9px; padding-left:12px; }

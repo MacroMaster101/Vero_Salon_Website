@@ -35,6 +35,7 @@ export function ScheduleList({ rows, canDelete = true }: { rows: SchedRow[]; can
                 <DeleteForm
                   action={deleteBooking}
                   id={r.id}
+                  iconOnly
                   confirm={`${r.reference} · ${r.customer} — ${tr('Delete this booking? This cannot be undone.')}`}
                 />
               </span>}

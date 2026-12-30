@@ -1,5 +1,6 @@
 'use client';
 import { useId, useState, type ComponentProps } from 'react';
+import { useTypedEarly } from '@/lib/use-typed-early';
 import { slPhoneLocal } from '@/lib/validators';
 import { FlagLk } from './flag-lk';
 
@@ -14,13 +15,16 @@ export function PhoneInput({ value, onChange, onBlur, className = '', ...input }
   const local = slPhoneLocal(value);
   const digits = local.replace(/[\s-]/g, '');
   const tidy = /^\d{9}$/.test(digits) ? digits.replace(/^(..)(...)/, '$1 $2 ') : local;
+  const shown = typing ? local : tidy;
+  const take = (typed: string) => { const next = slPhoneLocal(typed); onChange(next && `0${next}`); };
+  const box = useTypedEarly(shown, take);
   return (
     <div className="phone">
       <div className="phone__dial" id={dialId}><FlagLk />+94</div>
       <input
-        autoComplete="tel" placeholder="77 123 4567" {...input} type="tel" inputMode="tel" className={`phone__input ${className}`}
-        value={typing ? local : tidy}
-        onChange={(e) => { setTyping(true); const next = slPhoneLocal(e.target.value); onChange(next && `0${next}`); }}
+        autoComplete="tel" placeholder="77 123 4567" {...input} ref={box} type="tel" inputMode="tel" className={`phone__input ${className}`}
+        value={shown}
+        onChange={(e) => { setTyping(true); take(e.target.value); }}
         onBlur={(e) => { setTyping(false); onBlur?.(e); }}
         aria-describedby={[dialId, input['aria-describedby']].filter(Boolean).join(' ')}
       />

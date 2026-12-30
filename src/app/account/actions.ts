@@ -1,7 +1,9 @@
 'use server';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import { getProfile } from '@/lib/supabase/auth';
+import { getProfile, getUser } from '@/lib/supabase/auth';
+import { wrongPassword } from '@/lib/account/check-password';
+import { signInMethods } from '@/lib/account/sign-in-methods';
 import { isDeleteConfirmed } from '@/lib/account/guards';
 import { deleteUserData } from '@/lib/account/delete';
 
@@ -16,6 +18,11 @@ export async function deleteMyAccount(_prev: { error: string } | undefined, form
   }
   if (!isDeleteConfirmed(String(formData.get('confirm') ?? ''))) {
     return { error: 'Type DELETE to confirm.' };
+  }
+  const user = await getUser();
+  if (user?.email && signInMethods(user).password) {
+    const wrong = await wrongPassword(user.email, formData.get('current'));
+    if (wrong) return { error: wrong };
   }
   const result = await deleteUserData(profile.userId); // userId from the session, never from input
   if (!result.ok) return { error: `Deletion failed (${result.step}). Please contact the salon.` };

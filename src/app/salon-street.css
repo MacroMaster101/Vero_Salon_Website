@@ -1,0 +1,150 @@
+/* ── The salon street (components/booking/salon-street.tsx) ──
+   Every size comes from --h, the height of the scene. One customer's round takes
+   --t: walk in, a moment inside, walk home. The three rounds are a third apart, so
+   the door, which has its own third-long loop, is always open for whoever is at it. */
+.vst { display: none; }
+.vst__scene {
+  --h: min(100cqh, 290px); --t: 33s; --v: 48s; --edge: calc(var(--h) * .1); --p: calc(var(--h) * .25); --way: calc(var(--h) * .17); /* the road */
+  --wall: #f4e7d8; --base: #d8c5b0; --sign: #1a1a1a; --frame: #2a2624; --warm: #ffdf9e; --glass: #ffeec9; --leaf: #9cc3a2; --trunk: #b69a80; --post: #8b8580; --sky: linear-gradient(#ffe9e6, #fff7ef); --path: #e4d9cf; --road: #8d8886; --pane: #dff0f5;
+  position: absolute; inset: auto 0 0; height: var(--h); clip-path: inset(0 round 26px); overflow: clip; /* vehicles waiting outside must not make the page wider */
+}
+[data-theme="dark"] .vst__scene { --wall: #4a3a36; --base: #362a28; --sign: #cc0000; --frame: #17110f; --leaf: #2f4b3d; --trunk: #4d3c32; --post: #6d6765; --sky: linear-gradient(#191724, #2d1f27); --path: #4a3f3c; --road: #252226; --pane: #ffe3a6; }
+.vst__scene > * { position: absolute; }
+.vst__scene svg { display: block; overflow: visible; }
+.vst__sky { inset: 0; background: var(--sky); }
+.vst__ground { inset: auto 0 0; height: calc(var(--way) + var(--h) * .025); background: var(--path); }
+.vst__road { inset: auto 0 0; height: var(--way); background: linear-gradient(90deg, #fff 55%, transparent 0) 0 46% / calc(var(--h) * .16) max(1px, var(--h) * .009) repeat-x, var(--road); }
+[data-theme="dark"] .vst__road { background: linear-gradient(90deg, #85807c 55%, transparent 0) 0 46% / calc(var(--h) * .16) max(1px, var(--h) * .009) repeat-x, var(--road); }
+.vst__far { bottom: var(--way); left: 3%; height: calc(var(--h) * .8); aspect-ratio: 300 / 170; }
+.vst-shop { right: var(--edge); bottom: var(--way); height: calc(var(--h) * .8); width: calc(var(--h) * 1.506); font-family: var(--font-sans); }
+
+/* the parking lot: --at is how far a bay is from the shop's edge, --w how long the vehicle is, both in heights of the scene */
+.vst__bay { --need: calc(var(--edge) + (var(--at) + var(--w)) * var(--h)); right: calc(var(--edge) + var(--at) * var(--h)); bottom: calc(var(--way) - var(--h) * .012); width: min(var(--w) * var(--h), max(0px, (100cqw - var(--need)) * 99)); overflow: hidden; }
+.vst__bay.is-1 { --at: 2.12; --w: .64; }
+.vst__bay.is-2 { --at: 2.84; --w: .36; }
+.vst__bay.is-3 { --at: 3.28; --w: .68; }
+.vst__sign { right: calc(var(--edge) + var(--h) * 2.02); bottom: var(--way); height: calc(var(--h) * .46); aspect-ratio: 24 / 70; }
+/* the visitor: along the road, up into the first bay, away again; in front of people only while on the road */
+.vst__visitor { --w: calc(var(--h) * .46); --bay: calc(100cqw - var(--edge) - var(--h) * 1.55 - var(--w)); z-index: 1; left: 0; bottom: calc(var(--way) - var(--h) * .012); animation: vst-front var(--v) step-end infinite; }
+.vst__visitor span { display: block; width: var(--w); transform: translateX(var(--bay)); animation: vst-visit var(--v) linear infinite; }
+.vst__drive { --w: calc(var(--h) * 1.25); z-index: 3; left: 0; bottom: calc(var(--h) * .075); width: var(--w); animation: vst-drive var(--v) linear calc(var(--v) * var(--from)) infinite both; }
+.vst__drive.is-bus { --from: -.72; }
+.vst__drive.is-bike { --w: calc(var(--h) * .38); --from: -.18; }
+.vst__drive.is-near { --w: calc(var(--h) * .7); --from: -.9; z-index: 4; bottom: calc(var(--h) * .008); animation-direction: reverse; animation-name: vst-drive-near; }
+.vst__drive.is-van { --w: calc(var(--h) * .74); --from: -.55; }
+.vst__drive.is-scooter { --w: calc(var(--h) * .4); --from: -.25; }
+.vst__drive.is-near svg { transform: scaleX(-1); }
+.vst [transform] > g { transform-origin: 0 0; }
+
+.vst__walk { --off: calc(var(--p) * -2.2); --door: calc(100cqw - var(--edge) - var(--h) * 1.203 - var(--p) / 2); z-index: 2; display: flex; bottom: calc(var(--way) - var(--h) * .012); left: 0; animation: vst-round var(--t) linear infinite both; }
+.vst__walk.is-2 { animation-delay: calc(var(--t) / -3); }
+.vst__walk.is-3 { animation-delay: calc(var(--t) / -1.5); }
+.vst-person { width: var(--p); height: calc(var(--p) * 1.875); flex: none; animation: vst-turn var(--t) step-end infinite; animation-delay: inherit; }
+.vst-person.is-boy { width: calc(var(--p) * .7); height: calc(var(--p) * 1.3125); align-self: flex-end; margin-left: calc(var(--p) * -1.62); }
+.vst-before, .vst-after { animation: vst-before var(--t) step-end infinite; }
+.vst-after { animation-name: vst-after; }
+.is-2 :is(.vst-before, .vst-after) { animation-delay: calc(var(--t) / -3); }
+.is-3 :is(.vst-before, .vst-after) { animation-delay: calc(var(--t) / -1.5); }
+
+/* the step */
+.vst-thigh { animation: vst-thigh 1.05s ease-in-out infinite; }
+.vst-shin { animation: vst-shin 1.05s ease-in-out infinite; }
+.vst-arm { animation: vst-arm 1.05s ease-in-out infinite; }
+.vst-fore { transform: rotate(-16deg); }
+:is(.vst-thigh, .vst-shin, .vst-arm).is-far { animation-delay: -.525s; }
+.vst-bob { animation: vst-bob .525s ease-in-out infinite; }
+.is-boy :is(.vst-thigh, .vst-shin, .vst-arm) { animation-duration: .8s; }
+.is-boy :is(.vst-thigh, .vst-shin, .vst-arm).is-far { animation-delay: -.4s; }
+.is-boy .vst-bob { animation-duration: .4s; }
+.vst-up { transform: rotate(-112deg); }
+.vst-wave { animation: vst-wave .7s ease-in-out infinite alternate; }
+
+/* the shop */
+.vst .vst-door { transform-origin: 42px 0; animation: vst-door calc(var(--t) / 3) ease-in-out infinite; }
+.vst-stripes { animation: vst-stripes 2.4s linear infinite; }
+.vst-shine { animation: vst-shine 9s ease-in-out infinite; }
+.vst-host-wave { animation: vst-host 1.1s ease-in-out infinite alternate; }
+.vst .vst-host { transform-origin: 116px 168px; animation: vst-sway 3.4s ease-in-out infinite alternate; }
+.vst .vst-lamp { opacity: .55; }
+[data-theme="dark"] .vst .vst-lamp { opacity: 1; filter: drop-shadow(0 0 7px #ffd98a); }
+
+@keyframes vst-round {
+  0% { transform: translateX(var(--off)); opacity: 1; }
+  33.5% { transform: translateX(var(--door)); opacity: 1; }
+  35% { transform: translateX(calc(var(--door) + 6px)) scale(.94); opacity: 0; }
+  50% { transform: translateX(calc(var(--door) + 6px)) scale(.94); opacity: 0; }
+  51.5% { transform: translateX(var(--door)); opacity: 1; }
+  85%, 100% { transform: translateX(var(--off)); opacity: 1; }
+}
+@keyframes vst-turn { 0% { transform: none; } 43% { transform: scaleX(-1); } }
+@keyframes vst-before { 0% { opacity: 1; } 43% { opacity: 0; } }
+@keyframes vst-after { 0% { opacity: 0; } 43% { opacity: 1; } }
+@keyframes vst-drive { 0% { transform: translateX(calc(var(--w) * -1 - 12px)); } 22%, 100% { transform: translateX(calc(100cqw + 12px)); } }
+@keyframes vst-drive-near { 0%, 78% { transform: translateX(calc(var(--w) * -1 - 12px)); } 100% { transform: translateX(calc(100cqw + 12px)); } }
+@keyframes vst-visit {
+  0% { transform: translate(calc(var(--w) * -1 - 12px), calc(var(--h) * .085)); }
+  9% { transform: translate(calc(var(--bay) - var(--h) * .55), calc(var(--h) * .085)); animation-timing-function: ease-out; }
+  14%, 60% { transform: translateX(var(--bay)); }
+  60% { animation-timing-function: ease-in; }
+  65% { transform: translate(calc(var(--bay) + var(--h) * .55), calc(var(--h) * .085)); }
+  80%, 100% { transform: translate(calc(100cqw + 12px), calc(var(--h) * .085)); }
+}
+@keyframes vst-front { 0% { z-index: 3; } 12% { z-index: 1; } 61.5% { z-index: 3; } }
+/* thirds of a round: someone goes in at 34% (0-5% here), someone comes out at 50% (50% here) */
+@keyframes vst-door { 0%, 5% { transform: scaleX(.16); } 13%, 43% { transform: none; } 49%, 57% { transform: scaleX(.16); } 65%, 93% { transform: none; } 99%, 100% { transform: scaleX(.16); } }
+@keyframes vst-thigh { 0%, 100% { transform: rotate(-27deg); } 50% { transform: rotate(25deg); } }
+@keyframes vst-shin { 0%, 100% { transform: rotate(4deg); } 25% { transform: rotate(6deg); } 50% { transform: rotate(16deg); } 78% { transform: rotate(48deg); } }
+@keyframes vst-arm { 0%, 100% { transform: rotate(26deg); } 50% { transform: rotate(-26deg); } }
+@keyframes vst-bob { 50% { transform: translateY(-2px); } }
+@keyframes vst-wave { from { transform: rotate(-68deg); } to { transform: rotate(-22deg); } }
+@keyframes vst-host { from { transform: rotate(-26deg); } to { transform: rotate(24deg); } }
+@keyframes vst-sway { from { transform: rotate(-1.2deg); } to { transform: rotate(1.6deg); } }
+@keyframes vst-stripes { to { transform: translateY(24px); } }
+@keyframes vst-shine { 0%, 60% { transform: translateX(-60px); } 90%, 100% { transform: translateX(150px); } }
+
+/* under a step: only the room that is left */
+.vst.is-away *, .vst.is-away { animation-play-state: paused; }
+@media (min-width: 600px) {
+  .vbook :is(.is-when, .is-details) { display: flex; flex-direction: column; }
+  .vbook :is(.is-when, .is-details) > * { flex: none; }
+  .vbook .vbk__main > .vst { flex: 1 1 0; display: block; position: relative; min-height: 0; margin-top: 18px; container: street / size; }
+  .vst > .vst__scene { --h: min(100cqh, 340px); inset: 0 0 auto; display: none; }
+}
+/* phones: a strip at the end of the details, and under the times when there is room */
+@media (max-width: 599px) {
+  /* lighter on the processor: traffic and a wave, nobody walking (measured: about a quarter of the work) */
+  .vst__walk { display: none; }
+  .vst :is(.vst-door, .vst-stripes, .vst-shine, .vst-host) { animation: none; }
+  .vbook .is-when { display: flex; flex-direction: column; }
+  .vbook .is-when > * { flex: none; }
+  /* never less than the help button needs */
+  .vbook .is-when > .vst { flex: 1 0 72px; display: block; position: relative; min-height: 72px; margin: 10px 0 0; container: street / size; }
+  /* the shop at the left, one car parked whole beside it, both clear of the help button */
+  .vst > .vst__scene {
+    --h: min(100cqh, (100cqw - 66px) * .42); --shop: calc(12px + var(--h) * 1.52);
+    & .vst-shop { right: auto; left: 12px; }
+    & .vst__sign { right: auto; left: var(--shop); }
+    & .vst__bay.is-1 { right: auto; left: calc(var(--shop) + var(--h) * .22); width: calc(var(--h) * .64); }
+    & .vst__far { left: calc(var(--shop) + var(--h) * .1); }
+    & :is(.vst__bay:not(.is-1), .vst__visitor) { display: none; }
+  }
+  .vbook .is-details > .vst { display: block; position: relative; height: calc((100vw - 106px) * .42); margin: 22px 0 0; container: street / size; }
+}
+/* under the ticket: along the bottom of the whole page, in the room that is left */
+@media (min-width: 600px) {
+  .vbook .vbk-done > .vst { flex: 0 1000 250px; display: block; position: relative; min-height: 0; margin-top: 14px; container: street / size; }
+  .vbk-done > .vst > .vst__scene { --h: 100cqh; --edge: 98px; --t: 48s; --v: 60s; inset: 0; clip-path: none; }
+  .vbk-done .vst__sky { display: none; }
+}
+@media (max-width: 599px) { .vbook .vbk-done > .vst { flex: none; display: block; position: relative; height: calc((100vw - 106px) * .42); margin: 20px 20px 16px; container: street / size; } }
+/* still: everyone where they can be seen, nobody mid-step */
+@media (prefers-reduced-motion: reduce) {
+  .vst *, .vst .vst-door { animation: none; }
+  .vst-after { opacity: 0; }
+  .vst__walk { transform: translateX(calc(var(--door) - var(--p) * 1.6)); }
+  .vst__walk.is-2 { transform: translateX(30cqw); }
+  .vst__walk.is-3, .vst__drive { display: none; }
+}
+@container street (min-height: 56px) { .vst > .vst__scene { display: block; } }
+/* clear of the help button */
+@media (max-width: 899px) { .vst > .vst__scene { --edge: 84px; } }

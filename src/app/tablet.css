@@ -1,0 +1,124 @@
+/* ── Tablets ──
+   The header still has the menu button here (below 1024px), but there is room for more
+   than a phone's layout. Loaded after every page's own CSS. */
+
+/* the menu: as wide as the page, every page in view (site-menu.tsx: ROOMY) */
+@media (min-width: 600px) and (max-width: 1023px) and (min-height: 600px) {
+  .vmenu:not(.vmenu--desk) {
+    & .vmenu__sheet { inset-inline: 8px; width: auto; height: auto; max-height: calc(100% - 16px); }
+    & .vmenu__head { padding: max(14px, env(safe-area-inset-top)) 16px 14px 18px; }
+    & .vmenu__body { padding: 0 14px; }
+    & .vmenu__list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    & .vmenu__list > li { border-radius: 22px; }
+    /* the photo takes whatever its card's links leave */
+    & .vmenu__top { flex-direction: column-reverse; gap: 10px; padding: 8px 8px 10px; }
+    & .vmenu__words { flex: none; align-self: auto; padding-inline: 10px; }
+    & .vmenu__pic { flex: 1 0 clamp(96px, 12vh, 170px); width: 100%; }
+    & .vmenu__pic i { display: none; }
+    & .vmenu__fold { grid-template-rows: 1fr; visibility: visible; }
+    & .vmenu__fold ul { padding: 0 8px 8px; }
+    & .vmenu__fold li a { min-height: 46px; padding: 4px 8px; }
+    & .vmenu__fold li a > :first-child { width: 36px; height: 36px; }
+    & .vmenu__fold small { display: none; }
+    & .vmenu__all { margin: 0 18px 4px; }
+    & .vmenu__foot { padding: 12px 14px max(14px, env(safe-area-inset-bottom)); }
+    & .vmenu__acts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+}
+/* small tablets: slimmer photos, so it all fits without scrolling */
+@media (min-width: 600px) and (max-width: 767px) and (min-height: 600px) {
+  .vmenu:not(.vmenu--desk) {
+    & .vmenu__pic { flex-basis: clamp(56px, 7vh, 110px); }
+    & .vmenu__fold li a { min-height: 44px; padding-block: 2px; }
+    & .vmenu__me { padding: 8px; }
+  }
+}
+/* wider: all four side by side */
+@media (min-width: 880px) and (max-width: 1023px) and (min-height: 600px) {
+  .vmenu:not(.vmenu--desk) {
+    & .vmenu__list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    & .vmenu__fold li a { gap: 10px; padding-inline: 6px; }
+    & .vmenu__all { margin-inline: 14px; font-size: 14px; }
+  }
+}
+
+/* the bar: a laptop's bar with the menu button in place of the links, so the menu
+   does not repeat the language, theme, sign in and account it already shows */
+@media (min-width: 700px) and (max-width: 1023px) and (min-height: 600px) {
+  .home .home-header {
+    & .home-header__actions { gap: 10px; }
+    & .home-header__lang { display: flex; }
+    & .theme-toggle { display: grid; }
+    & .nav-profile { display: block; }
+    & .nav__cta { display: inline-flex; height: 46px; border-radius: 14px; }
+  }
+  .home .home-header.is-raised .nav__cta { height: 40px; border-radius: 999px; }
+  .vmenu:not(.vmenu--desk) {
+    & .vmenu__head > :not(.vmenu__brand, .vmenu__x), & .vmenu__foot { display: none; }
+    & .vmenu__body { padding-bottom: 14px; }
+  }
+}
+
+/* home: words on the left, portrait on the right, as on a PC */
+@media (min-width: 700px) and (max-width: 1023px) {
+  .home.home--studio .home-hero {
+    & .home-hero__grid { grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); grid-template-rows: auto; align-items: center; gap: 0 12px; }
+    & .home-hero__grid > .studio-hero-copy { display: block; grid-area: 1 / 1; position: relative; z-index: 3; }
+    & .home-hero__grid > .salon-hero-rotation { grid-area: 1 / 2; order: 0; height: clamp(440px, 66vw, 620px); min-height: 0; margin-top: 8px; }
+    & .home-hero__grid > .hero-floats { grid-area: 1 / 2; }
+    & .home-hero__grid > .studio-hero-copy > .home-eyebrow { margin: 0 0 20px; font-size: 11px; padding-inline: 12px; white-space: nowrap; }
+    & .home-hero__display { font-size: clamp(46px, 7vw, 68px); }
+    &:lang(si) .home-hero__display { font-size: clamp(30px, 4.3vw, 42px); line-height: 1.42; }
+    & .home-hero__grid > .hero-floats { align-self: center; height: clamp(440px, 66vw, 620px); }
+    & .fc { scale: .86; }
+    & .fc--booking { left: -2%; bottom: 8%; transform-origin: left bottom; }
+    & .fc--walkin { right: 0; bottom: 15%; transform-origin: right bottom; }
+    & .ht--clippers { left: -3%; }
+  }
+}
+
+/* the dashboards' menu (shown up to 860px): as wide as the page, no stretched rows */
+@media (min-width: 600px) and (max-width: 860px) and (min-height: 600px) {
+  .vmenu--desk {
+    & .vmenu__sheet { inset-inline: 8px; width: auto; height: auto; max-height: calc(100% - 16px); }
+    & .vmenu__head { padding: 14px 16px 12px 18px; }
+    & .vmenu__body { gap: 16px; padding: 4px 14px 0; }
+    & .vmenu__foot { padding: 14px; }
+    & .vmenu__acts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    & .vdesk a { padding: 8px 14px 8px 10px; }
+  }
+  .vmenu--desk .vdesk ul, .vmenu--desk.is-few .vdesk ul { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(64px, auto); gap: 9px; }
+  .vmenu--desk .vdesk li:last-child:nth-child(odd) { grid-column: auto; }
+  .vmenu--desk.is-few .vdesk a { flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 14px; min-height: 150px; padding: 16px; }
+}
+
+/* the dashboards' bookings table: when its column is too narrow for seven columns,
+   each booking becomes a two-line row with every button in view. (Phones get cards: globals.css) */
+.btable { overflow-x: auto; container: btable / inline-size; }
+.btable .tag { white-space: nowrap; }
+@media (min-width: 641px) {
+  .btable__when { white-space: nowrap; }
+  .btable__when:lang(si) { white-space: normal; min-width: 8.6em; } /* longer dates: two lines, never over the service */
+  /* Sinhala buttons are longer: the reference gives up its column (search still finds it) */
+  @container btable (max-width: 1240px) { .data-table:lang(si) :is(th, td):nth-child(5) { display: none; } .data-table:lang(si) :is(th, td) { padding-inline: 8px; } .data-table:lang(si) .btn { padding-inline: 9px !important; } }
+  @container btable (max-width: 960px) {
+    .btable .data-table, .btable .data-table tbody { display: block; }
+    .btable .data-table thead { position: absolute; left: -9999px; }
+    .btable .data-table tr { display: grid; grid-template-columns: 158px minmax(0, 1fr) auto; gap: 3px 16px; align-items: center; padding: 14px 16px; }
+    .btable .data-table tr + tr { border-top: 1px solid var(--line); }
+    .btable .data-table td { display: block; padding: 0; border: 0; }
+    .btable .data-table td:nth-child(1) { grid-area: 1 / 1; font-weight: 600; }
+    .btable .data-table td:nth-child(2) { grid-area: 2 / 1; }
+    .btable .data-table td:nth-child(3) { grid-area: 1 / 2 / 2 / 4; padding-right: 116px; } /* beside the status, over the buttons' column too */
+    .btable .data-table td:nth-child(4) { grid-area: 2 / 2; color: var(--fg-2); }
+    .btable .data-table td:nth-child(5) { display: none; } /* still found by the search box */
+    .btable .data-table td:nth-child(6) { grid-area: 1 / 3; justify-self: end; }
+    .btable .data-table td:nth-child(7) { grid-area: 2 / 3; }
+  }
+  /* small tablets in Sinhala: the buttons get a row of their own */
+  @container btable (max-width: 640px) {
+    .btable .data-table:lang(si) td:nth-child(3) { padding-right: 110px; }
+    .btable .data-table:lang(si) td:nth-child(4) { grid-area: 2 / 2 / 3 / 4; }
+    .btable .data-table:lang(si) td:nth-child(7) { grid-area: 3 / 1 / 4 / 4; margin-top: 8px; text-align: right; }
+  }
+}
