@@ -101,7 +101,7 @@ export function AdminMenu({ groups, root = '/admin', me, extra }: {
                 {ACCOUNT.map((item) => <button key={item.modal} type="button" onClick={() => { close(); openModal(item.modal); }}><Icon name={item.icon} size={19} />{tr(item.label)}</button>)}
               </div>
               {extra}
-              <a className="vdesk__site" href="/" target="_blank" rel="noopener noreferrer" onClick={close}><Icon name="external" size={17} />{tr('View site')}</a>
+              <Link className="vdesk__site" href="/" onClick={close}><Icon name="arrowLeft" size={17} />{tr('View site')}</Link>
             </section>
           </div>
         </div>

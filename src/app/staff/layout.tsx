@@ -55,9 +55,9 @@ export default async function StaffLayout({ children }: { children: React.ReactN
     <AccountModalsProvider profile={profile} userMetadata={user?.user_metadata ?? null} locale={locale}>
     <AdminFrame
       side={<>
-        <Link href="/" className="side__back" target="_blank" rel="noopener noreferrer"><Icon name="arrowLeft" className="ic" /> <span className="side__back-txt">{t('Back to site', locale)}</span></Link>
+        <Link href="/" className="side__back"><Icon name="arrowLeft" className="ic" /> <span className="side__back-txt">{t('Back to site', locale)}</span></Link>
         <div className="side__brand">
-          <Link href="/" className="side__home" target="_blank" rel="noopener noreferrer" aria-label={t('Vero Salon home page', locale)} data-tip={t('Home page', locale)}>
+          <Link href="/" className="side__home" aria-label={t('Vero Salon home page', locale)} data-tip={t('Home page', locale)}>
             <span className="side__logo" aria-hidden="true"><LogoIcon /></span>
             <span className="side__brand-name"><b>Vero Salon</b><small>{t('Staff desk', locale)}</small></span>
           </Link>
