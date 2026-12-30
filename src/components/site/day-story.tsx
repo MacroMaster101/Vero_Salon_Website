@@ -76,7 +76,7 @@ export function DayStory({ moments, heading, label, sinhala }: { moments: DayMom
           <span className="vlapse__time" ref={digits} aria-hidden="true">{clock(moments[0]!.at, sinhala)}</span>
           <DayScene now={now} />
           <div className="vlapse__photos">
-            {moments.map((m, i) => <figure key={m.at} aria-hidden={i !== now} className={i <= now ? 'is-on' : undefined}><ImgSlot src={m.photo} alt={m.alt} sizes="(max-width: 767px) 130vw, 75vw" /></figure>)}
+            {moments.map((m, i) => <figure key={m.at} aria-hidden={i !== now} className={i <= now ? 'is-on' : undefined}><ImgSlot src={m.photo} alt={m.alt} sizes="(max-width: 767px) 165vw, 80vw" /></figure>)}
           </div>
           <ol>
             {moments.map((m, i) => <li key={m.at} className={i === now ? 'is-on' : undefined}><span className="sr-only">{m.time}</span><h3>{m.title}</h3><p>{m.text}</p></li>)}

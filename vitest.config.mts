@@ -12,10 +12,10 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      '@': resolve(__dirname, 'src'),
+      '@': resolve(import.meta.dirname, 'src'),
       // `server-only` throws when imported outside an RSC. Stub it so the
       // service-role admin client can be exercised by the integration test.
-      'server-only': resolve(__dirname, 'tests/stubs/server-only.ts'),
+      'server-only': resolve(import.meta.dirname, 'tests/stubs/server-only.ts'),
     },
   },
 });

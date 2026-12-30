@@ -14,7 +14,7 @@ const nextConfig: NextConfig = {
   images: {
     // Photos uploaded to the local Supabase while developing.
     dangerouslyAllowLocalIP: process.env.NODE_ENV === "development",
-    qualities: [75, 85, 95],
+    qualities: [75, 90, 95],
     // DiceBear is the avatar fallback for stylists/users (see lib/avatar.ts).
     // Its avatars are SVG, so allow SVG but sandbox it with a strict CSP.
     remotePatterns: [

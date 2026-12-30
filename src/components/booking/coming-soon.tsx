@@ -21,7 +21,7 @@ export function ComingSoon({ locale = 'en', message = null, salon, staffHome = n
   );
   return (
     <div className="vbk-soon">
-      <div className="vbk-soon__photo" aria-hidden="true"><ImgSlot src="/images/visit/book-w.webp" alt="" priority sizes="(max-width: 767px) 100vw, max(400px, 21vw)" /></div>
+      <div className="vbk-soon__photo" aria-hidden="true"><ImgSlot src="/images/visit/book-w.webp" alt="" priority sizes="(max-width: 767px) 100vw, max(720px, 50vw)" /></div>
       <div className="vbk-soon__text">
         <h3>{t(message ? 'Online booking is paused' : 'Online booking opens soon', locale)}</h3>
         <p>{t(message ?? 'Until then, message or call us and we will book your visit for you.', locale)}</p>

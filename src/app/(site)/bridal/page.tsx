@@ -48,8 +48,8 @@ export default async function BridalPage() {
     <div className="vpage">
       <header className="vbride__hero">
         <div className="vbride__bg">
-          <ImgSlot className="is-day" src="/images/pages/wedding-hero.webp" alt={t('A bride and groom getting ready together', locale)} priority sizes="96vw" />
-          <ImgSlot className="is-night" src="/images/pages/wedding-hero-night.webp" alt={t('A bride and groom getting ready together', locale)} sizes="96vw" />
+          <ImgSlot className="is-day" src="/images/pages/wedding-hero.webp" alt={t('A bride and groom getting ready together', locale)} priority unoptimized />
+          <ImgSlot className="is-night" src="/images/pages/wedding-hero-night.webp" alt={t('A bride and groom getting ready together', locale)} unoptimized />
         </div>
         <div className="home-wrap">
           <div className="vbride__intro">
@@ -67,7 +67,7 @@ export default async function BridalPage() {
       <section className="home-wrap vbride__parts" aria-label={t('What the bridal package covers', locale)}>
         {PARTS.map((part) => (
           <figure key={part.h}>
-            <div><ImgSlot src={part.img} alt={t(part.alt, locale)} sizes="(max-width: 767px) 80vw, 32vw" /></div>
+            <div><ImgSlot src={part.img} alt={t(part.alt, locale)} sizes="(max-width: 767px) 140vw, 52vw" /></div>
             <figcaption><h3>{t(part.h, locale)}</h3><p>{t(part.p, locale)}</p></figcaption>
           </figure>
         ))}

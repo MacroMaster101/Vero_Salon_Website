@@ -72,7 +72,7 @@ export function ImgSlot({ src, alt, className, priority = false, eager = false, 
         loading={priority || eager ? 'eager' : 'lazy'}
         fetchPriority={priority ? 'high' : 'auto'}
         sizes={sizes}
-        quality={priority ? 95 : 85}
+        quality={priority ? 95 : 90}
         onLoad={() => setIsLoaded(true)}
         style={{
           objectFit: 'cover',

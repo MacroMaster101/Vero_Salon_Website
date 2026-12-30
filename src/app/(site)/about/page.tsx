@@ -29,7 +29,7 @@ export default async function AboutPage() {
   return <>
     <div className="vpage vabout">
       <header className="vabout__hero">
-        <div className="vabout__team"><ImgSlot src="/images/pages/story-team.webp" alt={t('The Vero Salon team', locale)} priority sizes="(max-width: 767px) 130vw, 100vw" /></div>
+        <div className="vabout__team"><ImgSlot src="/images/pages/story-team.webp" alt={t('The Vero Salon team', locale)} priority sizes="(max-width: 767px) 170vw, 105vw" /></div>
         <div className="vabout__title">
           <h1>{t(story.heading, locale)}</h1>
           {first && <p>{t(first, locale)}</p>}
