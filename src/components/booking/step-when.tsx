@@ -15,7 +15,7 @@ import { DayCalendar } from './day-calendar';
 /** Their photo at the size it is shown; uploads and drawn faces come as they are. */
 function Face({ stylist }: { stylist: Stylist }) {
   const src = stylistAvatarSrc(stylist);
-  return <Image src={src} alt="" width={320} height={320} quality={85} unoptimized={!src.startsWith('/')} />;
+  return <Image src={src} alt="" width={320} height={320} quality={90} unoptimized={!src.startsWith('/')} />;
 }
 
 /** Step 2: who, which day and what time, all on one screen: a calendar with the chosen day's times beside it. */

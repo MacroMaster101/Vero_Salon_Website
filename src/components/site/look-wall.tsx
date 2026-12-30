@@ -112,7 +112,7 @@ export function LookWall({ items, categories, locale, children }: { items: Galle
               <button type="button" className={`vwall__look${phone.cells[n]!.s === 27 ? ' is-wide' : ''}`} key={item.id} data-look={item.id} style={{ order: n + 1, '--r': phone.cells[n]!.r, '--s': phone.cells[n]!.s, '--c': phone.cells[n]!.c } as CSSProperties} aria-label={`${t('View look', locale)}: ${t(item.title, locale)}`}
                 onMouseEnter={() => setOver(item.id)} onMouseLeave={() => setOver(null)} onClick={(e) => open(item, e.currentTarget)}>
                 {/* after a filter the photos are in the browser already: show them at once */}
-                <ImgSlot src={item.image_url} alt={t(item.title, locale)} priority={moved || n < 2} eager={n < 5} sizes={`(max-width: 599px) ${phone.cells[n]!.s === 27 ? '100vw' : '60vw'}, (max-width: 767px) 48vw, 32vw`} />
+                <ImgSlot src={item.image_url} alt={t(item.title, locale)} priority={moved || n < 2} eager={n < 5} sizes={`(max-width: 599px) ${phone.cells[n]!.s === 27 ? '100vw' : '60vw'}, (max-width: 767px) 48vw, 42vw`} />
                 {item.video_url && <><LookVideo src={item.video_url} play={(over === item.id || near === item.id) && !active} /><span className="vwall__play" aria-hidden="true" /></>}
                 <span className="vwall__cap"><b>{t(item.title, locale)}</b>{item.category && <small>{t(item.category, locale)}</small>}<Icon name="plus" size={18} /></span>
               </button>

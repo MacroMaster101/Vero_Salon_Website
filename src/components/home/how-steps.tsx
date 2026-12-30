@@ -217,9 +217,9 @@ export function HowSteps({ paths, stepLabel, intro, footer }: { paths: HowPath[]
                   }}
                 >
                   <span className="how-card__media">
-                    <Image src={step.img} alt={d === 0 ? step.alt : ''} fill sizes="(max-width: 899px) 90vw, 1px" quality={75} draggable={false} />
+                    <Image src={step.img} alt={d === 0 ? step.alt : ''} fill sizes="(max-width: 899px) 140vw, 1px" quality={90} draggable={false} />
                   </span>
-                  {step.img2 && <span className="how-card__inset"><Image src={step.img2} alt={d === 0 ? step.alt2 ?? '' : ''} fill sizes="(max-width: 899px) 32vw, 1px" quality={75} draggable={false} /></span>}
+                  {step.img2 && <span className="how-card__inset"><Image src={step.img2} alt={d === 0 ? step.alt2 ?? '' : ''} fill sizes="(max-width: 899px) 40vw, 1px" quality={90} draggable={false} /></span>}
                   <span className="how-card__body">
                     <span className="how-card__num">{stepLabel} {i + 1}/{steps.length}</span>
                     <b className="how-card__title">{step.title}</b>
@@ -241,7 +241,7 @@ export function HowSteps({ paths, stepLabel, intro, footer }: { paths: HowPath[]
           <div className="how-stage__main">
             {steps.map((step, i) => (
               <figure key={step.img} className={`how-stage__slide${i === active ? ' is-active' : ''}`}>
-                <Image src={step.img} alt={step.alt} fill sizes="(max-width: 899px) 1px, 44vw" quality={85} />
+                <Image src={step.img} alt={step.alt} fill sizes="(max-width: 899px) 1px, 44vw" quality={90} />
               </figure>
             ))}
             <span className="how-stage__chip" key={active}>
@@ -253,7 +253,7 @@ export function HowSteps({ paths, stepLabel, intro, footer }: { paths: HowPath[]
             <div className="how-stage__inset">
               {steps.map((step, i) => step.img2 && (
                 <figure key={step.img2} className={`how-stage__slide${i === active ? ' is-active' : ''}`}>
-                  <Image src={step.img2} alt={step.alt2 ?? ''} fill sizes="(max-width: 899px) 1px, 16vw" quality={75} />
+                  <Image src={step.img2} alt={step.alt2 ?? ''} fill sizes="(max-width: 899px) 1px, 20vw" quality={90} />
                 </figure>
               ))}
             </div>

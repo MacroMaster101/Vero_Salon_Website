@@ -24,7 +24,7 @@ export const AuthFrame = createContext<{
 
 /** The salon by day and in the evening (light / dark mode), for desktop and phone. Lazy, so the hidden ones never download. */
 function Photos({ signup = false }: { signup?: boolean }) {
-  const photo = (src: string, className: string) => <Image key={src} src={`/images/auth/${src}.webp`} alt="" fill sizes="100vw" quality={85} loading="lazy" className={className} />;
+  const photo = (src: string, className: string) => <Image key={src} src={`/images/auth/${src}.webp`} alt="" fill sizes="(max-width: 899px) 110vw, max(800px, 62vw)" quality={90} loading="lazy" className={className} />;
   return (
     <div className="vauth__photo" aria-hidden="true">
       {signup

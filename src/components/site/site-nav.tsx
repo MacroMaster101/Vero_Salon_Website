@@ -53,7 +53,7 @@ function Dropdown({ group, active, path, locale }: { group: MenuGroup; active: b
       <div ref={panel} id={id} className="vnav__panel" inert={!open}>
         <div className="vnav__side">
           <div className="vnav__photo" aria-hidden="true">
-            {loaded && group.links.map((link, i) => <Image key={link.href} src={link.photo} alt="" fill sizes="max(320px, 17vw)" quality={75} className={i === shown ? 'is-on' : undefined} />)}
+            {loaded && group.links.map((link, i) => <Image key={link.href} src={link.photo} alt="" fill sizes="max(320px, 17vw)" quality={90} className={i === shown ? 'is-on' : undefined} />)}
           </div>
           {group.id === 'services' && <p className="vnav__walk"><Icon name="people" size={18} /><span><b>{t('Walk in any day', locale)}</b>{t('10 AM to midnight, no booking needed', locale)}</span></p>}
         </div>
