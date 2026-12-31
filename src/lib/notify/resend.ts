@@ -1,7 +1,7 @@
 // Email channel: sends booking emails via Resend. Server-only (uses the
 // secret API key). Implements the Notifier interface from ./types.
 // Confirmations go to the customer; cancel/reschedule notices go to the
-// customer AND (when SALON_NOTIFY_EMAIL is set) to the salon inbox.
+// customer AND to the salon's alert address (Web settings).
 import 'server-only';
 import { Resend } from 'resend';
 import type { Notifier, BookingConfirmation, BookingChange } from './types';
@@ -28,7 +28,7 @@ export class ResendNotifier implements Notifier {
   async sendBookingConfirmation(c: BookingConfirmation): Promise<void> {
     const resend = this.client(c.reference);
     if (!resend || !c.customerEmail) return; // email optional
-    await this.send(resend, c.reference, c.customerEmail, `Vero Salon — booking confirmed (${c.reference})`, confirmationHtml(c));
+    await this.send(resend, c.reference, c.customerEmail, `You're booked in: ${c.whenLabel}`, confirmationHtml(c));
   }
 
   async sendBookingCancelled(c: BookingChange): Promise<void> {
@@ -44,11 +44,12 @@ export class ResendNotifier implements Notifier {
     if (!resend) return;
     const sends: Promise<unknown>[] = [];
     if (c.customerEmail) {
-      sends.push(this.send(resend, c.reference, c.customerEmail, `Vero Salon — booking ${kind} (${c.reference})`, changeHtml(c)));
+      sends.push(this.send(resend, c.reference, c.customerEmail, kind === 'rescheduled'
+        ? `Your booking has moved to ${c.newWhenLabel}` : `Your booking is cancelled: ${c.whenLabel}`, changeHtml(c)));
     }
     const { email: salon } = await getAlertTargets();
     if (salon) {
-      sends.push(this.send(resend, c.reference, salon, `Booking ${kind}: ${c.reference} — ${c.customerName}`, salonChangeHtml(c)));
+      sends.push(this.send(resend, c.reference, salon, `Booking ${kind === 'rescheduled' ? 'moved' : 'cancelled'}: ${c.customerName}, ${c.newWhenLabel ?? c.whenLabel}`, salonChangeHtml(c)));
     }
     await Promise.allSettled(sends);
   }

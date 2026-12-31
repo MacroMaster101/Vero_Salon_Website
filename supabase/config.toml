@@ -256,16 +256,50 @@ otp_expiry = 3600
 # admin_email = "admin@email.com"
 # sender_name = "Admin"
 
-# Uncomment to customize email template
-# [auth.email.template.invite]
-# subject = "You have been invited"
-# content_path = "./supabase/templates/invite.html"
+# The local Supabase sends the same emails as the live one. Made by `npm run emails`.
+[auth.email.template.confirmation]
+subject = "Confirm your email for Vero Salon"
+content_path = "./supabase/templates/confirm-sign-up.html"
 
-# Uncomment to customize notification email template
-# [auth.email.notification.password_changed]
-# enabled = true
-# subject = "Your password has been changed"
-# content_path = "./supabase/templates/password_changed_notification.html"
+[auth.email.template.invite]
+subject = "You're invited to join the Vero Salon team"
+content_path = "./supabase/templates/invite-user.html"
+
+[auth.email.template.magic_link]
+subject = "Your Vero Salon sign-in link"
+content_path = "./supabase/templates/magic-link-or-otp.html"
+
+[auth.email.template.email_change]
+subject = "Confirm the new email for your Vero Salon account"
+content_path = "./supabase/templates/change-email-address.html"
+
+[auth.email.template.recovery]
+subject = "Reset your Vero Salon password"
+content_path = "./supabase/templates/reset-password.html"
+
+[auth.email.template.reauthentication]
+subject = "Your Vero Salon security code"
+content_path = "./supabase/templates/reauthentication.html"
+
+[auth.email.notification.password_changed]
+enabled = true
+subject = "Your Vero Salon password was changed"
+content_path = "./supabase/templates/password-changed.html"
+
+[auth.email.notification.email_changed]
+enabled = true
+subject = "Your Vero Salon email was changed"
+content_path = "./supabase/templates/email-address-changed.html"
+
+[auth.email.notification.identity_linked]
+enabled = true
+subject = "A new way to sign in was added to your Vero Salon account"
+content_path = "./supabase/templates/sign-in-method-linked.html"
+
+[auth.email.notification.identity_unlinked]
+enabled = true
+subject = "A way to sign in was removed from your Vero Salon account"
+content_path = "./supabase/templates/sign-in-method-removed.html"
 
 [auth.sms]
 # Allow/disallow the phone provider. When false, users can't sign up or sign in with SMS.
