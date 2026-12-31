@@ -67,4 +67,17 @@ export const AUTH_EMAILS: AuthEmail[] = [
   email('sign-in-method-removed', 'A way to sign in was removed from your Vero Salon account', 'A way to sign in was removed',
     "Wasn't you? Open this email.",
     text('<b style="text-transform:capitalize">{{ .Provider }}</b> can no longer be used to sign in. If this was you, there is nothing to do.') + NOT_YOU),
+
+  // The site has no phone sign-in or second step yet. These are ready for when it does.
+  email('phone-number-changed', 'Your Vero Salon phone number was changed', 'Your phone number was changed',
+    "Wasn't you? Open this email.",
+    text('It is now <b>{{ .Phone }}</b>. If this was you, there is nothing to do.') + NOT_YOU),
+
+  email('mfa-method-added', 'Extra sign-in security was added to your Vero Salon account', 'Extra sign-in security was added',
+    "Wasn't you? Open this email.",
+    text('You will be asked for a second step when you sign in. If this was you, there is nothing to do.') + NOT_YOU),
+
+  email('mfa-method-removed', 'Extra sign-in security was removed from your Vero Salon account', 'Extra sign-in security was removed',
+    "Wasn't you? Open this email.",
+    text('That second step is no longer needed when you sign in. If this was you, there is nothing to do.') + NOT_YOU),
 ];

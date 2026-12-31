@@ -24,6 +24,19 @@ export function esc(s: string): string {
     .replace(/'/g, '&#39;');
 }
 
+/** The same email as plain words. Gmail takes its inbox preview from this, so it starts at the title. */
+export function plainText(html: string): string {
+  return html
+    .slice(html.indexOf('<h1'))
+    .replace(/\s+/g, ' ')
+    .replace(/<br>|<\/(?:h1|p|div|tr|table)>/g, '\n')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&')
+    .replace(/ +/g, ' ')
+    .replace(/ ?\n[ \n]*/g, '\n')
+    .trim();
+}
+
 // Everything below takes ready HTML: escape people's words with esc() first.
 
 export const text = (html: string) =>

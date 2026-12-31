@@ -301,6 +301,21 @@ enabled = true
 subject = "A way to sign in was removed from your Vero Salon account"
 content_path = "./supabase/templates/sign-in-method-removed.html"
 
+[auth.email.notification.phone_changed]
+enabled = true
+subject = "Your Vero Salon phone number was changed"
+content_path = "./supabase/templates/phone-number-changed.html"
+
+[auth.email.notification.mfa_factor_enrolled]
+enabled = true
+subject = "Extra sign-in security was added to your Vero Salon account"
+content_path = "./supabase/templates/mfa-method-added.html"
+
+[auth.email.notification.mfa_factor_unenrolled]
+enabled = true
+subject = "Extra sign-in security was removed from your Vero Salon account"
+content_path = "./supabase/templates/mfa-method-removed.html"
+
 [auth.sms]
 # Allow/disallow the phone provider. When false, users can't sign up or sign in with SMS.
 # To block new signups only, set enable_signup = false under [auth] instead.
