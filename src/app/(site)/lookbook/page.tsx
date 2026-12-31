@@ -11,6 +11,7 @@ import { t } from '@/lib/i18n/translations';
 export const metadata: Metadata = {
   title: 'The Lookbook | Vero Salon, Pasyala',
   description: 'Cuts, colour, beard grooming, bridal looks and beauty care from the Vero Salon lookbook.',
+  alternates: { canonical: '/lookbook' },
 };
 
 export default async function LookbookPage() {

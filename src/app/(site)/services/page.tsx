@@ -7,6 +7,7 @@ import { t } from '@/lib/i18n/translations';
 export const metadata: Metadata = {
   title: 'Services & Pricing | Vero Salon, Pasyala',
   description: 'Every hair, beard, colour and beauty service at Vero Salon with its price and time. Book online or just walk in.',
+  alternates: { canonical: '/services' },
 };
 
 export default async function ServicesPage() {

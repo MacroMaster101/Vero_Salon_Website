@@ -70,39 +70,48 @@ const TITLE = 'Vero Salon | Hair & Beauty Salon in Pasyala & Kaleliya';
 const DESCRIPTION =
   'Haircuts, colour, beard, bridal and beauty for women, men and children. Walk in daily from 10 AM to midnight, or book your Pasyala visit online.';
 
-// Structured data helps Google understand the app is a salon booking service.
+// Structured data: tells Google who runs the site and where the two salons are.
 // URLs come from env.siteUrl (same source as metadataBase) — hardcoding the
 // domain here silently desyncs the entity URL from the domain actually serving
 // the page, which defeats the Google branding verification this block is for.
-const SALON = {
+const SITE = env.siteUrl.replace(/\/$/, '');
+const salon = (town: string, streetAddress: string, telephone: string, url: string, description: string) => ({
   '@type': ['HairSalon', 'BeautySalon'],
-  name: 'Vero Salon',
-  description:
-    'Vero Salon is an online appointment-booking application for a unisex hair and beauty salon in Pasyala, Sri Lanka. ' +
-    'Users may sign in with Google to book services, manage upcoming appointments and view past bookings.',
-  url: env.siteUrl,
-  logo: `${env.siteUrl}/logo.png`,
-  image: `${env.siteUrl}/images/auth/login-day.webp`,
-  telephone: '+94773699620',
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: 'Attanagalla Road',
-    addressLocality: 'Pasyala',
-    addressCountry: 'LK',
+  name: `Vero Salon ${town}`,
+  description,
+  url,
+  logo: `${SITE}/logo.png`,
+  image: `${SITE}/images/auth/login-day.webp`,
+  telephone,
+  address: { '@type': 'PostalAddress', streetAddress, addressLocality: town, addressCountry: 'LK' },
+  openingHoursSpecification: {
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+    opens: '10:00',
+    closes: '23:59', // midnight, the way Google's own example writes it
   },
-  openingHours: 'Mo-Su 10:00-24:00',
   currenciesAccepted: 'LKR',
   priceRange: '$$',
-  potentialAction: {
-    '@type': 'ReserveAction',
-    target: `${env.siteUrl}/book`,
-    'result': { '@type': 'Reservation', name: 'Hair & Beauty Appointment' },
-  },
-};
-// WebSite: the name Google shows above a result, in place of the bare address.
+});
 const STRUCTURED_DATA = JSON.stringify({
   '@context': 'https://schema.org',
-  '@graph': [{ '@type': 'WebSite', name: 'Vero Salon', alternateName: ['Vero Salon Pasyala', 'verosalon.lk'], url: `${env.siteUrl.replace(/\/$/, '')}/` }, SALON],
+  '@graph': [
+    { // WebSite name: what Google shows above a result, in place of the bare address
+      '@type': 'WebSite', name: 'Vero Salon', alternateName: ['Vero Salon Pasyala', 'verosalon.lk'], url: `${SITE}/`,
+      description: 'The website of Vero Salon, with online booking. Users may sign in with Google to book services, manage upcoming appointments and view past bookings.',
+    },
+    {
+      ...salon('Pasyala', 'Attanagalla Road', '+94773699620', SITE,
+        'Unisex hair and beauty salon in Pasyala, Sri Lanka: haircuts, colour, beard, bridal and beauty for women, men and children. Walk in or book online.'),
+      potentialAction: {
+        '@type': 'ReserveAction',
+        target: `${SITE}/book`,
+        result: { '@type': 'Reservation', name: 'Hair & Beauty Appointment' },
+      },
+    },
+    salon('Kaleliya', '68/S, Mallewa', '+94710944410', `${SITE}/visit`,
+      'Unisex hair and beauty salon in Kaleliya, Sri Lanka, for women, men and children. Walk-ins only.'),
+  ],
 });
 
 // metadataBase lets Next resolve the auto-detected opengraph-image to an
@@ -147,7 +156,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head>
         {/* A plain script, not next/script: that one waits for Next's own code, after the first paint. */}
         <script dangerouslySetInnerHTML={{ __html: themeScript + splashScript }} />
-        {/* Schema.org structured data — tells Google this is a salon booking application */}
+        {/* Schema.org structured data — tells Google about the site and its two salons */}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: STRUCTURED_DATA }}

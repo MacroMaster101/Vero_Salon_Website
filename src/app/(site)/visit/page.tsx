@@ -22,6 +22,7 @@ import { t } from '@/lib/i18n/translations';
 export const metadata: Metadata = {
   title: 'Visit Us | Vero Salon, Pasyala & Kaleliya',
   description: 'Maps, phone numbers and opening hours for Vero Salon in Pasyala and Kaleliya, how a visit works, and answers to common questions.',
+  alternates: { canonical: '/visit' },
 };
 
 const WAYS = [

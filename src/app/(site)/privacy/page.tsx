@@ -12,6 +12,7 @@ import { getProfile } from '@/lib/supabase/auth';
 export const metadata: Metadata = {
   title: 'Privacy Policy — Vero Salon',
   description: 'How Vero Salon collects, uses, stores and deletes your data.',
+  alternates: { canonical: '/privacy' },
 };
 
 const PROMISES = ['We never sell your data', 'No ad trackers', 'Delete your data anytime'];

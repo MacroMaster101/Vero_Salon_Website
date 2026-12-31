@@ -14,6 +14,7 @@ import { t } from '@/lib/i18n/translations';
 export const metadata: Metadata = {
   title: 'Bride & Groom | Vero Salon, Pasyala',
   description: 'Bridal hair, make-up and dressing, and groom haircuts, beard and facials at Vero Salon in Pasyala, with prices.',
+  alternates: { canonical: '/bridal' },
 };
 
 const PARTS = [

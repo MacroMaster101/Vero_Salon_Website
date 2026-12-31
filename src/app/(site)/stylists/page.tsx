@@ -7,6 +7,7 @@ import { t } from '@/lib/i18n/translations';
 export const metadata: Metadata = {
   title: 'Our Stylists | Vero Salon, Pasyala & Kaleliya',
   description: 'Meet the Vero Salon team: what each stylist does best, which salon they work at and how to see them.',
+  alternates: { canonical: '/stylists' },
 };
 
 export default async function StylistsPage() {
