@@ -39,6 +39,13 @@ export const ROOMS: Record<'cut' | 'wash' | 'dry' | 'facial' | 'nails', { by: Fu
   nails: { by: staff(dress(0, HONEY, HAIR.BOB, HAIR.FRINGE, '')), guest: dress(4, BLACK, HAIR.BRAIDS, HAIR.MIDDLE, '#f2b632'), friend: dress(2, CHEST, '', HAIR.FRINGE, '#c81e2b', { back: undefined, lip: undefined, extra: 'ties', size: .58 }) },
 };
 
+/* The error screens: who mends the sign, holds the torch and brings a new bulb */
+export const FIXERS = {
+  ladder: staff(person(3, BLACK, HAIR.QUIFF, '', '', { extra: 'beard' })),
+  torch: staff(dress(1, CHEST, HAIR.PONY, HAIR.SIDE, '')),
+  bulb: staff(person(2, BROWN, HAIR.CURLS, '', '', { extra: 'glasses' })),
+};
+
 /* Our stylists: the team, and who is in their chair */
 export const TEAM: { stylist: FullGuest; guest: FullGuest; tool: string }[] = [
   { tool: 'scissors', stylist: person(3, BLACK, HAIR.CURLS, '#4a4a55', '', { extra: 'beard' }), guest: dress(0, CHEST, HAIR.WAVY, HAIR.SIDE, '') },

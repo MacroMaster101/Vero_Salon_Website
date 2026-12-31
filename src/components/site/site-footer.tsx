@@ -4,6 +4,7 @@ import { SITE_NAVIGATION } from '@/lib/site-navigation';
 import { locationDirections, salonLocations } from '@/lib/salon-locations';
 import { t } from '@/lib/i18n/translations';
 import { BrandLink } from '@/components/site/brand-link';
+import { SupportLine } from '@/components/site/support-line';
 import { FacebookIcon } from '@/components/ui/brand-icons';
 import { Icon } from '@/components/ui/icon';
 
@@ -59,6 +60,7 @@ export function SiteFooter({ contact, locale }: { contact: ContactContent; local
 
         <div className="home-foot__bottom">
           <span>© {new Date().getFullYear()} Vero Salon Unisex. {t('All rights reserved.', locale)}</span>
+          <SupportLine locale={locale} />
           <span className="vfoot__legal"><Link href="/privacy">{t('Privacy', locale)}</Link><Link href="/terms">{t('Terms', locale)}</Link></span>
         </div>
       </div>

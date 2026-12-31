@@ -9,6 +9,7 @@ import { t } from '@/lib/i18n/translations';
 export const metadata: Metadata = {
   title: 'Our Story | Vero Salon, Pasyala',
   description: 'Vero Salon is a welcoming unisex hair and beauty salon in Pasyala and Kaleliya, open daily from 10 AM to midnight.',
+  alternates: { canonical: '/about' },
 };
 
 // one day at the salon, from opening to midnight

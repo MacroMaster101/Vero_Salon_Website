@@ -9,6 +9,7 @@ import { t } from '@/lib/i18n/translations';
 export const metadata: Metadata = {
   title: 'Terms of Service — Vero Salon',
   description: 'The terms for booking and using Vero Salon’s website and services.',
+  alternates: { canonical: '/terms' },
 };
 
 const TICKETS: { icon: IconName; text: string }[] = [

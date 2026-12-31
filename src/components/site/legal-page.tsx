@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Icon } from '@/components/ui/icon';
 import { t } from '@/lib/i18n/translations';
+import { SUPPORT_EMAIL, SUPPORT_MAILTO } from '@/lib/support';
 import { LegalIndex } from './legal-index';
 import { isPoint, type LegalText } from './legal-text';
 
@@ -48,6 +49,7 @@ export function LegalPage({ text, lead, ask, other, action, locale, children }: 
         <section className="vlegal__end" id="contact">
           <div><h2>{t('Questions?', locale)}</h2><p>{t(ask, locale)}</p></div>
           <a className="home-btn home-btn--primary" href="tel:0773699620"><Icon name="phone" size={18} />077 369 9620</a>
+          <a className="home-btn home-btn--ghost" href={SUPPORT_MAILTO}><Icon name="mail" size={18} />{SUPPORT_EMAIL}</a>
           {action}
           <Link className="home-btn home-btn--ghost" href={other.href}>{t(other.title, locale)}</Link>
         </section>

@@ -17,8 +17,8 @@ export function GuestBack({ g }: { g: Guest }) {
   </>;
 }
 
-/** The face with its hair. `look` moves the features sideways, for someone who walks that way; `glum` is a face before its haircut. */
-export function GuestHead({ g, look = 0, glum = false }: { g: Guest; look?: number; glum?: boolean }) {
+/** The face with its hair. `look` moves the features sideways, for someone who walks that way; `glum` is a face before its haircut, `calm` one that is busy with something. */
+export function GuestHead({ g, look = 0, glum = false, calm = false }: { g: Guest; look?: number; glum?: boolean; calm?: boolean }) {
   return <>
     <circle cx="-43" cy="182" r="9" fill={g.shade} /><circle cx="43" cy="182" r="9" fill={g.shade} />
     <path d="M-43 150C-43 98 43 98 43 150L41 186C37 222 17 238 0 238C-17 238-37 222-41 186Z" fill={g.skin} />
@@ -28,10 +28,14 @@ export function GuestHead({ g, look = 0, glum = false }: { g: Guest; look?: numb
       <path d="M-30 197h9M21 197h9" stroke="#e0665a" strokeOpacity=".4" strokeWidth="10" strokeLinecap="round" />
       {glum
         ? <g fill="none" stroke="#2a1a17" strokeWidth="4" strokeLinecap="round"><path d="M-28 154Q-19 154-11 159M28 154Q19 154 11 159" /><path d="M-18 172v5M18 172v5" strokeWidth="9" /></g>
+        : calm
+        ? <g fill="none" stroke="#2a1a17" strokeWidth="4" strokeLinecap="round"><path d="M-28 154Q-19 147-10 151M28 154Q19 147 10 151" /><path d="M-18 170v4M18 170v4" strokeWidth="10" /></g>
         : <g fill="none" stroke="#2a1a17" strokeWidth="4" strokeLinecap="round"><path d="M-28 156Q-19 148-10 153M28 156Q19 148 10 153" /><path d="M-25 175Q-18 165-11 175M11 175Q18 165 25 175" /></g>}
       <path d="M0 180Q5 190-2 192" fill="none" stroke="#000" strokeOpacity=".2" strokeWidth="3" strokeLinecap="round" />
       {glum
         ? <path d="M-10 216Q0 209 10 216" fill="none" stroke="#7a1f22" strokeWidth="5" strokeLinecap="round" />
+        : calm
+        ? <path d="M-11 209Q0 218 11 209" fill="none" stroke="#7a1f22" strokeWidth="5" strokeLinecap="round" />
         : <><path d="M-16 206Q0 211 16 206Q13 228 0 228Q-13 228-16 206Z" fill={g.lip ?? '#7a1f22'} /><path d="M-14 207Q0 211 14 207L12 213Q0 216-12 213Z" fill="#fff" /></>}
     </g>
     <path d={g.front} fill={g.hair} />
@@ -74,6 +78,8 @@ const ARMS = {
   work: ['M0 0L-30 10L-74-22', 'M0 0L-24 8'],
   drum: ['M0 0L-22 46L-10 84', 'M0 0L-20 38'],
   reach: ['M0 0L-20-2L-40-14', 'M0 0L-12-1'],
+  /* holding something up in front */
+  lift: ['M0 0L-26 22L-68-22', 'M0 0L-22 18'],
 } as const;
 /** The near arm is on the left. Only `swing` goes with the step; `hold` (far arm) and `reach` (near arm) meet when a child stands 100 to the right. */
 export function Arm({ w, far, pose = 'swing' }: { w: FullGuest; far?: boolean; pose?: keyof typeof ARMS }) {
@@ -133,9 +139,9 @@ export function Seated({ w, cape = true, head, children }: { w: FullGuest; cape?
   </>;
 }
 
-export type Pose = { near?: keyof typeof ARMS; far?: keyof typeof ARMS; glum?: boolean };
+export type Pose = { near?: keyof typeof ARMS; far?: keyof typeof ARMS; glum?: boolean; calm?: boolean };
 /** Someone from head to toe, for inside an svg. Children are drawn on top, in the same 220 x 510 space. */
-export function Standing({ w, near = 'swing', far = 'swing', glum, children }: { w: FullGuest; children?: ReactNode } & Pose) {
+export function Standing({ w, near = 'swing', far = 'swing', glum, calm, children }: { w: FullGuest; children?: ReactNode } & Pose) {
   const behind = far === 'swing' || far === 'hold';
   return (
     <g className="fs-bob">
@@ -145,7 +151,7 @@ export function Standing({ w, near = 'swing', far = 'swing', glum, children }: {
       <Body w={w} />
       {!behind && <Arm w={w} far pose={far} />}
       {w.with === 'baby' ? <Baby w={w} /> : <Arm w={w} pose={near} />}
-      <GuestHead g={w} look={7} glum={glum} />
+      <GuestHead g={w} look={7} glum={glum} calm={calm} />
       {children}
     </g>
   );

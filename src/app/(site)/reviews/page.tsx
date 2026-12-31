@@ -9,6 +9,7 @@ import { GOOGLE_LISTING } from '@/lib/salon-locations';
 export const metadata: Metadata = {
   title: 'Guest Reviews | Vero Salon, Pasyala & Kaleliya',
   description: 'Read what guests say about Vero Salon in Pasyala and Kaleliya, and rate your own visit.',
+  alternates: { canonical: '/reviews' },
 };
 
 export default async function ReviewsPage() {

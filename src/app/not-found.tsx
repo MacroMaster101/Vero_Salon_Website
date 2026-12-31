@@ -4,6 +4,7 @@ import { getLocale } from '@/app/locale-action';
 import { t } from '@/lib/i18n/translations';
 import { PublicSiteShell } from '@/components/site/public-site-shell';
 import { BookButton } from '@/components/site/book-button';
+import { SupportLine } from '@/components/site/support-line';
 import { Icon } from '@/components/ui/icon';
 
 export const metadata: Metadata = { title: 'Page not found', robots: { index: false } };
@@ -39,6 +40,7 @@ export default async function NotFound() {
             <Link className="home-btn home-btn--primary" href="/"><Icon name="arrowLeft" className="ic" />{t('Back to home', locale)}</Link>
             <BookButton variant="ghost">{t('Book a visit', locale)}</BookButton>
           </div>
+          <SupportLine locale={locale} />
         </div>
       </section>
     </PublicSiteShell>

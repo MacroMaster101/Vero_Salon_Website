@@ -82,7 +82,7 @@ Copy `.env.example` → `.env` (or `.env.local`) and fill in:
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Settings → API → `service_role` key 🔐 | ✅ |
 | `SUPABASE_DB_PASSWORD` | Supabase → Settings → Database → password | migrations/types |
 | `RESEND_API_KEY` | Resend dashboard | optional |
-| `RESEND_FROM_EMAIL` | A verified Resend sender, e.g. `Vero Salon <bookings@yourdomain>` | optional |
+| `RESEND_FROM_EMAIL` | A sender on a domain marked **Verified** in Resend, e.g. `Vero Salon <noreply@yourdomain>`; any other domain is refused | optional |
 | `WHATSAPP_ACCESS_TOKEN` | Meta app (WhatsApp product) → permanent System User token | optional |
 | `WHATSAPP_PHONE_NUMBER_ID` | Meta → WhatsApp → API Setup (numeric sender ID) | optional |
 | `GOOGLE_CALENDAR_API_KEY` | Google Cloud → enable **Google Calendar API** → API key (restriction **None** — used server-side) | optional |
@@ -192,7 +192,7 @@ In **Authentication → Providers**:
 Staff invites and password recovery send real emails, so Supabase needs **custom SMTP** (the built-in mailer is rate-limited and can't edit templates). This project uses **Resend**:
 
 1. Verify a sending domain in **Resend → Domains** (add the DKIM/SPF/DMARC DNS records at your registrar).
-2. In **Supabase → Authentication → Emails → SMTP Settings**: host `smtp.resend.com`, port `465`, username `resend`, password = your `RESEND_API_KEY`, sender = an address on your verified domain (e.g. `bookings@yourdomain`). Match `RESEND_FROM_EMAIL` to the same address so booking emails use it too.
+2. In **Supabase → Authentication → Emails → SMTP Settings**: host `smtp.resend.com`, port `465`, username `resend`, password = your `RESEND_API_KEY`, sender = an address on your verified domain (e.g. `noreply@yourdomain`). Match `RESEND_FROM_EMAIL` to the same address so booking emails use it too.
 3. In **Authentication → Emails → Templates**, point every action link at the cross-browser confirm route:
 
    ```html
