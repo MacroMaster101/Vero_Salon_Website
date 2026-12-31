@@ -4,7 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { ChipPicker } from '@/components/admin/chip-picker';
 import { useWebDev } from '@/components/admin/use-web-dev';
 import { Segmented, Switch } from '@/components/admin/form-kit';
-import { UploadGuard, useImageUpload } from '@/components/admin/image-field';
+import { SmallPhotoNote, UploadGuard, useImageUpload } from '@/components/admin/image-field';
 import { ToolArt } from '@/components/site/splash-tools';
 import { Icon } from '@/components/ui/icon';
 import { ABOUT_MAX, ABOUT_SI_MAX, MOST_TAGS } from '@/lib/admin/stylist-schema';
@@ -86,6 +86,7 @@ export function StylistFields({ s, team, mine }: { s?: Stylist; /** everyone, fo
           <input type="hidden" name="had_avatar" value={s?.avatar_url ?? ''} />
           <input type="hidden" name="had_location" value={s?.location ?? 'pasyala'} />
           {photo.pending && <UploadGuard />}
+          {photo.small && <SmallPhotoNote />}
           {photo.error && <p className="astatus astatus--err">{photo.error}</p>}
 
           <Part step={0} title="Name" required><input className="ainput" name="name" aria-label={tr('Name')} value={name} onChange={(e) => setName(e.target.value)} required maxLength={LIMITS.personName} placeholder={tr('e.g. Nadeesha Perera')} /></Part>

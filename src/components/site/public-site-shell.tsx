@@ -20,7 +20,8 @@ import { longestSession } from '@/lib/availability';
 import { SiteFooter } from '@/components/site/site-footer';
 import { avatarSrc } from '@/lib/avatar';
 import { getSiteSettings } from '@/lib/settings/get';
-import { signInClosed } from '@/lib/settings/schema';
+import { bookingOpen, signInClosed } from '@/lib/settings/schema';
+import { whatsappNumber } from '@/lib/whatsapp';
 import { SiteNotice, siteNoticeText } from '@/components/site/site-notice';
 
 export async function PublicSiteShell({ children }: { children: ReactNode }) {
@@ -28,6 +29,8 @@ export async function PublicSiteShell({ children }: { children: ReactNode }) {
   const settings = await getSiteSettings();
   const enabled = !profile || profile.role === 'user';
   const notice = siteNoticeText(settings);
+  // the salon that takes bookings answers them on WhatsApp while the site doesn't
+  const bookingNumber = bookingOpen(settings) ? null : whatsappNumber(contact.phonePrimary);
   // Signed-in people of every role get the same account popups on the public
   // pages (profile, booking history, settings); a dashboard is just one item.
   const seed = profile?.email ?? profile?.fullName ?? 'guest';
@@ -39,7 +42,7 @@ export async function PublicSiteShell({ children }: { children: ReactNode }) {
     : profile.role === 'webdev' ? { href: '/admin', label: 'Control room' }
     : profile.role === 'owner' ? { href: '/owner', label: 'My shop' } : { href: '/staff', label: 'My schedule' };
   return (
-      <BookingProvider enabled={enabled}>
+      <BookingProvider enabled={enabled} paused={bookingNumber ? { number: bookingNumber, locale } : null}>
         <AuthPopup signedIn={!!profile} locale={locale} closed={signInClosed(settings, contact.phonePrimary)}>
         <AccountModalsProvider profile={profile} userMetadata={userMetadata} locale={locale}>
           <SiteSurface>

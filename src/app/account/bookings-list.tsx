@@ -2,9 +2,9 @@
 import { localDate, type DateParts } from '@/lib/i18n/local-date';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { flushSync } from 'react-dom';
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { bookHref, useBookingEnabled } from '@/components/booking/booking-provider';
+import { useBookingEnabled } from '@/components/booking/booking-provider';
+import { BookLink } from '@/components/site/book-button';
 import { Icon } from '@/components/ui/icon';
 import { cancelMyBooking } from './booking-actions';
 import { ChangeTime } from '@/components/account/change-time';
@@ -102,7 +102,7 @@ export function BookingsList({ bookings, locale = 'en' }: { bookings: AccountBoo
         <span><Icon name="calendar" size={34} /></span>
         <h3>{t('No bookings yet', locale)}</h3>
         <p>{t('Pick a service and a time, and your visit shows up here.', locale)}</p>
-        {canBook && <Link href={bookHref()} className="vacc-btn vacc-btn--main">{t('Book a visit', locale)}</Link>}
+        {canBook && <BookLink className="vacc-btn vacc-btn--main">{t('Book a visit', locale)}</BookLink>}
       </div>
     );
   }
@@ -153,7 +153,7 @@ export function BookingsList({ bookings, locale = 'en' }: { bookings: AccountBoo
       <section className="vacc-set">
         <h3>{t('Coming up', locale)}</h3>
         {next.length ? <ul className="vacc-bks">{next.map(card)}</ul>
-          : <p className="vacc-set__text">{t('Nothing booked right now.', locale)} {canBook && <Link href={bookHref()} className="vacc-link">{t('Book a visit', locale)}</Link>}</p>}
+          : <p className="vacc-set__text">{t('Nothing booked right now.', locale)} {canBook && <BookLink className="vacc-link" iconSize={15}>{t('Book a visit', locale)}</BookLink>}</p>}
       </section>
       {past.length > 0 && <section className="vacc-set"><h3>{t('Earlier visits', locale)}</h3><ul className="vacc-bks">{past.map(card)}</ul></section>}
     </>

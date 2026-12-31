@@ -1,7 +1,9 @@
 'use client';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { ImgSlot } from '@/components/site/img-slot';
-import { BookButton } from '@/components/site/book-button';
+import Link from 'next/link';
+import { useBookingEnabled } from '@/components/booking/booking-provider';
+import { BookButton, BookLink } from '@/components/site/book-button';
 import { Icon } from '@/components/ui/icon';
 import type { Stylist, StylistLocation } from '@/lib/supabase/types';
 import { worksAt } from '@/lib/stylist-location';
@@ -52,9 +54,15 @@ function RailScissors({ side }: { side: 'l' | 'r' }) {
    one badge at a time, and stays put for a while after someone swipes,
    drags (mouse) or flips a badge. Tap or click a badge to flip it: the back
    has specialties, rating and Book. Reduced motion: no swinging or sliding
-   by itself. Styles: team-section.css. */
+   by itself.
+   Someone who is the only one there gets a bigger badge with everything about
+   them beside it, so there is nothing to flip. The salon switch shows only
+   when both salons have someone. Styles: team-section.css. */
 export function TeamBadges({ stylists, locale }: { stylists: Stylist[]; locale: string }) {
-  const [salon, setSalon] = useState<string>('pasyala');
+  const staffed = SALONS.filter(s => stylists.some(st => worksAt(st, s.id)));
+  const [chosen, setSalon] = useState<string>('pasyala');
+  const salon = staffed.some(s => s.id === chosen) ? chosen : staffed[0]?.id ?? chosen;
+  const bookable = useBookingEnabled();
   const [flipped, setFlipped] = useState<string | null>(null);
   const [seen, setSeen] = useState(false);
   const [narrow, setNarrow] = useState(false);
@@ -252,10 +260,30 @@ export function TeamBadges({ stylists, locale }: { stylists: Stylist[]; locale: 
     window.setTimeout(() => { drag.current = null; onScroll(); }, 0);
   }
 
-  return <div className={`vbadges${seen ? ' is-in' : ''}`} ref={root}>
+  /** Beside the badge of someone who is there alone. */
+  function details(s: Stylist) {
+    const alone = stylists.length === 1; // the section has no heading of its own then
+    const about = stylistAbout(s, locale);
+    const rating = ratingLabel(s.rating, s.rating_count);
+    const Title = alone ? 'h2' : 'h3';
+    return <div className="vbadges__who">
+      <Title className="home-h">{alone ? t('Meet {name}', locale).replace('{name}', s.name) : s.name}</Title>
+      {about && <p className="vbadges__about">{about}</p>}
+      {rating.reviews && <p className="vbadge__rating"><Icon name="star" size={14} />{rating.stars.replace('★ ', '')} <span>{rating.reviews}</span></p>}
+      {s.tags.length > 0 && <dl><dt>{t('Best at', locale)}</dt><dd>{s.tags.map(tag => t(tag, locale)).join(', ')}</dd></dl>}
+      {salon === 'kaleliya' && <p className="vbadges__walk"><Icon name="people" size={17} />{t('Walk in at Kaleliya, no booking needed', locale)}</p>}
+      <div className="vbadges__go">
+        {salon !== 'kaleliya' && bookable && <BookLink className="home-btn home-btn--primary" stylist={s} icon={<Icon name="calendar" size={17} />} pausedText="Book on WhatsApp">{t('Book with {name}', locale).replace('{name}', s.name)}</BookLink>}
+        {alone && <Link className="home-btn home-btn--ghost" href="/stylists">{t('See the team', locale)}</Link>}
+      </div>
+    </div>;
+  }
+  const solo = n === 1;
+
+  return <div className={`vbadges${seen ? ' is-in' : ''}${solo ? ' vbadges--solo' : ''}${staffed.length > 1 ? '' : ' vbadges--bare'}`} ref={root}>
     <RailScissors side="l" />
     <RailScissors side="r" />
-    <div className="vbadges__switch" role="group" aria-label={t('Choose a salon', locale)}>
+    {staffed.length > 1 && <div className="vbadges__switch" role="group" aria-label={t('Choose a salon', locale)}>
       {SALONS.map(s => {
         const count = stylists.filter(st => worksAt(st, s.id)).length;
         return <button
@@ -268,11 +296,9 @@ export function TeamBadges({ stylists, locale }: { stylists: Stylist[]; locale: 
           <Icon name="pin" size={14} />{t(s.name, locale)}<span>{count}</span>
         </button>;
       })}
-    </div>
+    </div>}
 
-    {n === 0
-      ? <p className="vbadges__empty">{t('Our team here will be on the site soon. Walk in any day and a free stylist will look after you.', locale)}</p>
-      : <div
+    {n > 0 && <div
           className={`vbadges__track${looping ? ' is-loop' : ''}`}
           ref={track}
           key={`${salon}-${copies}`}
@@ -299,7 +325,12 @@ export function TeamBadges({ stylists, locale }: { stylists: Stylist[]; locale: 
               >
                 <span className="vbadge__strap" aria-hidden="true" />
                 <span className="vbadge__clip" aria-hidden="true" />
-                <div className={`vbadge__card${on ? ' is-flipped' : ''}`}>
+                {solo ? <div className="vbadge__card"><div className="vbadge__front">
+                  <span className="vbadge__slot" aria-hidden="true" />
+                  <span className="vbadge__photo"><ImgSlot src={stylistAvatarSrc(s)} alt={s.name} sizes="max(340px, 24vw)" /></span>
+                  <span className="vbadge__role">{role}</span>
+                  <b className="vbadge__name">{s.name}</b>
+                </div></div> : <div className={`vbadge__card${on ? ' is-flipped' : ''}`}>
                   <button type="button" className="vbadge__front" inert={on} tabIndex={clone ? -1 : undefined} aria-label={`${s.name}, ${role}: ${t('Show details', locale)}`} onClick={e => flip(key, k, e)}>
                     <span className="vbadge__slot" aria-hidden="true" />
                     <span className="vbadge__photo"><ImgSlot src={stylistAvatarSrc(s)} alt="" sizes="(max-width: 899px) 64vw, max(240px, 12vw)" /></span>
@@ -321,12 +352,13 @@ export function TeamBadges({ stylists, locale }: { stylists: Stylist[]; locale: 
                     {/* online booking is for Pasyala, so under the Kaleliya tab it's walk-ins */}
                     {salon === 'kaleliya'
                       ? <p className="vbadge__walk"><Icon name="people" size={15} />{t('Walk in at Kaleliya, no booking needed', locale)}</p>
-                      : <BookButton className="vbadge__book"><Icon name="calendar" size={15} />{t('Book a visit', locale)}</BookButton>}
+                      : <BookButton className="vbadge__book" icon={<Icon name="calendar" size={15} />} iconSize={15}>{t('Book a visit', locale)}</BookButton>}
                   </div>
-                </div>
+                </div>}
               </div>
             </div>;
           })}
+          {solo && details(list[0]!)}
         </div>}
   </div>;
 }

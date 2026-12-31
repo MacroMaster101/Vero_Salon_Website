@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import type { BusinessHour } from '@/lib/supabase/types';
 import { locationDirections, type SalonLocation } from '@/lib/salon-locations';
-import { bookHref, useBookingEnabled } from '@/components/booking/booking-provider';
+import { bookHref, useBookingEnabled, useBookingPaused } from '@/components/booking/booking-provider';
 import { WhatsAppIcon } from '@/components/ui/brand-icons';
 import { Icon } from '@/components/ui/icon';
 import { whatsappNumber } from '@/lib/whatsapp';
@@ -85,7 +85,8 @@ export function LocationPreview({ locations, locale, bookingHours, phoneOther, c
   closures?: { date: string; name: string }[]; mark?: boolean;
 }) {
   const now = useSalonNow();
-  const bookingEnabled = useBookingEnabled();
+  const paused = useBookingPaused(); // each card has its own WhatsApp for that
+  const bookingEnabled = useBookingEnabled() && !paused;
   const waText = encodeURIComponent(t("Hi Vero Salon, I'd like to book an appointment!", locale));
   const closedOn = new Map(closures.map((c) => [c.date, holidayName(c.name, locale)]));
   // the next 7 days from today (salon time); before mount, Monday to Sunday without dates
