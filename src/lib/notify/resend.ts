@@ -6,6 +6,7 @@ import 'server-only';
 import { Resend } from 'resend';
 import type { Notifier, BookingConfirmation, BookingChange } from './types';
 import { confirmationHtml, changeHtml, salonChangeHtml } from './templates';
+import { plainText } from './email-layout';
 import { env } from '@/lib/env';
 import { getAlertTargets } from '@/lib/settings/alerts';
 
@@ -21,7 +22,7 @@ export class ResendNotifier implements Notifier {
 
   /** Resend answers a refused email with an error instead of throwing, so say it in the log (never the address). */
   private async send(resend: Resend, reference: string, to: string, subject: string, html: string): Promise<void> {
-    const result = await resend.emails.send({ from: env.resendFrom, to, subject, html });
+    const result = await resend.emails.send({ from: env.resendFrom, to, subject, html, text: plainText(html) });
     if (result?.error) console.error('[resend] email refused for booking', reference, '-', result.error.message);
   }
 
