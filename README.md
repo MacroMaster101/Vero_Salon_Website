@@ -193,18 +193,9 @@ Staff invites and password recovery send real emails, so Supabase needs **custom
 
 1. Verify a sending domain in **Resend → Domains** (add the DKIM/SPF/DMARC DNS records at your registrar).
 2. In **Supabase → Authentication → Emails → SMTP Settings**: host `smtp.resend.com`, port `465`, username `resend`, password = your `RESEND_API_KEY`, sender = an address on your verified domain (e.g. `noreply@yourdomain`). Match `RESEND_FROM_EMAIL` to the same address so booking emails use it too.
-3. In **Authentication → Emails → Templates**, point every action link at the cross-browser confirm route:
+3. The account emails live in `src/lib/notify/auth-emails.ts` and share one design with the booking emails (`email-layout.ts`). After changing them, run `npm run emails`: it writes `supabase/templates/*.html` and prints each subject. Then paste each file and its subject into **Authentication → Emails → Templates** (the file names match the page names). Deploy first if the banner (`public/images/email/header.jpg`) changed. Never use `supabase config push` for this: it would overwrite the live auth settings with the local ones.
 
-   ```html
-   <!-- Invite user -->
-   <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite&next=/reset-password">Accept invitation</a>
-   <!-- Reset password -->
-   <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/reset-password">Reset password</a>
-   <!-- Confirm sign up -->
-   <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=signup&next=/">Confirm email</a>
-   ```
-
-   `/auth/confirm` verifies the `token_hash` server-side (via `verifyOtp`), so links work on any device — unlike `/auth/callback`'s PKCE exchange, which needs the same-browser cookie.
+   Every link goes to `/auth/confirm`, which verifies the `token_hash` server-side (via `verifyOtp`), so links work on any device, unlike `/auth/callback`'s PKCE exchange, which needs the same-browser cookie.
 4. *(Recommended)* In **Authentication → Emails → Security**, enable the **"Password changed"** notification so account owners are alerted on any password change.
 
 ### 👤 Roles
