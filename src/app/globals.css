@@ -1689,13 +1689,10 @@ body:has(> .viewas) .admin-x__page { padding-bottom: 76px; }
 @media (max-width: 860px) { .viewas:not(.viewas--dock) { left: 16px; translate: none; align-items: flex-start; bottom: calc(24px + env(safe-area-inset-bottom)); } }
 @media (prefers-reduced-motion: reduce) { .viewas__menu { animation: none; } .viewas__pill { transition: none; } }
 
-/* ── maintenance page (Web settings → Maintenance mode) ── */
-.maint { min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; background: var(--bg); }
-.maint__card { width: 100%; max-width: 480px; text-align: center; padding: 40px 28px; border-radius: 24px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 30px 80px -40px rgba(0,0,0,.35); }
-.maint__eyebrow { display: block; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
-.maint__title { font-size: clamp(28px, 6vw, 38px); line-height: 1.1; letter-spacing: -.03em; margin: 0 0 12px; color: var(--fg); }
-.maint__text { color: var(--fg-2); font-size: 15.5px; line-height: 1.6; margin: 0 auto 26px; max-width: 40ch; }
-.maint__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+/* ── "Problem with the website?" (components/site/support-line.tsx) ── */
+.vsupport { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 0 8px; margin: 0; font-size: var(--text-small); line-height: 1.6; color: var(--fg-2); }
+.vsupport a { color: var(--fg); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.vsupport a:hover { color: var(--accent-text); }
 
 /* ── site notice strip (Web settings: sign-in / booking paused) ── */
 .site-notice { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 12px; padding: 9px 16px; font-size: 13.5px; line-height: 1.4; text-align: center; color: var(--fg); background: color-mix(in srgb, #ea580c 14%, var(--bg)); border-bottom: 1px solid color-mix(in srgb, #ea580c 35%, var(--line)); position: relative; z-index: 61; }

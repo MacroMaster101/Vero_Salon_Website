@@ -4,6 +4,7 @@ import { WhatsAppIcon } from '@/components/ui/brand-icons';
 import { Icon } from '@/components/ui/icon';
 import { faqs } from '@/lib/salon-content';
 import { t } from '@/lib/i18n/translations';
+import { SupportLine } from '@/components/site/support-line';
 
 const QUESTIONS = [
   { q: 'Are the prices final?', a: 'Prices are shown up front and confirmed before we start.' },
@@ -66,6 +67,7 @@ export function BookingHelp({ phone, visit, locale }: { phone: string; visit?: {
             <p>{t(visit?.services.length ? 'Ask us anything. Your chosen services are added to the message.' : 'Something else? Ask us anything.', locale)}</p>
             <a className="home-btn vhelp__wa" href={`https://wa.me/${digits.replace(/^0/, '94')}?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={19} />{t('Ask on WhatsApp', locale)}</a>
             <a className="home-btn home-btn--ghost" href={`tel:${digits}`}><Icon name="phone" size={17} />{phone}</a>
+            <SupportLine locale={locale} />
           </footer>
         </div>
       </dialog>

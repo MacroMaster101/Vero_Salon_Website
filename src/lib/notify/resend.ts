@@ -19,15 +19,16 @@ export class ResendNotifier implements Notifier {
     return new Resend(apiKey);
   }
 
+  /** Resend answers a refused email with an error instead of throwing, so say it in the log (never the address). */
+  private async send(resend: Resend, reference: string, to: string, subject: string, html: string): Promise<void> {
+    const result = await resend.emails.send({ from: env.resendFrom, to, subject, html });
+    if (result?.error) console.error('[resend] email refused for booking', reference, '-', result.error.message);
+  }
+
   async sendBookingConfirmation(c: BookingConfirmation): Promise<void> {
     const resend = this.client(c.reference);
     if (!resend || !c.customerEmail) return; // email optional
-    await resend.emails.send({
-      from: env.resendFrom,
-      to: c.customerEmail,
-      subject: `Vero Salon — booking confirmed (${c.reference})`,
-      html: confirmationHtml(c),
-    });
+    await this.send(resend, c.reference, c.customerEmail, `Vero Salon — booking confirmed (${c.reference})`, confirmationHtml(c));
   }
 
   async sendBookingCancelled(c: BookingChange): Promise<void> {
@@ -43,21 +44,11 @@ export class ResendNotifier implements Notifier {
     if (!resend) return;
     const sends: Promise<unknown>[] = [];
     if (c.customerEmail) {
-      sends.push(resend.emails.send({
-        from: env.resendFrom,
-        to: c.customerEmail,
-        subject: `Vero Salon — booking ${kind} (${c.reference})`,
-        html: changeHtml(c),
-      }));
+      sends.push(this.send(resend, c.reference, c.customerEmail, `Vero Salon — booking ${kind} (${c.reference})`, changeHtml(c)));
     }
     const { email: salon } = await getAlertTargets();
     if (salon) {
-      sends.push(resend.emails.send({
-        from: env.resendFrom,
-        to: salon,
-        subject: `Booking ${kind}: ${c.reference} — ${c.customerName}`,
-        html: salonChangeHtml(c),
-      }));
+      sends.push(this.send(resend, c.reference, salon, `Booking ${kind}: ${c.reference} — ${c.customerName}`, salonChangeHtml(c)));
     }
     await Promise.allSettled(sends);
   }

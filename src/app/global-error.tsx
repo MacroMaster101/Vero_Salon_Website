@@ -1,19 +1,27 @@
 'use client';
 
+import { useEffect, useSyncExternalStore } from 'react';
+import { ErrorScene } from '@/components/site/error-scene';
+import { keptLocale } from '@/lib/i18n/locale-context';
+
+const never = () => () => {};
+
 // Last-resort boundary: replaces the root layout, so it renders its own
-// <html>/<body> and can't rely on global CSS.
-export default function GlobalError({ retry }: { error: unknown; retry: () => void }) {
+// <html>/<body> and can't rely on the site's CSS, fonts or cookies. Theme and
+// language are the ones this browser remembers. Trying again loads the page afresh:
+// Next's own `retry` brings the site back without its theme, which is set as a page loads.
+export default function GlobalError() {
+  const locale = useSyncExternalStore(never, keptLocale, () => 'en');
+  useEffect(() => {
+    let theme: string | null = null;
+    try { theme = localStorage.getItem('vero-theme'); } catch { /* storage is blocked */ }
+    document.documentElement.dataset.theme = theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  }, []);
   return (
-    <html lang="en">
-      <body style={{ margin: 0, minHeight: '100dvh', display: 'grid', placeItems: 'center', fontFamily: 'system-ui, sans-serif', background: '#111', color: '#f5f5f5', padding: 16 }}>
-        <div style={{ maxWidth: 420, textAlign: 'center' }}>
-          <h1 style={{ fontSize: 28, margin: '0 0 12px' }}>Something went wrong</h1>
-          <p style={{ opacity: 0.75, margin: '0 0 24px', lineHeight: 1.6 }}>Please try again. If it keeps happening, call us.</p>
-          <button type="button" onClick={() => retry()}
-            style={{ padding: '12px 22px', borderRadius: 999, border: 0, background: '#c9a24a', color: '#111', fontWeight: 700, cursor: 'pointer' }}>
-            Try again
-          </button>
-        </div>
+    <html lang={locale} suppressHydrationWarning>
+      <body style={{ margin: 0, fontFamily: 'system-ui, sans-serif' }}>
+        <title>Something went wrong | Vero Salon</title>
+        <ErrorScene broken="site" locale={locale} retry={() => window.location.reload()} />
       </body>
     </html>
   );

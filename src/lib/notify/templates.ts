@@ -2,6 +2,7 @@
 // HTML bodies. Pure templating — no sending here (see ./resend).
 import type { BookingConfirmation, BookingChange } from './types';
 import { money } from '@/lib/format';
+import { SUPPORT_EMAIL } from '@/lib/support';
 
 // Escape values interpolated into the confirmation HTML. customerName comes from
 // user input; serviceName/stylistName from the DB. Email clients don't run JS, but
@@ -14,6 +15,9 @@ function esc(s: string): string {
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 }
+
+// Sent from noreply@: bookings go to the phone, website problems to support.
+const NO_REPLY = `<p style="color:#897A7D;font-size:13px">This is an automatic email, please don't reply to it. About your booking, call 077 369 9620. Problem with the website? <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a></p>`;
 
 export function confirmationHtml(c: BookingConfirmation): string {
   const first = esc(c.customerName.split(' ')[0] ?? c.customerName);
@@ -29,6 +33,7 @@ export function confirmationHtml(c: BookingConfirmation): string {
       <tr><td>Pay at salon</td><td align="right"><b>${money(c.priceLkr)}</b></td></tr>
     </table>
     <p style="color:#897A7D">Free cancellation up to 2 hours before — just call 077 369 9620.</p>
+    ${NO_REPLY}
   </div>`;
 }
 
@@ -49,6 +54,7 @@ export function changeHtml(c: BookingChange): string {
         : `<tr><td>Was booked for</td><td align="right">${esc(c.whenLabel)}</td></tr>`}
     </table>
     <p style="color:#897A7D">${isReschedule ? 'See you then!' : 'We hope to see you another time — book again anytime.'}</p>
+    ${NO_REPLY}
   </div>`;
 }
 
