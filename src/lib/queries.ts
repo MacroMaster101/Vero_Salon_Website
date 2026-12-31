@@ -3,7 +3,7 @@
 import { LOOK_CATEGORIES_KEY } from '@/lib/look-categories';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import type { Service, ServiceCategoryRow, Stylist, GalleryItem, BusinessHour } from '@/lib/supabase/types';
+import type { Service, ServiceCategoryRow, GalleryItem, BusinessHour } from '@/lib/supabase/types';
 import { summariseRatings, type RatingSummary, type ReviewSalon } from '@/lib/salon-reviews';
 
 // A single review row as shown on the homepage testimonials.
@@ -29,13 +29,6 @@ const FALLBACK_SERVICES: Service[] = [
   { id: 'e685f400-0df2-4752-bf6d-8fb4fa7db38f', slug: 'waxing', name: 'Waxing (full arm)', description: 'Smooth, clean finish.', category: 'beauty', price_lkr: 900, duration_min: 30, icon: 'beauty', image_url: null, bookable: true, sort_order: 10, is_active: true },
   { id: 'be8d2038-f1c5-43fb-9806-25f0a20a4be3', slug: 'mani-pedi', name: 'Manicure & Pedicure', description: 'Hands & feet, together.', category: 'beauty', price_lkr: 2800, duration_min: 90, icon: 'beauty', image_url: null, bookable: true, sort_order: 11, is_active: true },
   { id: '41f71d18-8f8d-4cb0-a548-db5f86e30bde', slug: 'bridal', name: 'Bridal Package', description: 'Hair, make-up & dressing.', category: 'beauty', price_lkr: 15000, duration_min: 180, icon: 'star', image_url: null, bookable: true, sort_order: 12, is_active: true }
-];
-
-const FALLBACK_STYLISTS: Stylist[] = [
-  { id: '2bc8040d-b4b0-449e-b197-d86c757c9632', slug: 'ruwan', name: 'Ruwan', role: 'Gents Stylist', tags: ['Cuts', 'Colour'], avatar_url: '/images/stylists/ruwan-v2.webp', rating: null, rating_count: 0, sort_order: 1, is_active: true },
-  { id: '737ef753-4ff7-44c1-90a6-d24249a46452', slug: 'sanduni', name: 'Sanduni', role: 'Ladies Stylist', tags: ['Cut & style', 'Blow-dry'], avatar_url: '/images/stylists/sanduni-v2.webp', rating: null, rating_count: 0, sort_order: 2, is_active: true },
-  { id: 'e90899f5-ccfa-496a-932d-949479b4a49c', slug: 'tharindu', name: 'Tharindu', role: 'Barber', tags: ['Beard', 'Fades'], avatar_url: '/images/stylists/tharindu-v2.webp', rating: null, rating_count: 0, sort_order: 3, is_active: true },
-  { id: 'c234a749-e314-4eb7-a720-bdc71ebf1074', slug: 'nadeesha', name: 'Nadeesha', role: 'Beauty Therapist', tags: ['Facials', 'Bridal'], avatar_url: '/images/stylists/nadeesha-v2.webp', rating: null, rating_count: 0, sort_order: 4, is_active: true }
 ];
 
 const FALLBACK_GALLERY: GalleryItem[] = [
@@ -98,7 +91,7 @@ export async function getBookableServices() {
 export async function getStylists() {
   const sb = await createClient();
   const { data } = await sb.from('stylists').select('*').eq('is_active', true).order('sort_order');
-  return data && data.length > 0 ? data : FALLBACK_STYLISTS;
+  return data ?? []; // real people only: never someone made up
 }
 
 export async function getGallery() {

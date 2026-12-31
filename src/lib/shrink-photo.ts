@@ -7,6 +7,19 @@ const SMALL = 700 * 1024;
 export const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
 const READY = ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif'];
 
+/** Under this many pixels a photo looks soft where the site shows it large. */
+const SMALLEST_SIDE = 700;
+export async function isSmallPhoto(file: File): Promise<boolean> {
+  try {
+    const photo = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    const side = Math.min(photo.width, photo.height);
+    photo.close();
+    return side < SMALLEST_SIDE;
+  } catch {
+    return false; // the upload itself says what is wrong with it
+  }
+}
+
 const toBlob = (c: HTMLCanvasElement, type: string) => new Promise<Blob | null>((done) => c.toBlob(done, type, 0.88));
 
 export async function shrinkPhoto(file: File): Promise<File> {

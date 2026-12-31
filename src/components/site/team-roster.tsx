@@ -1,7 +1,6 @@
 'use client';
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
-import Link from 'next/link';
-import { bookHref } from '@/components/booking/booking-provider';
+import { BookLink } from '@/components/site/book-button';
 import { ImgSlot } from '@/components/site/img-slot';
 import { useSalon } from '@/components/site/salon-choice';
 import { ToolArt } from '@/components/site/splash-tools';
@@ -185,7 +184,7 @@ export function TeamRoster({ stylists, locale, title }: { stylists: Stylist[]; l
                 {rated && <div><dt>{t('Rated', locale)}</dt><dd>{Number(s.rating).toFixed(1)} ★ ({s.rating_count})</dd></div>}
               </dl>
               {online
-                ? <Link className="home-btn home-btn--primary" href={bookHref([], s.slug)}><Icon name="calendar" size={17} />{t('Book with {name}', locale).replace('{name}', s.name)}</Link>
+                ? <BookLink className="home-btn home-btn--primary" stylist={s} icon={<Icon name="calendar" size={17} />} pausedText="Book on WhatsApp">{t('Book with {name}', locale).replace('{name}', s.name)}</BookLink>
                 : salon && <>
                   <p className="vteam__walk"><Icon name="people" size={17} />{t('Walk in at Kaleliya, no booking needed', locale)}</p>
                   <a className="home-btn home-btn--primary" href={salon.directions} target="_blank" rel="noopener noreferrer"><Icon name="pin" size={17} />{t('Directions', locale)}</a>
@@ -215,7 +214,7 @@ export function TeamRoster({ stylists, locale, title }: { stylists: Stylist[]; l
         {inRows(shown).map((people) => <ul key={people[0]!.id}>{people.map((s) => person(s))}</ul>)}
         {copies(shown)}
       </div>
-      {shown.length === 0 && <p>{t('No stylists listed here yet.', locale)}</p>}
+      {shown.length === 0 && <p className="vteam__none">{t('Our team here will be on the site soon. Walk in any day and a free stylist will look after you.', locale)}</p>}
       <p className="vteam__help">
         <span>{t('Not sure who to choose?', locale)} {t('Tell us the look and we will match you.', locale)}</span>
         {salons.filter((x) => place === 'all' || x.id === place).map((x) => <a key={x.id} href={`tel:${x.phone.replace(/\s/g, '')}`}><Icon name="phone" size={16} />{t(x.name, locale)} {x.phone}</a>)}

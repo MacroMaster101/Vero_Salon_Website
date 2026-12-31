@@ -20,12 +20,16 @@ export function bookHref(slugs: string[] = [], stylist?: string): string {
 }
 
 const Enabled = createContext(false);
+/** While online booking is closed: the WhatsApp number that takes bookings instead. */
+type Paused = { number: string; locale: string } | null;
+const PausedContext = createContext<Paused>(null);
+export const useBookingPaused = () => useContext(PausedContext);
 
 /** Whether this visitor books for themselves (staff use their dashboards). */
 export const useBookingEnabled = () => useContext(Enabled);
 
-export function BookingProvider({ enabled, children }: { enabled: boolean; children: React.ReactNode }) {
+export function BookingProvider({ enabled, paused = null, children }: { enabled: boolean; paused?: Paused; children: React.ReactNode }) {
   const path = usePathname();
   useEffect(() => { try { sessionStorage.setItem(CAME_FROM, path ?? '/'); } catch {} }, [path]);
-  return <Enabled.Provider value={enabled}>{children}</Enabled.Provider>;
+  return <Enabled.Provider value={enabled}><PausedContext.Provider value={paused}>{children}</PausedContext.Provider></Enabled.Provider>;
 }

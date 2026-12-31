@@ -1,7 +1,7 @@
 'use client';
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
-import Link from 'next/link';
-import { bookHref } from '@/components/booking/booking-provider';
+import { useBookingPaused } from '@/components/booking/booking-provider';
+import { BookLink } from '@/components/site/book-button';
 import { whatsappNumber } from '@/lib/whatsapp';
 import { WhatsAppIcon } from '@/components/ui/brand-icons';
 import { Icon } from '@/components/ui/icon';
@@ -38,13 +38,14 @@ export function useSalon() {
 export function SalonWays({ slugs = [], names = [], minutes = 0, needsPick }: About & { /** nothing is picked yet, so there is nothing to book */ needsPick?: boolean }) {
   const { locale, maxMinutes } = useContext(Salons);
   const { salon: picked, salons, choose } = useSalon();
+  const paused = !!useBookingPaused();
   // services added make it a booking, so only the salon that takes them can be chosen
   const online = slugs.length > 0 ? salons.find((s) => s.onlineBooking) : undefined;
   const salon = online ?? picked;
   if (!salon) return null;
   const books = salon.onlineBooking; // the team sees it too; the booking page sends them to their dashboard
   // the booking page's own limit: the longest stretch the salon takes bookings for
-  const tooLong = books && maxMinutes > 0 && minutes > maxMinutes;
+  const tooLong = books && !paused && maxMinutes > 0 && minutes > maxMinutes;
   const wa = whatsappNumber(salon.phone);
   const text = [
     t('Hi Vero Salon, I have a question.', locale),
@@ -66,11 +67,11 @@ export function SalonWays({ slugs = [], names = [], minutes = 0, needsPick }: Ab
       </div>
       {tooLong && <p className="vways__long" role="status"><Icon name="clock" size={17} />{t('One visit can be up to {time}. Remove a service to continue, or book a second visit.', locale).replace('{time}', durationLabel(maxMinutes, locale))}</p>}
       <div className="vways__go">
-        {books && (needsPick || tooLong
+        {books && ((needsPick && !paused) || tooLong
           ? <button type="button" className="home-btn home-btn--primary" disabled><Icon name="calendar" size={17} />{t('Book this visit', locale)}</button>
-          : <Link className="home-btn home-btn--primary" href={bookHref(slugs)}><Icon name="calendar" size={17} />{t(slugs.length ? 'Book this visit' : 'Book online', locale)}</Link>)}
+          : <BookLink className="home-btn home-btn--primary" slugs={slugs} names={names} icon={<Icon name="calendar" size={17} />} pausedText="Book on WhatsApp">{t(slugs.length ? 'Book this visit' : 'Book online', locale)}</BookLink>)}
         {!books && directions('home-btn home-btn--primary')}
-        {wa && <a className="home-btn home-btn--ghost" href={`https://wa.me/${wa}?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={18} />{t('WhatsApp', locale)}</a>}
+        {wa && !(books && paused) && <a className="home-btn home-btn--ghost" href={`https://wa.me/${wa}?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={18} />{t('WhatsApp', locale)}</a>}
         <a className="home-btn home-btn--ghost" href={`tel:${salon.phone.replace(/\s/g, '')}`}><Icon name="phone" size={16} />{salon.phone}</a>
       </div>
       <p className="vways__note"><Icon name="people" size={17} /><span><b>{t('Walk in any day, 10 AM to midnight', locale)}</b><br />{t(salon.address, locale)}{books && <> {directions()}</>}</span></p>

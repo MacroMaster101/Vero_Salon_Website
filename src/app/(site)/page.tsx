@@ -135,15 +135,16 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
           {stylists.length > 0 && (
             <section className="home-section salon-home-team" id="team">
               <div className="home-wrap">
-                <div className="sec-head home-reveal">
+                {/* one person: "Meet Roshan" stands beside the badge instead */}
+                {stylists.length > 1 && <div className="sec-head home-reveal">
                   <h2 className="home-h"><Words text={t('Meet our stylists', locale)} /></h2>
                   <p className="home-lead">{t('A friendly, trained team dedicated to hair craft, colour and beauty care.', locale)}</p>
-                </div>
+                </div>}
                 {/* staff badges hanging from a rail; they swing and flip */}
                 <TeamBadges stylists={stylists} locale={locale} />
-                <div className="sec-foot">
+                {stylists.length > 1 && <div className="sec-foot">
                   <Link className="salon-section-link" href="/stylists">{t('Meet the whole team', locale)}</Link>
-                </div>
+                </div>}
               </div>
             </section>
           )}

@@ -1,7 +1,7 @@
 'use client';
 import { useRef, useState, useTransition } from 'react';
 import { uploadImage } from '@/lib/admin/upload';
-import { shrinkPhoto } from '@/lib/shrink-photo';
+import { isSmallPhoto, shrinkPhoto } from '@/lib/shrink-photo';
 import { useT } from '@/lib/i18n/locale-context';
 import { useWebDev } from '@/components/admin/use-web-dev';
 import { Icon } from '@/components/ui/icon';
@@ -24,6 +24,7 @@ export function useImageUpload(defaultValue?: string | null) {
   const tr = useT();
   const [url, setUrl] = useState(defaultValue ?? '');
   const [error, setError] = useState<string | null>(null);
+  const [small, setSmall] = useState(false); // too few pixels to look sharp: said, not refused
   const [pending, start] = useTransition();
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -31,16 +32,23 @@ export function useImageUpload(defaultValue?: string | null) {
     const file = fileRef.current?.files?.[0];
     if (!file) return;
     setError(null);
+    setSmall(false);
     start(async () => {
       const fd = new FormData();
       fd.set('file', await shrinkPhoto(file));
       const res = await uploadImage(fd).catch(() => ({ error: 'Upload failed. Please try again.' }));
       if ('error' in res) setError(tr(res.error));
-      else setUrl(res.url);
+      else { setUrl(res.url); setSmall(await isSmallPhoto(file)); }
     });
   }
-  const clear = () => { setUrl(''); if (fileRef.current) fileRef.current.value = ''; };
-  return { url, setUrl, clear, error, pending, input: { ref: fileRef, type: 'file', accept: 'image/*', onChange: onPick, disabled: pending } as const };
+  const clear = () => { setUrl(''); setSmall(false); if (fileRef.current) fileRef.current.value = ''; };
+  return { url, setUrl, clear, error, small, pending, input: { ref: fileRef, type: 'file', accept: 'image/*', onChange: onPick, disabled: pending } as const };
+}
+
+/** Shown under a photo that was saved but has few pixels. */
+export function SmallPhotoNote() {
+  const tr = useT();
+  return <p className="ahint" role="status">{tr('This photo is small, so it may look soft on big screens. Use a bigger one if you have it.')}</p>;
 }
 
 /** While the photo is on its way the form can't be saved without it. */
@@ -52,7 +60,7 @@ export function UploadGuard() {
 
 export function ImageField({ name, label = 'Image', defaultValue = '', required = false }: { name: string; label?: string; defaultValue?: string | null; required?: boolean }) {
   const tr = useT();
-  const { url, setUrl, clear, error, pending, input } = useImageUpload(defaultValue);
+  const { url, setUrl, clear, error, small, pending, input } = useImageUpload(defaultValue);
   const preview = previewSrc(url);
   const dev = useWebDev();
 
@@ -86,6 +94,7 @@ export function ImageField({ name, label = 'Image', defaultValue = '', required 
         </div>
       </div>
       {pending && <UploadGuard />}
+      {small && <SmallPhotoNote />}
       {error && <p className="astatus astatus--err">{error}</p>}
     </div>
   );

@@ -101,7 +101,7 @@ export default async function VisitPage() {
         <div className="vask__side">
           <h2>{t('Good to know before you come', locale)}</h2>
           <div className="vask__desk">
-            <ImgSlot src="/images/visit/desk.webp" alt={t('The salon’s receptionist answering the phone', locale)} sizes="(max-width: 767px) 100vw, 38vw" />
+            <ImgSlot src="/images/visit/desk.webp" alt={t('The salon’s receptionist answering the phone', locale)} sizes="(max-width: 1199px) 100vw, 38vw" />
             <div><p>{t('Something else on your mind?', locale)}</p>
               {found.map((s) => <a key={s.id} href={telHref(s.phone)}><Icon name="phone" size={16} /><span>{t(s.name, locale)}</span><b>{s.phone}</b></a>)}</div>
           </div>
